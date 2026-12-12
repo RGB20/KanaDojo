@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>KanaDojo — Gamified Japanese Trainer</title>
+
+  <!-- iOS Home Screen Full-Screen Standalone Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KanaDojo" />
+  <meta name="theme-color" content="#0B0F19" />
+
+  <!-- Inline SVG App Icon & Web Manifest via Data URI for iOS Home Screen -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='280' font-weight='900' font-family='sans-serif'%3E%E9%81%93%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22KanaDojo%22%2C%22short_name%22%3A%22KanaDojo%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230B0F19%22%2C%22theme_color%22%3A%22%230B0F19%22%7D" />
+
+  <!-- Google Fonts: Inter + Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            jp: ['"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            dojo: {
+              bg: '#0B0F19',
+              card: '#131A2B',
+              border: '#1E293B',
+            }
+          },
+          boxShadow: {
+            'duo': '0 4px 0 0 rgba(0, 0, 0, 0.35)',
+            'duo-green': '0 4px 0 0 #15803d',
+            'duo-red': '0 4px 0 0 #b91c1c',
+            'duo-indigo': '0 4px 0 0 #3730a3',
+            'duo-amber': '0 4px 0 0 #b45309',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    body {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      overscroll-behavior-y: none;
+      padding-top: var(--sat);
+      padding-bottom: calc(80px + var(--sab));
+      background-color: #0B0F19;
+    }
+
+    .bottom-nav {
+      padding-bottom: calc(10px + var(--sab));
+    }
+
+    .btn-tactile {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+    .btn-tactile:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: none !important;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.32s ease-in-out;
+    }
+
+    /* Gold Foil Card Shimmer */
+    .tier-gold {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(251, 191, 36, 0.12) 50%, rgba(217, 119, 6, 0.28) 100%);
+      border-color: #fbbf24 !important;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.22);
+    }
+    .tier-silver {
+      background: linear-gradient(135deg, rgba(148, 163, 184, 0.20) 0%, rgba(203, 213, 225, 0.10) 100%);
+      border-color: #94a3b8 !important;
+    }
+    .tier-bronze {
+      background: linear-gradient(135deg, rgba(180, 83, 9, 0.22) 0%, rgba(217, 119, 6, 0.10) 100%);
+      border-color: #d97706 !important;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="bg-dojo-bg text-slate-100 min-h-screen font-sans antialiased">
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- TOP GAMIFICATION HUD -->
+  <header class="sticky top-0 z-30 bg-dojo-bg/95 backdrop-blur-md border-b border-slate-800/80 px-4 py-2.5">
+    <div class="max-w-lg mx-auto space-y-2">
+      <!-- Top Row: Brand, Streak + Shield, Combo, XP -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-jp font-black text-base shadow">
+            道
+          </div>
+          <div>
+            <h1 class="font-black text-sm tracking-tight leading-none text-white">KanaDojo</h1>
+            <span id="rank-label" class="text-[10px] font-bold text-indigo-400">White Belt</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Daily Streak + Freeze Shield -->
+          <div title="Daily Streak & Freeze Shields" class="flex items-center gap-1 bg-orange-500/15 border border-orange-500/30 text-orange-400 px-2 py-1 rounded-xl font-extrabold text-xs">
+            <span>🔥</span>
+            <span id="daily-streak-count">0</span>
+            <span id="shield-badge" class="ml-0.5 text-[11px] text-cyan-300 font-bold">🛡️0</span>
+          </div>
+
+          <!-- Speed Combo Multiplier -->
+          <div id="combo-pill" class="flex items-center gap-1 bg-fuchsia-500/15 border border-fuchsia-500/30 text-fuchsia-300 px-2 py-1 rounded-xl font-extrabold text-xs transition-transform">
+            <span>⚡</span>
+            <span id="combo-multiplier">1.0x</span>
+          </div>
+
+          <!-- Total XP -->
+          <div class="flex items-center gap-1 bg-amber-500/15 border border-amber-500/30 text-amber-300 px-2.5 py-1 rounded-xl font-extrabold text-xs">
+            <span>✨</span>
+            <span id="xp-count">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily 15 Goal Progress Bar -->
+      <div class="flex items-center gap-2.5">
+        <span id="daily-goal-label" class="text-[11px] font-extrabold text-slate-400 shrink-0">Daily 15: 0/15</span>
+        <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="daily-goal-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <span id="daily-goal-check" class="text-xs font-bold text-emerald-400 hidden">✓ Done!</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast-banner" class="fixed top-20 inset-x-4 max-w-md mx-auto z-50 hidden">
+    <div class="bg-indigo-600 text-white px-4 py-3 rounded-2xl shadow-xl border border-indigo-400/40 flex items-center justify-between gap-3 animate-pop">
+      <div class="flex items-center gap-2.5">
+        <span id="toast-icon" class="text-xl">🎉</span>
+        <div>
+          <div id="toast-title" class="font-extrabold text-xs uppercase tracking-wide">Milestone Unlocked!</div>
+          <div id="toast-msg" class="text-xs text-indigo-100 font-medium">You hit your Daily 15 goal!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-lg mx-auto px-4 pt-3 pb-6">
+
+    <!-- ==================== PRACTICE TAB ==================== -->
+    <section id="tab-practice" class="space-y-3">
+
+      <!-- Script & Mode Selectors -->
+      <div class="grid grid-cols-2 gap-2">
+        <div class="bg-dojo-card p-1 rounded-2xl border border-dojo-border flex text-xs font-bold">
+          <button data-script="hiragana" class="script-btn flex-1 py-2 rounded-xl transition">Hiragana</button>
+          <button data-script="katakana" class="script-btn flex-1 py-2 rounded-xl transition">Katakana</button>
+          <button data-script="mixed" class="script-btn flex-1 py-2 rounded-xl transition">Mix</button>
+        </div>
+
+        <div class="bg-dojo-card p-1 rounded-2xl border border-dojo-border flex text-xs font-bold">
+          <button data-mode="char-to-romaji" class="mode-btn flex-1 py-2 rounded-xl transition">あ → a</button>
+          <button data-mode="romaji-to-char" class="mode-btn flex-1 py-2 rounded-xl transition">🔊 → あ</button>
+        </div>
+      </div>
+
+      <!-- Daily Weakness Bounty + Boss Battle Launch Strip -->
+      <div class="grid grid-cols-12 gap-2">
+        <!-- Daily Bounty Card -->
+        <div id="bounty-card" class="col-span-8 bg-dojo-card border border-amber-500/30 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="bounty-char" class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 font-jp font-black text-xl flex items-center justify-center shrink-0">
+              ぬ
+            </span>
+            <div class="truncate">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Daily Bounty (+50 XP)</div>
+              <div id="bounty-status" class="text-[11px] text-slate-300 font-semibold truncate">Hit 3x streak: 0/3</div>
+            </div>
+          </div>
+          <button id="bounty-practice-btn" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[11px] font-extrabold">
+            Hunt
+          </button>
+        </div>
+
+        <!-- Boss Battle Trigger -->
+        <button id="boss-launch-btn" class="col-span-4 btn-tactile bg-gradient-to-br from-rose-600 to-pink-700 border border-rose-400/30 rounded-2xl px-2.5 py-2 flex flex-col items-center justify-center text-center shadow-duo-red">
+          <span class="text-sm leading-none">👹</span>
+          <span class="text-[11px] font-black text-white mt-1 leading-tight">Boss Blitz</span>
+          <span class="text-[9px] font-bold text-rose-200">30s • 2x XP</span>
+        </button>
+      </div>
+
+      <!-- Boss Battle Active HUD (Hidden unless Boss Mode active) -->
+      <div id="boss-hud" class="hidden bg-rose-950/80 border-2 border-rose-500 rounded-2xl p-3 flex items-center justify-between gap-3 animate-pop">
+        <div>
+          <div class="text-xs font-black uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
+            <span>👹 LOOKALIKE BOSS BLITZ</span>
+          </div>
+          <div class="text-[11px] text-rose-200 font-semibold mt-0.5">
+            Score: <span id="boss-score" class="font-black text-white">0</span> • Double XP Active!
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div id="boss-timer" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-black text-base tabular-nums">
+            30s
+          </div>
+          <button id="boss-exit-btn" class="px-2.5 py-1.5 rounded-xl bg-slate-900/70 text-slate-300 text-xs font-bold">
+            Exit
+          </button>
+        </div>
+      </div>
+
+      <!-- FLASHCARD STAGE -->
+      <div id="flashcard" class="relative bg-dojo-card rounded-3xl border-2 border-dojo-border p-4 shadow-lg flex flex-col items-center justify-between min-h-[245px] animate-pop overflow-hidden">
+
+        <!-- Speed Combo Countdown Bar at very top of card -->
+        <div class="absolute top-0 inset-x-0 h-1.5 bg-slate-800">
+          <div id="speed-timer-bar" class="h-full bg-gradient-to-r from-fuchsia-500 via-indigo-400 to-cyan-400 transition-none" style="width: 100%"></div>
+        </div>
+
+        <!-- Card Top Meta: Tier Pill + Script + Audio -->
+        <div class="w-full flex items-center justify-between pt-1">
+          <div class="flex items-center gap-1.5">
+            <span id="card-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300">
+              NEW
+            </span>
+            <span id="card-script-tag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">
+              Hiragana • Vowels
+            </span>
+          </div>
+
+          <button id="audio-btn" aria-label="Play Japanese pronunciation" class="btn-tactile flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-indigo-500/15 text-indigo-300 font-bold text-xs border border-indigo-500/30">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+            <span id="audio-label">Listen</span>
+          </button>
+        </div>
+
+        <!-- Main Character / Audio Prompt -->
+        <div id="prompt-container" class="my-3 text-center flex flex-col items-center justify-center">
+          <div id="prompt-main" class="font-jp font-black text-8xl tracking-tight text-white leading-none select-none cursor-pointer">
+            あ
+          </div>
+          <p id="prompt-sub" class="mt-2.5 text-xs font-medium text-slate-400">
+            Tap character to hear pronunciation
+          </p>
+        </div>
+
+        <!-- Per-Character Accuracy & Mastery Footer -->
+        <div class="w-full pt-2 border-t border-slate-800/90 flex items-center justify-between text-xs">
+          <span id="card-stats-text" class="text-slate-400 font-medium">New character</span>
+          <div class="flex items-center gap-2">
+            <div class="w-20 h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="card-mastery-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <span id="card-mastery-pct" class="font-bold text-slate-300 w-8 text-right">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 MULTIPLE CHOICE OPTIONS -->
+      <div id="choices-grid" class="grid grid-cols-2 gap-2.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- MISTAKE / STUDY FEEDBACK DRAWER -->
+      <div id="feedback-drawer" class="hidden rounded-3xl p-4 border-2 transition-all">
+        <div class="flex items-center justify-between gap-3 mb-2.5">
+          <div>
+            <div id="feedback-title" class="font-extrabold text-sm">Not quite!</div>
+            <div id="feedback-detail" class="text-xs font-medium opacity-90 mt-0.5"></div>
+          </div>
+          <button id="feedback-replay" class="px-3 py-2 rounded-2xl bg-white/15 hover:bg-white/25 font-bold text-xs shrink-0">
+            🔊 Hear
+          </button>
+        </div>
+        <button id="next-btn" class="btn-tactile w-full py-3 rounded-2xl font-extrabold text-xs tracking-wide uppercase shadow-duo">
+          Got It — Next Character
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ==================== MASTERY & WORDS TAB ==================== -->
+    <section id="tab-progress" class="hidden space-y-5">
+
+      <!-- 4-Tier Overview Cards -->
+      <div class="grid grid-cols-4 gap-2">
+        <div class="bg-dojo-card p-3 rounded-2xl border border-amber-400/40 text-center">
+          <div id="stat-gold-count" class="text-xl font-black text-amber-400">0</div>
+          <div class="text-[10px] font-bold text-slate-400 mt-0.5">Gold</div>
+        </div>
+        <div class="bg-dojo-card p-3 rounded-2xl border border-slate-400/40 text-center">
+          <div id="stat-silver-count" class="text-xl font-black text-slate-300">0</div>
+          <div class="text-[10px] font-bold text-slate-400 mt-0.5">Silver</div>
+        </div>
+        <div class="bg-dojo-card p-3 rounded-2xl border border-amber-700/50 text-center">
+          <div id="stat-bronze-count" class="text-xl font-black text-amber-600">0</div>
+          <div class="text-[10px] font-bold text-slate-400 mt-0.5">Bronze</div>
+        </div>
+        <div class="bg-dojo-card p-3 rounded-2xl border border-dojo-border text-center">
+          <div id="stat-accuracy-avg" class="text-xl font-black text-indigo-400">0%</div>
+          <div class="text-[10px] font-bold text-slate-400 mt-0.5">Accuracy</div>
+        </div>
+      </div>
+
+      <!-- Frequent Mistakes / Trouble Spots Strip -->
+      <div id="trouble-section" class="bg-rose-500/10 border border-rose-500/25 rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+            <span>⚠️</span> Frequent Mistakes
+          </h2>
+          <button id="drill-trouble-btn" class="text-[11px] font-extrabold bg-rose-600 text-white px-3 py-1 rounded-full">
+            Boss Drill →
+          </button>
+        </div>
+        <div id="trouble-list" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Unlocked Real Japanese Words Milestone Section -->
+      <div class="bg-dojo-card border border-dojo-border rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-sm text-white">Real Words You Can Read</h2>
+            <p class="text-[11px] text-slate-400">Master characters to unlock real Japanese vocabulary</p>
+          </div>
+          <span id="words-unlocked-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400">
+            0/10
+          </span>
+        </div>
+        <div id="words-grid" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- Progressive Row Unlock Toggle -->
+      <div class="bg-dojo-card border border-dojo-border rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold text-white">Progressive Row Unlocks</div>
+          <div id="unlock-progress-sub" class="text-[11px] text-slate-400">Unlock new rows at 75% mastery</div>
+        </div>
+        <button id="progressive-toggle" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-indigo-600 transition-colors duration-200">
+          <span id="progressive-toggle-knob" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 translate-x-5"></span>
+        </button>
+      </div>
+
+      <!-- 4-Tier Evolution Heatmap -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-extrabold text-base text-white">Character Evolution Map</h2>
+          <div class="bg-dojo-card p-1 rounded-xl border border-dojo-border flex text-xs font-bold">
+            <button data-map-script="hiragana" class="map-script-btn px-3 py-1.5 rounded-lg transition">Hiragana</button>
+            <button data-map-script="katakana" class="map-script-btn px-3 py-1.5 rounded-lg transition">Katakana</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-400">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Gold (85%+ & 4x)</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span> Silver (50%+)</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span> Bronze</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span> Unseen</span>
+        </div>
+
+        <div id="heatmap-grid" class="grid grid-cols-5 gap-2"></div>
+      </div>
+
+      <!-- Backup & Cross-Device Sync Card -->
+      <div class="bg-dojo-card border border-dojo-border rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-extrabold text-sm text-white flex items-center gap-1.5">
+              <span>🔄</span> Backup & Cross-Device Sync
+            </h2>
+            <p class="text-[11px] text-slate-400">Transfer your streaks, XP & mastery between iPhone and Android</p>
+          </div>
+        </div>
+
+        <!-- Primary Export / Import Action Row -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="export-backup-btn" class="btn-tactile py-2.5 px-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow-duo-indigo flex items-center justify-center gap-1.5">
+            <span>📋</span> Copy Backup Code
+          </button>
+          <button id="toggle-import-btn" class="btn-tactile py-2.5 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-extrabold text-xs shadow-duo flex items-center justify-center gap-1.5">
+            <span>📥</span> Restore from Code
+          </button>
+        </div>
+
+        <!-- Exported Code Reveal + Native Share Box -->
+        <div id="export-box" class="hidden bg-slate-900/90 border border-indigo-500/30 rounded-2xl p-3 space-y-2 animate-pop">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Your KanaDojo Backup Code</span>
+            <button id="share-backup-btn" class="hidden px-2.5 py-1 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 text-[11px] font-extrabold">
+              📤 Share
+            </button>
+          </div>
+          <textarea id="export-code-text" readonly rows="2" class="w-full bg-dojo-bg border border-slate-800 rounded-xl p-2 text-[11px] font-mono text-slate-300 select-all focus:outline-none resize-none"></textarea>
+        </div>
+
+        <!-- Import / Restore Panel -->
+        <div id="import-box" class="hidden bg-slate-900/90 border border-slate-700 rounded-2xl p-3 space-y-2.5 animate-pop">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-300">Paste Backup Code</span>
+            <button id="paste-restore-btn" class="px-2.5 py-1 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/30 text-[11px] font-extrabold">
+              ⚡ Paste & Restore
+            </button>
+          </div>
+          <textarea id="import-code-input" rows="2" placeholder="KANADOJO:eyJzdGF0cyI6..." class="w-full bg-dojo-bg border border-slate-800 focus:border-indigo-500 rounded-xl p-2 text-[11px] font-mono text-white placeholder-slate-600 focus:outline-none resize-none"></textarea>
+          <button id="apply-import-btn" class="btn-tactile w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs uppercase tracking-wide shadow-duo-green">
+            Apply Backup Code
+          </button>
+        </div>
+
+        <!-- Status Feedback Banner -->
+        <div id="sync-feedback" class="hidden text-xs font-bold px-3 py-2 rounded-xl"></div>
+      </div>
+
+      <!-- Reset Progress -->
+      <div class="pt-4 border-t border-slate-800 flex flex-col items-center">
+        <button id="reset-trigger-btn" class="text-xs font-bold text-rose-400 hover:text-rose-300 py-2 px-4 rounded-xl">
+          Reset All Dojo Progress
+        </button>
+        <div id="reset-confirm-box" class="hidden w-full bg-rose-950/50 border border-rose-800 rounded-2xl p-3.5 text-center space-y-2.5 mt-2">
+          <p class="text-xs font-semibold text-rose-200">Erase all mastery tiers, streaks, shields, and XP?</p>
+          <div class="flex gap-2 justify-center">
+            <button id="reset-cancel-btn" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold border border-slate-700">Cancel</button>
+            <button id="reset-confirm-btn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Yes, Reset</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== iPHONE INSTALL & RULES TAB ==================== -->
+    <section id="tab-guide" class="hidden space-y-4">
+      <div class="bg-dojo-card rounded-3xl border border-dojo-border p-5 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center font-jp text-2xl font-black">道</div>
+          <div>
+            <h2 class="font-extrabold text-base text-white">Add KanaDojo to iPhone</h2>
+            <p class="text-xs text-slate-400">Runs full-screen like a native iOS app</p>
+          </div>
+        </div>
+
+        <ol class="space-y-2.5 text-sm">
+          <li class="flex items-start gap-3 bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <div>
+              <span class="font-bold text-white">Open in Safari</span>
+              <p class="text-xs text-slate-400 mt-0.5">Open your hosted KanaDojo link in Apple Safari on your iPhone.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-3 bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <div>
+              <span class="font-bold text-white">Tap Share → Add to Home Screen</span>
+              <p class="text-xs text-slate-400 mt-0.5">Tap the Share button at the bottom of Safari and choose <strong>Add to Home Screen</strong>.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="bg-indigo-500/10 border border-indigo-500/25 rounded-2xl p-4 space-y-2 text-xs text-slate-300">
+          <div class="font-extrabold text-indigo-300 uppercase tracking-wider">Dojo Gamification Guide</div>
+          <p>• <strong>Daily 15:</strong> Get 15 right each day to extend your streak. Every 7 days earns a <strong>Streak Freeze Shield 🛡️</strong>.</p>
+          <p>• <strong>Speed Combo:</strong> Answer before the 3.5s bar runs out to stack up to <strong>3.0x XP</strong> and ascending synth chimes.</p>
+          <p>• <strong>Boss Blitz:</strong> 30-second rapid showdown isolating your worst lookalike characters for double XP.</p>
+          <p>• <strong>Gold Foil Cards:</strong> Reach 85%+ mastery and a 4-hit streak on any character to turn its card Gold.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM iOS NAVIGATION BAR -->
+  <nav class="bottom-nav fixed bottom-0 inset-x-0 z-40 bg-dojo-card/95 backdrop-blur-md border-t border-dojo-border px-6 pt-2">
+    <div class="max-w-lg mx-auto grid grid-cols-3 gap-2">
+      <button data-tab="practice" class="nav-tab flex flex-col items-center justify-center py-1 text-indigo-400">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+        <span class="text-[11px] font-bold mt-0.5">Dojo</span>
+      </button>
+
+      <button data-tab="progress" class="nav-tab flex flex-col items-center justify-center py-1 text-slate-500">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+        <span class="text-[11px] font-bold mt-0.5">Mastery</span>
+      </button>
+
+      <button data-tab="guide" class="nav-tab flex flex-col items-center justify-center py-1 text-slate-500">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+        <span class="text-[11px] font-bold mt-0.5">iPhone App</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    /**
+     * 1. COMPLETE KANA DATASET (46 Hiragana + 46 Katakana) WITH ROW ORDER & LOOKALIKES
+     */
+    const ROWS = ['Vowels', 'K', 'S', 'T', 'N', 'H', 'M', 'Y', 'R', 'W'];
+
+    const KANA_DATA = [
+      // HIRAGANA (46)
+      { id: 'h_a',  char: 'あ', romaji: 'a',   script: 'hiragana', row: 'Vowels', lookalikes: ['お', 'め', 'ぬ', 'の'] },
+      { id: 'h_i',  char: 'い', romaji: 'i',   script: 'hiragana', row: 'Vowels', lookalikes: ['こ', 'り', 'ひ'] },
+      { id: 'h_u',  char: 'う', romaji: 'u',   script: 'hiragana', row: 'Vowels', lookalikes: ['つ', 'ら', 'ふ'] },
+      { id: 'h_e',  char: 'え', romaji: 'e',   script: 'hiragana', row: 'Vowels', lookalikes: ['ん', 'そ', 'ろ'] },
+      { id: 'h_o',  char: 'お', romaji: 'o',   script: 'hiragana', row: 'Vowels', lookalikes: ['あ', 'む', 'す'] },
+
+      { id: 'h_ka', char: 'か', romaji: 'ka',  script: 'hiragana', row: 'K', lookalikes: ['や', 'せ', 'わ'] },
+      { id: 'h_ki', char: 'き', romaji: 'ki',  script: 'hiragana', row: 'K', lookalikes: ['さ', 'ち', 'ら'] },
+      { id: 'h_ku', char: 'く', romaji: 'ku',  script: 'hiragana', row: 'K', lookalikes: ['へ', 'し', 'て'] },
+      { id: 'h_ke', char: 'け', romaji: 'ke',  script: 'hiragana', row: 'K', lookalikes: ['は', 'ほ', 'り'] },
+      { id: 'h_ko', char: 'こ', romaji: 'ko',  script: 'hiragana', row: 'K', lookalikes: ['い', 'に', 'た'] },
+
+      { id: 'h_sa', char: 'さ', romaji: 'sa',  script: 'hiragana', row: 'S', lookalikes: ['き', 'ち', 'ら'] },
+      { id: 'h_shi',char: 'し', romaji: 'shi', script: 'hiragana', row: 'S', lookalikes: ['つ', 'く', 'も'] },
+      { id: 'h_su', char: 'す', romaji: 'su',  script: 'hiragana', row: 'S', lookalikes: ['む', 'お', 'み'] },
+      { id: 'h_se', char: 'せ', romaji: 'se',  script: 'hiragana', row: 'S', lookalikes: ['か', 'も', 'や'] },
+      { id: 'h_so', char: 'そ', romaji: 'so',  script: 'hiragana', row: 'S', lookalikes: ['ろ', 'る', 'て'] },
+
+      { id: 'h_ta', char: 'た', romaji: 'ta',  script: 'hiragana', row: 'T', lookalikes: ['な', 'に', 'こ'] },
+      { id: 'h_chi',char: 'ち', romaji: 'chi', script: 'hiragana', row: 'T', lookalikes: ['ら', 'さ', 'き'] },
+      { id: 'h_tsu',char: 'つ', romaji: 'tsu', script: 'hiragana', row: 'T', lookalikes: ['う', 'し', 'て'] },
+      { id: 'h_te', char: 'て', romaji: 'te',  script: 'hiragana', row: 'T', lookalikes: ['と', 'そ', 'く'] },
+      { id: 'h_to', char: 'と', romaji: 'to',  script: 'hiragana', row: 'T', lookalikes: ['て', 'こ', 'そ'] },
+
+      { id: 'h_na', char: 'な', romaji: 'na',  script: 'hiragana', row: 'N', lookalikes: ['た', 'は', 'ほ'] },
+      { id: 'h_ni', char: 'に', romaji: 'ni',  script: 'hiragana', row: 'N', lookalikes: ['こ', 'た', 'け'] },
+      { id: 'h_nu', char: 'ぬ', romaji: 'nu',  script: 'hiragana', row: 'N', lookalikes: ['め', 'あ', 'の'] },
+      { id: 'h_ne', char: 'ね', romaji: 'ne',  script: 'hiragana', row: 'N', lookalikes: ['れ', 'わ', 'ぬ'] },
+      { id: 'h_no', char: 'の', romaji: 'no',  script: 'hiragana', row: 'N', lookalikes: ['め', 'ぬ', 'あ'] },
+
+      { id: 'h_ha', char: 'は', romaji: 'ha',  script: 'hiragana', row: 'H', lookalikes: ['ほ', 'け', 'な'] },
+      { id: 'h_hi', char: 'ひ', romaji: 'hi',  script: 'hiragana', row: 'H', lookalikes: ['い', 'に', 'し'] },
+      { id: 'h_fu', char: 'ふ', romaji: 'fu',  script: 'hiragana', row: 'H', lookalikes: ['う', 'ら', 'る'] },
+      { id: 'h_he', char: 'へ', romaji: 'he',  script: 'hiragana', row: 'H', lookalikes: ['く', 'し', 'て'] },
+      { id: 'h_ho', char: 'ほ', romaji: 'ho',  script: 'hiragana', row: 'H', lookalikes: ['は', 'ま', 'よ'] },
+
+      { id: 'h_ma', char: 'ま', romaji: 'ma',  script: 'hiragana', row: 'M', lookalikes: ['ほ', 'も', 'よ'] },
+      { id: 'h_mi', char: 'み', romaji: 'mi',  script: 'hiragana', row: 'M', lookalikes: ['む', 'す', 'ぬ'] },
+      { id: 'h_mu', char: 'む', romaji: 'mu',  script: 'hiragana', row: 'M', lookalikes: ['す', 'お', 'み'] },
+      { id: 'h_me', char: 'め', romaji: 'me',  script: 'hiragana', row: 'M', lookalikes: ['ぬ', 'の', 'あ'] },
+      { id: 'h_mo', char: 'も', romaji: 'mo',  script: 'hiragana', row: 'M', lookalikes: ['ま', 'し', 'せ'] },
+
+      { id: 'h_ya', char: 'や', romaji: 'ya',  script: 'hiragana', row: 'Y', lookalikes: ['か', 'ゆ', 'せ'] },
+      { id: 'h_yu', char: 'ゆ', romaji: 'yu',  script: 'hiragana', row: 'Y', lookalikes: ['や', 'の', 'め'] },
+      { id: 'h_yo', char: 'よ', romaji: 'yo',  script: 'hiragana', row: 'Y', lookalikes: ['ま', 'ほ', 'な'] },
+
+      { id: 'h_ra', char: 'ら', romaji: 'ra',  script: 'hiragana', row: 'R', lookalikes: ['ち', 'う', 'ふ'] },
+      { id: 'h_ri', char: 'り', romaji: 'ri',  script: 'hiragana', row: 'R', lookalikes: ['い', 'け', 'れ'] },
+      { id: 'h_ru', char: 'る', romaji: 'ru',  script: 'hiragana', row: 'R', lookalikes: ['ろ', 'そ', 'ふ'] },
+      { id: 'h_re', char: 'れ', romaji: 're',  script: 'hiragana', row: 'R', lookalikes: ['ね', 'わ', 'り'] },
+      { id: 'h_ro', char: 'ろ', romaji: 'ro',  script: 'hiragana', row: 'R', lookalikes: ['る', 'そ', 'え'] },
+
+      { id: 'h_wa', char: 'わ', romaji: 'wa',  script: 'hiragana', row: 'W', lookalikes: ['ね', 'れ', 'か'] },
+      { id: 'h_wo', char: 'を', romaji: 'wo',  script: 'hiragana', row: 'W', lookalikes: ['ち', 'と', 'さ'] },
+      { id: 'h_n',  char: 'ん', romaji: 'n',   script: 'hiragana', row: 'W', lookalikes: ['え', 'そ', 'し'] },
+
+      // KATAKANA (46)
+      { id: 'k_a',  char: 'ア', romaji: 'a',   script: 'katakana', row: 'Vowels', lookalikes: ['マ', 'ヤ', 'フ'] },
+      { id: 'k_i',  char: 'イ', romaji: 'i',   script: 'katakana', row: 'Vowels', lookalikes: ['ト', 'リ', 'ハ'] },
+      { id: 'k_u',  char: 'ウ', romaji: 'u',   script: 'katakana', row: 'Vowels', lookalikes: ['ワ', 'フ', 'ラ'] },
+      { id: 'k_e',  char: 'エ', romaji: 'e',   script: 'katakana', row: 'Vowels', lookalikes: ['ユ', 'コ', 'ニ'] },
+      { id: 'k_o',  char: 'オ', romaji: 'o',   script: 'katakana', row: 'Vowels', lookalikes: ['ホ', 'ナ', 'チ'] },
+
+      { id: 'k_ka', char: 'カ', romaji: 'ka',  script: 'katakana', row: 'K', lookalikes: ['ヤ', 'ク', 'ケ'] },
+      { id: 'k_ki', char: 'キ', romaji: 'ki',  script: 'katakana', row: 'K', lookalikes: ['サ', 'チ', 'テ'] },
+      { id: 'k_ku', char: 'ク', romaji: 'ku',  script: 'katakana', row: 'K', lookalikes: ['ケ', 'タ', 'ワ'] },
+      { id: 'k_ke', char: 'ケ', romaji: 'ke',  script: 'katakana', row: 'K', lookalikes: ['ク', 'タ', 'サ'] },
+      { id: 'k_ko', char: 'コ', romaji: 'ko',  script: 'katakana', row: 'K', lookalikes: ['ユ', 'ヨ', 'ロ'] },
+
+      { id: 'k_sa', char: 'サ', romaji: 'sa',  script: 'katakana', row: 'S', lookalikes: ['セ', 'キ', 'ケ'] },
+      { id: 'k_shi',char: 'シ', romaji: 'shi', script: 'katakana', row: 'S', lookalikes: ['ツ', 'ン', 'ソ'] },
+      { id: 'k_su', char: 'ス', romaji: 'su',  script: 'katakana', row: 'S', lookalikes: ['ヌ', 'マ', 'フ'] },
+      { id: 'k_se', char: 'セ', romaji: 'se',  script: 'katakana', row: 'S', lookalikes: ['サ', 'ヤ', 'ヒ'] },
+      { id: 'k_so', char: 'ソ', romaji: 'so',  script: 'katakana', row: 'S', lookalikes: ['ン', 'ツ', 'シ'] },
+
+      { id: 'k_ta', char: 'タ', romaji: 'ta',  script: 'katakana', row: 'T', lookalikes: ['ク', 'ヌ', 'ケ'] },
+      { id: 'k_chi',char: 'チ', romaji: 'chi', script: 'katakana', row: 'T', lookalikes: ['テ', 'ナ', 'キ'] },
+      { id: 'k_tsu',char: 'ツ', romaji: 'tsu', script: 'katakana', row: 'T', lookalikes: ['シ', 'ソ', 'ン'] },
+      { id: 'k_te', char: 'テ', romaji: 'te',  script: 'katakana', row: 'T', lookalikes: ['チ', 'ラ', 'キ'] },
+      { id: 'k_to', char: 'ト', romaji: 'to',  script: 'katakana', row: 'T', lookalikes: ['イ', 'ヒ', 'ノ'] },
+
+      { id: 'k_na', char: 'ナ', romaji: 'na',  script: 'katakana', row: 'N', lookalikes: ['メ', 'チ', 'オ'] },
+      { id: 'k_ni', char: 'ニ', romaji: 'ni',  script: 'katakana', row: 'N', lookalikes: ['エ', 'コ', 'ミ'] },
+      { id: 'k_nu', char: 'ヌ', romaji: 'nu',  script: 'katakana', row: 'N', lookalikes: ['ス', 'タ', 'メ'] },
+      { id: 'k_ne', char: 'ネ', romaji: 'ne',  script: 'katakana', row: 'N', lookalikes: ['ホ', 'オ', 'ヌ'] },
+      { id: 'k_no', char: 'ノ', romaji: 'no',  script: 'katakana', row: 'N', lookalikes: ['メ', 'ナ', 'ソ'] },
+
+      { id: 'k_ha', char: 'ハ', romaji: 'ha',  script: 'katakana', row: 'H', lookalikes: ['イ', 'ル', 'ソ'] },
+      { id: 'k_hi', char: 'ヒ', romaji: 'hi',  script: 'katakana', row: 'H', lookalikes: ['セ', 'ト', 'レ'] },
+      { id: 'k_fu', char: 'フ', romaji: 'fu',  script: 'katakana', row: 'H', lookalikes: ['ワ', 'ウ', 'ラ'] },
+      { id: 'k_he', char: 'ヘ', romaji: 'he',  script: 'katakana', row: 'H', lookalikes: ['ハ', 'ク', 'ノ'] },
+      { id: 'k_ho', char: 'ホ', romaji: 'ho',  script: 'katakana', row: 'H', lookalikes: ['オ', 'ネ', 'テ'] },
+
+      { id: 'k_ma', char: 'マ', romaji: 'ma',  script: 'katakana', row: 'M', lookalikes: ['ア', 'ム', 'ス'] },
+      { id: 'k_mi', char: 'ミ', romaji: 'mi',  script: 'katakana', row: 'M', lookalikes: ['ニ', 'エ', 'シ'] },
+      { id: 'k_mu', char: 'ム', romaji: 'mu',  script: 'katakana', row: 'M', lookalikes: ['マ', 'モ', 'ラ'] },
+      { id: 'k_me', char: 'メ', romaji: 'me',  script: 'katakana', row: 'M', lookalikes: ['ノ', 'ナ', 'ヌ'] },
+      { id: 'k_mo', char: 'モ', romaji: 'mo',  script: 'katakana', row: 'M', lookalikes: ['ム', 'キ', 'テ'] },
+
+      { id: 'k_ya', char: 'ヤ', romaji: 'ya',  script: 'katakana', row: 'Y', lookalikes: ['カ', 'セ', 'ア'] },
+      { id: 'k_yu', char: 'ユ', romaji: 'yu',  script: 'katakana', row: 'Y', lookalikes: ['コ', 'エ', 'ヨ'] },
+      { id: 'k_yo', char: 'ヨ', romaji: 'yo',  script: 'katakana', row: 'Y', lookalikes: ['コ', 'ユ', 'ロ'] },
+
+      { id: 'k_ra', char: 'ラ', romaji: 'ra',  script: 'katakana', row: 'R', lookalikes: ['フ', 'ウ', 'テ'] },
+      { id: 'k_ri', char: 'リ', romaji: 'ri',  script: 'katakana', row: 'R', lookalikes: ['ル', 'イ', 'ソ'] },
+      { id: 'k_ru', char: 'ル', romaji: 'ru',  script: 'katakana', row: 'R', lookalikes: ['リ', 'ハ', 'レ'] },
+      { id: 'k_re', char: 'レ', romaji: 're',  script: 'katakana', row: 'R', lookalikes: ['ル', 'ヒ', 'ン'] },
+      { id: 'k_ro', char: 'ロ', romaji: 'ro',  script: 'katakana', row: 'R', lookalikes: ['コ', 'ヨ', 'ユ'] },
+
+      { id: 'k_wa', char: 'ワ', romaji: 'wa',  script: 'katakana', row: 'W', lookalikes: ['ウ', 'フ', 'ク'] },
+      { id: 'k_wo', char: 'ヲ', romaji: 'wo',  script: 'katakana', row: 'W', lookalikes: ['フ', 'ラ', 'テ'] },
+      { id: 'k_n',  char: 'ン', romaji: 'n',   script: 'katakana', row: 'W', lookalikes: ['ソ', 'シ', 'ツ'] },
+    ];
+
+    // Real Japanese Vocabulary Milestones Unlocked by Character Mastery
+    const REAL_WORDS = [
+      { word: 'あい', romaji: 'ai', meaning: 'Love', req: ['h_a', 'h_i'] },
+      { word: 'すし', romaji: 'sushi', meaning: 'Sushi', req: ['h_su', 'h_shi'] },
+      { word: 'ねこ', romaji: 'neko', meaning: 'Cat', req: ['h_ne', 'h_ko'] },
+      { word: 'いぬ', romaji: 'inu', meaning: 'Dog', req: ['h_i', 'h_nu'] },
+      { word: 'さくら', romaji: 'sakura', meaning: 'Cherry Blossom', req: ['h_sa', 'h_ku', 'h_ra'] },
+      { word: 'ありがとう', romaji: 'arigatou', meaning: 'Thank You', req: ['h_a', 'h_ri', 'h_ka', 'h_to', 'h_u'] },
+      { word: 'カメラ', romaji: 'kamera', meaning: 'Camera', req: ['k_ka', 'k_me', 'k_ra'] },
+      { word: 'トイレ', romaji: 'toire', meaning: 'Restroom', req: ['k_to', 'k_i', 'k_re'] },
+      { word: 'ラーメン', romaji: 'raamen', meaning: 'Ramen', req: ['k_ra', 'k_me', 'k_n'] },
+      { word: 'アニメ', romaji: 'anime', meaning: 'Anime', req: ['k_a', 'k_ni', 'k_me'] },
+    ];
+
+    /**
+     * 2. PERSISTENT STATE & DAILY GAMIFICATION ENGINE
+     */
+    const STORAGE_KEY = 'KanaDojo_v1';
+    const DAILY_GOAL_TARGET = 15;
+    const SPEED_WINDOW_MS = 3500;
+
+    let state = {
+      stats: {}, // { [id]: { attempts, correct, streak, mastery, bestMs } }
+      xp: 0,
+      dailyStreak: 0,
+      shields: 1, // Start with 1 courtesy Streak Freeze Shield
+      lastActiveDate: null, // YYYY-MM-DD
+      todayDate: null,
+      todayCorrect: 0,
+      dailyGoalClaimed: false,
+      bountyCharId: 'h_nu',
+      bountyStreak: 0,
+      bountyClaimed: false,
+      script: 'hiragana',
+      mode: 'char-to-romaji',
+      progressiveUnlock: true,
+      unlockedRowsCount: { hiragana: 2, katakana: 2 }, // Starts with Vowels + K
+      mapScript: 'hiragana',
+      // Ephemeral session state
+      speedCombo: 0,
+      sessionCorrectCounter: 0,
+      bossActive: false,
+      bossScore: 0,
+      bossTimeLeft: 30,
+      currentTarget: null,
+      currentChoices: [],
+      answered: false,
+      questionStartTime: 0,
+    };
+
+    let speedAnimFrame = null;
+    let bossInterval = null;
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getYesterdayStr() {
+      const d = new Date(Date.now() - 86400000);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          Object.assign(state, saved);
+        }
+      } catch (e) {
+        console.warn('Failed to load state:', e);
+      }
+      handleDailyRollover();
+    }
+
+    function saveState() {
+      try {
+        const toSave = {
+          stats: state.stats,
+          xp: state.xp,
+          dailyStreak: state.dailyStreak,
+          shields: state.shields,
+          lastActiveDate: state.lastActiveDate,
+          todayDate: state.todayDate,
+          todayCorrect: state.todayCorrect,
+          dailyGoalClaimed: state.dailyGoalClaimed,
+          bountyCharId: state.bountyCharId,
+          bountyStreak: state.bountyStreak,
+          bountyClaimed: state.bountyClaimed,
+          script: state.script,
+          mode: state.mode,
+          progressiveUnlock: state.progressiveUnlock,
+          unlockedRowsCount: state.unlockedRowsCount,
+          mapScript: state.mapScript,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {
+        console.warn('Failed to save state:', e);
+      }
+    }
+
+    /**
+     * UTF-8 SAFE BASE64 BACKUP EXPORT & IMPORT
+     */
+    const BACKUP_PREFIX = 'KANADOJO:';
+
+    function encodeBackupCode() {
+      const payload = {
+        v: 1,
+        stats: state.stats,
+        xp: state.xp,
+        dailyStreak: state.dailyStreak,
+        shields: state.shields,
+        lastActiveDate: state.lastActiveDate,
+        todayDate: state.todayDate,
+        todayCorrect: state.todayCorrect,
+        dailyGoalClaimed: state.dailyGoalClaimed,
+        bountyCharId: state.bountyCharId,
+        bountyStreak: state.bountyStreak,
+        bountyClaimed: state.bountyClaimed,
+        script: state.script,
+        mode: state.mode,
+        progressiveUnlock: state.progressiveUnlock,
+        unlockedRowsCount: state.unlockedRowsCount,
+        mapScript: state.mapScript,
+      };
+      const jsonStr = JSON.stringify(payload);
+      const utf8Bytes = new TextEncoder().encode(jsonStr);
+      let binary = '';
+      utf8Bytes.forEach(b => { binary += String.fromCharCode(b); });
+      return BACKUP_PREFIX + btoa(binary);
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+      }
+      return Promise.resolve(fallbackCopyText(text));
+    }
+
+    function fallbackCopyText(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.focus();
+      temp.select();
+      temp.setSelectionRange(0, text.length);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(temp);
+      return ok;
+    }
+
+    function showSyncFeedback(msg, isError = false) {
+      const el = document.getElementById('sync-feedback');
+      el.textContent = msg;
+      el.className = `text-xs font-bold px-3 py-2 rounded-xl animate-pop ${
+        isError
+          ? 'bg-rose-500/15 border border-rose-500/35 text-rose-300'
+          : 'bg-emerald-500/15 border border-emerald-500/35 text-emerald-300'
+      }`;
+      el.classList.remove('hidden');
+    }
+
+    function restoreFromBackupCode(rawInput) {
+      const trimmed = (rawInput || '').trim();
+      if (!trimmed.startsWith(BACKUP_PREFIX)) {
+        showSyncFeedback('Invalid code: must start with "KANADOJO:"', true);
+        return false;
+      }
+
+      try {
+        const b64 = trimmed.slice(BACKUP_PREFIX.length).replace(/\s+/g, '');
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const jsonStr = new TextDecoder().decode(bytes);
+        const parsed = JSON.parse(jsonStr);
+
+        // Validate essential structure
+        if (
+          typeof parsed !== 'object' ||
+          parsed === null ||
+          typeof parsed.stats !== 'object' ||
+          parsed.stats === null ||
+          typeof parsed.xp !== 'number'
+        ) {
+          throw new Error('Malformed backup structure');
+        }
+
+        state.stats = parsed.stats;
+        state.xp = Number(parsed.xp) || 0;
+        state.dailyStreak = Number(parsed.dailyStreak) || 0;
+        state.shields = typeof parsed.shields === 'number' ? parsed.shields : 1;
+        state.lastActiveDate = parsed.lastActiveDate || null;
+        state.todayDate = parsed.todayDate || getTodayStr();
+        state.todayCorrect = Number(parsed.todayCorrect) || 0;
+        state.dailyGoalClaimed = Boolean(parsed.dailyGoalClaimed);
+        if (parsed.bountyCharId) state.bountyCharId = parsed.bountyCharId;
+        state.bountyStreak = Number(parsed.bountyStreak) || 0;
+        state.bountyClaimed = Boolean(parsed.bountyClaimed);
+        if (parsed.script) state.script = parsed.script;
+        if (parsed.mode) state.mode = parsed.mode;
+        if (typeof parsed.progressiveUnlock === 'boolean') state.progressiveUnlock = parsed.progressiveUnlock;
+        if (parsed.unlockedRowsCount && typeof parsed.unlockedRowsCount === 'object') {
+          state.unlockedRowsCount = {
+            hiragana: Number(parsed.unlockedRowsCount.hiragana) || 2,
+            katakana: Number(parsed.unlockedRowsCount.katakana) || 2,
+          };
+        }
+        if (parsed.mapScript) state.mapScript = parsed.mapScript;
+
+        handleDailyRollover();
+        saveState();
+        updateHud();
+        updateControlPills();
+        pickNextQuestion();
+        renderQuestion(false);
+        renderProgressTab();
+
+        playVictoryFanfare();
+        launchConfetti();
+        showSyncFeedback(`✓ Restored! ${state.xp} XP & ${state.dailyStreak}-day streak synced.`, false);
+        showToast('🔄 Progress Restored!', 'Your KanaDojo stats are now active on this device.');
+        return true;
+      } catch (err) {
+        showSyncFeedback('Could not decode backup code. Check that the entire code was copied.', true);
+        return false;
+      }
+    }
+
+    function handleDailyRollover() {
+      const today = getTodayStr();
+      const yesterday = getYesterdayStr();
+
+      // Check if user missed a day and apply Streak Freeze Shield if needed
+      if (state.lastActiveDate && state.lastActiveDate !== today && state.lastActiveDate !== yesterday) {
+        if (state.shields > 0 && state.dailyStreak > 0) {
+          state.shields -= 1;
+          state.lastActiveDate = yesterday; // Bridge the missed gap
+          setTimeout(() => showToast('🛡️ Streak Freeze Used!', 'Your banked shield saved your daily streak!'), 600);
+        } else {
+          state.dailyStreak = 0;
+        }
+      }
+
+      if (state.todayDate !== today) {
+        state.todayDate = today;
+        state.todayCorrect = 0;
+        state.dailyGoalClaimed = false;
+        state.bountyStreak = 0;
+        state.bountyClaimed = false;
+        pickDailyBounty();
+        saveState();
+      }
+    }
+
+    function pickDailyBounty() {
+      // Pick the user's weakest practiced character, or a notorious lookalike if new
+      const practiced = KANA_DATA.filter(k => (state.stats[k.id]?.attempts || 0) > 0);
+      if (practiced.length > 0) {
+        practiced.sort((a, b) => {
+          const sa = getCharStat(a.id);
+          const sb = getCharStat(b.id);
+          return (sa.correct / sa.attempts) - (sb.correct / sb.attempts);
+        });
+        state.bountyCharId = practiced[0].id;
+      } else {
+        const classics = ['h_nu', 'h_me', 'h_ru', 'k_shi', 'k_tsu', 'k_so', 'k_n'];
+        state.bountyCharId = classics[Math.floor(Math.random() * classics.length)];
+      }
+    }
+
+    function getCharStat(id) {
+      return state.stats[id] || { attempts: 0, correct: 0, streak: 0, mastery: 0, bestMs: null };
+    }
+
+    function getCardTier(stat) {
+      if (stat.attempts === 0) return 'unseen';
+      if (stat.mastery >= 0.85 && stat.streak >= 4) return 'gold';
+      if (stat.mastery >= 0.50) return 'silver';
+      return 'bronze';
+    }
+
+    function getBeltRank(xp) {
+      if (xp >= 5000) return 'Black Belt (Shodan)';
+      if (xp >= 2500) return 'Brown Belt';
+      if (xp >= 1200) return 'Blue Belt';
+      if (xp >= 500)  return 'Green Belt';
+      if (xp >= 150)  return 'Yellow Belt';
+      return 'White Belt';
+    }
+
+    /**
+     * 3. WEB AUDIO SYNTHESIZER (Chimes, Level-Ups, Error Tones — Zero External Files)
+     */
+    let audioCtx = null;
+    function playTone(freq, duration = 0.14, type = 'sine', gainVal = 0.12) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playComboChime(combo) {
+      // Escalating pentatonic frequencies for dopamine feedback
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+      const note = scale[Math.min(combo, scale.length - 1)];
+      playTone(note, 0.16, 'triangle', 0.14);
+    }
+
+    function playMistakeTone() {
+      playTone(185, 0.22, 'sawtooth', 0.08);
+    }
+
+    function playVictoryFanfare() {
+      playTone(523.25, 0.12, 'triangle', 0.14);
+      setTimeout(() => playTone(659.25, 0.12, 'triangle', 0.14), 110);
+      setTimeout(() => playTone(783.99, 0.14, 'triangle', 0.14), 220);
+      setTimeout(() => playTone(1046.50, 0.28, 'triangle', 0.16), 330);
+    }
+
+    /**
+     * 4. JAPANESE SPEECH SYNTHESIS
+     */
+    let jaVoice = null;
+    function initVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      jaVoice = voices.find(v => v.lang === 'ja-JP' || v.lang.startsWith('ja')) || null;
+    }
+    if ('speechSynthesis' in window) {
+      initVoices();
+      window.speechSynthesis.onvoiceschanged = initVoices;
+    }
+
+    function speakJapanese(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ja-JP';
+        if (jaVoice) utter.voice = jaVoice;
+        utter.rate = 0.88;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    /**
+     * 5. ADAPTIVE POOL, PROGRESSIVE ROW UNLOCKS & QUESTION GENERATOR
+     */
+    function getUnlockedPoolForScript(scriptName) {
+      const all = KANA_DATA.filter(k => k.script === scriptName);
+      if (!state.progressiveUnlock) return all;
+      const count = state.unlockedRowsCount[scriptName] || 2;
+      const allowedRows = ROWS.slice(0, count);
+      return all.filter(k => allowedRows.includes(k.row));
+    }
+
+    function getActivePool() {
+      if (state.bossActive) {
+        // Boss Battle isolates lowest-accuracy / lookalike characters
+        const all = KANA_DATA.filter(k => state.script === 'mixed' ? true : k.script === state.script);
+        const sorted = [...all].sort((a, b) => getAdaptiveWeight(b) - getAdaptiveWeight(a));
+        return sorted.slice(0, 8);
+      }
+
+      if (state.script === 'mixed') {
+        return [...getUnlockedPoolForScript('hiragana'), ...getUnlockedPoolForScript('katakana')];
+      }
+      return getUnlockedPoolForScript(state.script);
+    }
+
+    function getAdaptiveWeight(charObj) {
+      const s = getCharStat(charObj.id);
+      if (s.attempts === 0) return 3.4;
+      const accuracy = s.correct / s.attempts;
+      const errorRate = 1 - accuracy;
+      const masteryGap = 1 - s.mastery;
+      const streakPenalty = s.streak === 0 ? 2.6 : 0;
+      return Math.max(0.25, (errorRate * 6.5) + (masteryGap * 4.2) + streakPenalty);
+    }
+
+    function checkProgressiveRowUnlock(scriptName) {
+      if (!state.progressiveUnlock) return;
+      const currentRowsCount = state.unlockedRowsCount[scriptName] || 2;
+      if (currentRowsCount >= ROWS.length) return;
+
+      const unlockedChars = getUnlockedPoolForScript(scriptName);
+      const avgMastery = unlockedChars.reduce((sum, k) => sum + getCharStat(k.id).mastery, 0) / unlockedChars.length;
+
+      if (avgMastery >= 0.75) {
+        state.unlockedRowsCount[scriptName] = currentRowsCount + 1;
+        const newRowName = ROWS[currentRowsCount];
+        saveState();
+        playVictoryFanfare();
+        launchConfetti();
+        showToast(`🔓 New ${scriptName === 'hiragana' ? 'Hiragana' : 'Katakana'} Row!`, `Unlocked the "${newRowName}" row!`);
+      }
+    }
+
+    function pickNextQuestion(forceCharId = null) {
+      let chosen = null;
+
+      if (forceCharId) {
+        chosen = KANA_DATA.find(k => k.id === forceCharId) || null;
+      }
+
+      if (!chosen) {
+        let pool = getActivePool();
+        if (pool.length > 1 && state.currentTarget) {
+          pool = pool.filter(k => k.id !== state.currentTarget.id);
+        }
+        const weights = pool.map(getAdaptiveWeight);
+        const total = weights.reduce((a, b) => a + b, 0);
+        let r = Math.random() * total;
+        chosen = pool[0];
+        for (let i = 0; i < pool.length; i++) {
+          r -= weights[i];
+          if (r <= 0) {
+            chosen = pool[i];
+            break;
+          }
+        }
+      }
+
+      // Smart distractors prioritizing visual lookalikes in the same script
+      const sameScript = KANA_DATA.filter(k => k.script === chosen.script && k.id !== chosen.id && k.romaji !== chosen.romaji);
+      const lookalikes = sameScript.filter(k => chosen.lookalikes.includes(k.char)).sort(() => Math.random() - 0.5);
+      const others = sameScript.filter(k => !chosen.lookalikes.includes(k.char)).sort(() => Math.random() - 0.5);
+
+      const distractors = [...lookalikes, ...others].slice(0, 3);
+      state.currentTarget = chosen;
+      state.currentChoices = [...distractors, chosen].sort(() => Math.random() - 0.5);
+      state.answered = false;
+    }
+
+    /**
+     * 6. SPEED COMBO TIMER & BOSS BLITZ LOOP
+     */
+    function startSpeedTimer() {
+      cancelAnimationFrame(speedAnimFrame);
+      state.questionStartTime = performance.now();
+      const bar = document.getElementById('speed-timer-bar');
+
+      function tick(now) {
+        if (state.answered) return;
+        const elapsed = now - state.questionStartTime;
+        const pct = Math.max(0, 100 - (elapsed / SPEED_WINDOW_MS) * 100);
+        bar.style.width = `${pct}%`;
+        if (pct > 0) {
+          speedAnimFrame = requestAnimationFrame(tick);
+        }
+      }
+      speedAnimFrame = requestAnimationFrame(tick);
+    }
+
+    function getComboMultiplier() {
+      if (state.speedCombo >= 8) return 3.0;
+      if (state.speedCombo >= 5) return 2.0;
+      if (state.speedCombo >= 2) return 1.5;
+      return 1.0;
+    }
+
+    function startBossBattle() {
+      state.bossActive = true;
+      state.bossScore = 0;
+      state.bossTimeLeft = 30;
+      document.getElementById('boss-hud').classList.remove('hidden');
+      document.getElementById('boss-score').textContent = '0';
+      document.getElementById('boss-timer').textContent = '30s';
+
+      clearInterval(bossInterval);
+      bossInterval = setInterval(() => {
+        state.bossTimeLeft -= 1;
+        document.getElementById('boss-timer').textContent = `${state.bossTimeLeft}s`;
+        if (state.bossTimeLeft <= 0) {
+          endBossBattle(true);
+        }
+      }, 1000);
+
+      pickNextQuestion();
+      renderQuestion(true);
+    }
+
+    function endBossBattle(completed) {
+      clearInterval(bossInterval);
+      state.bossActive = false;
+      document.getElementById('boss-hud').classList.add('hidden');
+
+      if (completed && state.bossScore > 0) {
+        const bonus = state.bossScore * 15;
+        state.xp += bonus;
+        saveState();
+        updateHud();
+        playVictoryFanfare();
+        launchConfetti();
+        showToast('👹 Boss Blitz Complete!', `Scored ${state.bossScore} hits for +${bonus} Bonus XP!`);
+      }
+      pickNextQuestion();
+      renderQuestion(false);
+    }
+
+    /**
+     * 7. ANSWER EVALUATION & GAMIFICATION TRIGGERS
+     */
+    function handleAnswer(selectedOption) {
+      if (state.answered) return;
+      state.answered = true;
+      cancelAnimationFrame(speedAnimFrame);
+
+      const elapsedMs = Math.round(performance.now() - state.questionStartTime);
+      const isFast = elapsedMs <= SPEED_WINDOW_MS;
+      const target = state.currentTarget;
+      const isCorrect = selectedOption.id === target.id;
+      const stat = getCharStat(target.id);
+
+      stat.attempts += 1;
+
+      if (isCorrect) {
+        stat.correct += 1;
+        stat.streak += 1;
+        if (!stat.bestMs || elapsedMs < stat.bestMs) stat.bestMs = elapsedMs;
+
+        const gain = Math.min(0.28, 0.15 + stat.streak * 0.03);
+        stat.mastery = Math.min(1.0, stat.mastery + gain);
+
+        // Speed combo & XP calculation
+        state.speedCombo = isFast ? state.speedCombo + 1 : 0;
+        const mult = getComboMultiplier() * (state.bossActive ? 2.0 : 1.0);
+        const earnedXp = Math.round(10 * mult);
+        state.xp += earnedXp;
+
+        playComboChime(state.speedCombo);
+
+        if (state.bossActive) {
+          state.bossScore += 1;
+          document.getElementById('boss-score').textContent = state.bossScore;
+        }
+
+        // Daily 15 Goal tracking
+        state.todayCorrect += 1;
+        if (state.todayCorrect >= DAILY_GOAL_TARGET && !state.dailyGoalClaimed) {
+          state.dailyGoalClaimed = true;
+          state.dailyStreak += 1;
+          state.lastActiveDate = getTodayStr();
+          let extraMsg = `Daily Streak: ${state.dailyStreak} days!`;
+          if (state.dailyStreak % 7 === 0 && state.shields < 2) {
+            state.shields += 1;
+            extraMsg += ' Earned +1 Streak Shield 🛡️!';
+          }
+          playVictoryFanfare();
+          launchConfetti();
+          showToast('🔥 Daily 15 Goal Crushed!', extraMsg);
+        }
+
+        // Daily Bounty check
+        if (target.id === state.bountyCharId && !state.bountyClaimed) {
+          state.bountyStreak += 1;
+          if (state.bountyStreak >= 3) {
+            state.bountyClaimed = true;
+            state.xp += 50;
+            playVictoryFanfare();
+            launchConfetti();
+            showToast('🎯 Daily Bounty Cleared!', `Mastered ${target.char} 3x in a row (+50 XP)!`);
+          }
+        }
+
+        // Check progressive row unlock
+        checkProgressiveRowUnlock(target.script);
+
+        // Auto-prompt Boss Blitz every 20 session hits
+        state.sessionCorrectCounter += 1;
+        if (!state.bossActive && state.sessionCorrectCounter % 20 === 0) {
+          showToast('👹 Boss Blitz Ready!', '20 hits! Tap Boss Blitz for a 30s 2x XP showdown!');
+        }
+      } else {
+        stat.streak = 0;
+        stat.mastery = Math.max(0.0, stat.mastery - 0.30);
+        state.speedCombo = 0;
+        if (target.id === state.bountyCharId && !state.bountyClaimed) {
+          state.bountyStreak = 0;
+        }
+        playMistakeTone();
+      }
+
+      state.stats[target.id] = stat;
+      saveState();
+      updateHud();
+      speakJapanese(target.char);
+
+      // Highlight choice buttons
+      document.querySelectorAll('.choice-btn').forEach(btn => {
+        btn.disabled = true;
+        const id = btn.dataset.id;
+        const textStyle = state.mode === 'romaji-to-char' ? 'font-jp text-4xl font-bold' : 'font-sans text-2xl font-extrabold';
+        if (id === target.id) {
+          btn.className = `choice-btn h-20 rounded-2xl border-2 border-emerald-500 bg-emerald-600 text-white shadow-duo-green flex items-center justify-center ${textStyle}`;
+        } else if (id === selectedOption.id && !isCorrect) {
+          btn.className = `choice-btn h-20 rounded-2xl border-2 border-rose-500 bg-rose-600 text-white shadow-duo-red flex items-center justify-center ${textStyle}`;
+        } else {
+          btn.classList.add('opacity-35');
+        }
+      });
+
+      if (isCorrect) {
+        const delay = state.bossActive ? 360 : 580;
+        setTimeout(() => {
+          pickNextQuestion();
+          renderQuestion(true);
+        }, delay);
+      } else {
+        const card = document.getElementById('flashcard');
+        card.classList.remove('animate-shake');
+        void card.offsetWidth;
+        card.classList.add('animate-shake');
+
+        const drawer = document.getElementById('feedback-drawer');
+        drawer.className = 'rounded-3xl p-4 border-2 border-rose-500/40 bg-rose-950/60 text-rose-100 animate-pop';
+        document.getElementById('feedback-title').textContent = `Missed! ${target.char} = "${target.romaji}"`;
+        document.getElementById('feedback-detail').textContent =
+          `You tapped "${selectedOption.romaji}" (${selectedOption.char}). We'll drill ${target.char} again soon.`;
+
+        const nextBtn = document.getElementById('next-btn');
+        nextBtn.className = 'btn-tactile w-full py-3 rounded-2xl font-extrabold text-xs tracking-wide uppercase bg-rose-600 text-white shadow-duo-red';
+        drawer.classList.remove('hidden');
+      }
+    }
+
+    /**
+     * 8. UI RENDERING
+     */
+    function updateHud() {
+      document.getElementById('daily-streak-count').textContent = state.dailyStreak;
+      document.getElementById('shield-badge').textContent = `🛡️${state.shields}`;
+      document.getElementById('xp-count').textContent = state.xp;
+      document.getElementById('rank-label').textContent = getBeltRank(state.xp);
+
+      const mult = getComboMultiplier();
+      document.getElementById('combo-multiplier').textContent = `${mult.toFixed(1)}x`;
+
+      // Daily 15 Bar
+      const capped = Math.min(state.todayCorrect, DAILY_GOAL_TARGET);
+      const pct = Math.round((capped / DAILY_GOAL_TARGET) * 100);
+      document.getElementById('daily-goal-label').textContent = `Daily 15: ${state.todayCorrect}/${DAILY_GOAL_TARGET}`;
+      document.getElementById('daily-goal-bar').style.width = `${pct}%`;
+      document.getElementById('daily-goal-check').classList.toggle('hidden', !state.dailyGoalClaimed);
+
+      // Daily Bounty Card
+      const bountyObj = KANA_DATA.find(k => k.id === state.bountyCharId) || KANA_DATA[0];
+      document.getElementById('bounty-char').textContent = bountyObj.char;
+      document.getElementById('bounty-status').textContent = state.bountyClaimed
+        ? 'Cleared! +50 XP Earned'
+        : `Hit 3x streak: ${state.bountyStreak}/3`;
+      document.getElementById('bounty-practice-btn').classList.toggle('hidden', state.bountyClaimed);
+    }
+
+    function updateControlPills() {
+      document.querySelectorAll('.script-btn').forEach(btn => {
+        const active = btn.dataset.script === state.script;
+        btn.className = `script-btn flex-1 py-2 rounded-xl transition ${
+          active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'
+        }`;
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === state.mode;
+        btn.className = `mode-btn flex-1 py-2 rounded-xl transition ${
+          active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'
+        }`;
+      });
+
+      // Progressive Unlock Switch
+      const toggle = document.getElementById('progressive-toggle');
+      const knob = document.getElementById('progressive-toggle-knob');
+      if (toggle && knob) {
+        toggle.setAttribute('aria-checked', state.progressiveUnlock);
+        toggle.classList.toggle('bg-indigo-600', state.progressiveUnlock);
+        toggle.classList.toggle('bg-slate-700', !state.progressiveUnlock);
+        knob.classList.toggle('translate-x-5', state.progressiveUnlock);
+        knob.classList.toggle('translate-x-0', !state.progressiveUnlock);
+      }
+    }
+
+    function renderQuestion(autoSpeak = false) {
+      const target = state.currentTarget;
+      const stat = getCharStat(target.id);
+      const tier = getCardTier(stat);
+      const masteryPct = Math.round(stat.mastery * 100);
+
+      const card = document.getElementById('flashcard');
+      card.className = `relative bg-dojo-card rounded-3xl border-2 p-4 shadow-lg flex flex-col items-center justify-between min-h-[245px] animate-pop overflow-hidden ${
+        tier === 'gold' ? 'tier-gold' : tier === 'silver' ? 'tier-silver' : tier === 'bronze' ? 'tier-bronze' : 'border-dojo-border'
+      }`;
+
+      const badge = document.getElementById('card-badge');
+      const badgeMap = {
+        gold: ['GOLD MASTER', 'bg-amber-400/20 text-amber-300'],
+        silver: ['SILVER TIER', 'bg-slate-300/20 text-slate-200'],
+        bronze: ['BRONZE TIER', 'bg-amber-700/30 text-amber-300'],
+        unseen: ['NEW', 'bg-indigo-500/20 text-indigo-300'],
+      };
+      badge.textContent = badgeMap[tier][0];
+      badge.className = `text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full ${badgeMap[tier][1]}`;
+
+      document.getElementById('card-script-tag').textContent =
+        `${target.script === 'hiragana' ? 'Hiragana' : 'Katakana'} • ${target.row}`;
+
+      const promptMain = document.getElementById('prompt-main');
+      const promptSub = document.getElementById('prompt-sub');
+
+      if (state.mode === 'char-to-romaji') {
+        promptMain.textContent = target.char;
+        promptMain.className = 'font-jp font-black text-8xl tracking-tight text-white leading-none select-none cursor-pointer';
+        promptSub.textContent = 'Tap character to hear pronunciation';
+      } else {
+        promptMain.textContent = `"${target.romaji}"`;
+        promptMain.className = 'font-sans font-black text-6xl tracking-tight text-indigo-400 leading-none select-none cursor-pointer';
+        promptSub.textContent = `Pick the ${target.script} for "${target.romaji}"`;
+      }
+
+      const statsText = document.getElementById('card-stats-text');
+      if (stat.attempts === 0) {
+        statsText.textContent = 'New character';
+      } else {
+        const acc = Math.round((stat.correct / stat.attempts) * 100);
+        statsText.textContent = `Accuracy: ${acc}% • Streak: ${stat.streak}`;
+      }
+
+      const bar = document.getElementById('card-mastery-bar');
+      bar.style.width = `${masteryPct}%`;
+      bar.className = `h-full rounded-full transition-all duration-300 ${
+        tier === 'gold' ? 'bg-amber-400' : tier === 'silver' ? 'bg-slate-300' : 'bg-indigo-500'
+      }`;
+      document.getElementById('card-mastery-pct').textContent = `${masteryPct}%`;
+
+      // Render 4 Choices
+      const grid = document.getElementById('choices-grid');
+      grid.innerHTML = '';
+      state.currentChoices.forEach(option => {
+        const btn = document.createElement('button');
+        btn.dataset.id = option.id;
+        btn.className = `choice-btn btn-tactile h-20 rounded-2xl border-2 border-dojo-border bg-dojo-card shadow-duo flex items-center justify-center transition ${
+          state.mode === 'romaji-to-char' ? 'font-jp text-4xl font-bold' : 'font-sans text-2xl font-extrabold'
+        }`;
+        btn.textContent = state.mode === 'char-to-romaji' ? option.romaji : option.char;
+        btn.addEventListener('click', () => handleAnswer(option));
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('feedback-drawer').classList.add('hidden');
+      startSpeedTimer();
+
+      if (autoSpeak) speakJapanese(target.char);
+    }
+
+    function renderProgressTab() {
+      let gold = 0, silver = 0, bronze = 0, attempts = 0, correct = 0;
+
+      KANA_DATA.forEach(k => {
+        const s = getCharStat(k.id);
+        const tier = getCardTier(s);
+        if (tier === 'gold') gold++;
+        else if (tier === 'silver') silver++;
+        else if (tier === 'bronze') bronze++;
+        attempts += s.attempts;
+        correct += s.correct;
+      });
+
+      document.getElementById('stat-gold-count').textContent = gold;
+      document.getElementById('stat-silver-count').textContent = silver;
+      document.getElementById('stat-bronze-count').textContent = bronze;
+      document.getElementById('stat-accuracy-avg').textContent =
+        attempts > 0 ? `${Math.round((correct / attempts) * 100)}%` : '0%';
+
+      // Trouble Spots
+      const trouble = KANA_DATA
+        .filter(k => {
+          const s = getCharStat(k.id);
+          return s.attempts > 0 && (s.correct / s.attempts) < 0.75;
+        })
+        .sort((a, b) => {
+          const sa = getCharStat(a.id), sb = getCharStat(b.id);
+          return (sa.correct / sa.attempts) - (sb.correct / sb.attempts);
+        });
+
+      const troubleSec = document.getElementById('trouble-section');
+      const troubleList = document.getElementById('trouble-list');
+      troubleList.innerHTML = '';
+      if (trouble.length === 0) {
+        troubleSec.classList.add('hidden');
+      } else {
+        troubleSec.classList.remove('hidden');
+        trouble.forEach(k => {
+          const s = getCharStat(k.id);
+          const acc = Math.round((s.correct / s.attempts) * 100);
+          const pill = document.createElement('button');
+          pill.className = 'btn-tactile shrink-0 w-16 py-2 rounded-2xl bg-dojo-card border border-rose-500/40 flex flex-col items-center';
+          pill.innerHTML = `
+            <span class="font-jp font-black text-2xl leading-none text-white">${k.char}</span>
+            <span class="text-[11px] font-bold text-slate-400 mt-1">${k.romaji}</span>
+            <span class="text-[10px] font-extrabold text-rose-400">${acc}%</span>
+          `;
+          pill.addEventListener('click', () => speakJapanese(k.char));
+          troubleList.appendChild(pill);
+        });
+      }
+
+      // Real Words You Can Read
+      const wordsGrid = document.getElementById('words-grid');
+      wordsGrid.innerHTML = '';
+      let unlockedWordsCount = 0;
+
+      REAL_WORDS.forEach(w => {
+        const isUnlocked = w.req.every(id => getCharStat(id).mastery >= 0.50);
+        if (isUnlocked) unlockedWordsCount++;
+
+        const card = document.createElement('button');
+        card.className = `btn-tactile p-3 rounded-2xl border text-left flex items-center justify-between ${
+          isUnlocked
+            ? 'bg-emerald-500/10 border-emerald-500/40 text-white'
+            : 'bg-slate-900/60 border-slate-800 text-slate-500'
+        }`;
+        card.innerHTML = `
+          <div>
+            <div class="font-jp font-black text-lg leading-tight">${isUnlocked ? w.word : '？？？'}</div>
+            <div class="text-[11px] font-semibold mt-0.5">${isUnlocked ? `${w.romaji} • ${w.meaning}` : 'Master chars to unlock'}</div>
+          </div>
+          <span class="text-sm">${isUnlocked ? '🔊' : '🔒'}</span>
+        `;
+        if (isUnlocked) {
+          card.addEventListener('click', () => speakJapanese(w.word));
+        }
+        wordsGrid.appendChild(card);
+      });
+      document.getElementById('words-unlocked-badge').textContent = `${unlockedWordsCount}/${REAL_WORDS.length}`;
+
+      // Update Unlock Subtitle
+      const hRows = state.unlockedRowsCount.hiragana || 2;
+      const kRows = state.unlockedRowsCount.katakana || 2;
+      document.getElementById('unlock-progress-sub').textContent = state.progressiveUnlock
+        ? `Unlocked: Hiragana ${hRows}/10 rows • Katakana ${kRows}/10 rows`
+        : 'All 10 rows unlocked for practice';
+
+      // Map Script Toggle
+      document.querySelectorAll('.map-script-btn').forEach(btn => {
+        const active = btn.dataset.mapScript === state.mapScript;
+        btn.className = `map-script-btn px-3 py-1.5 rounded-lg transition ${
+          active ? 'bg-indigo-600 text-white' : 'text-slate-400'
+        }`;
+      });
+
+      // 4-Tier Evolution Heatmap
+      const grid = document.getElementById('heatmap-grid');
+      grid.innerHTML = '';
+      const list = KANA_DATA.filter(k => k.script === state.mapScript);
+      const allowedRows = ROWS.slice(0, state.unlockedRowsCount[state.mapScript] || 2);
+
+      list.forEach(item => {
+        const s = getCharStat(item.id);
+        const tier = getCardTier(s);
+        const isLocked = state.progressiveUnlock && !allowedRows.includes(item.row);
+
+        const tile = document.createElement('button');
+        let tierClass = 'bg-dojo-card border-dojo-border text-slate-300';
+        if (tier === 'gold') tierClass = 'tier-gold text-amber-200';
+        else if (tier === 'silver') tierClass = 'tier-silver text-white';
+        else if (tier === 'bronze') tierClass = 'tier-bronze text-amber-100';
+
+        if (isLocked && tier === 'unseen') {
+          tierClass = 'bg-slate-900/40 border-slate-800/60 text-slate-600';
+        }
+
+        const accLabel = s.attempts > 0 ? `${Math.round((s.correct / s.attempts) * 100)}%` : (isLocked ? '🔒' : '—');
+
+        tile.className = `btn-tactile py-2.5 px-1 rounded-2xl border flex flex-col items-center justify-center ${tierClass}`;
+        tile.innerHTML = `
+          <span class="font-jp font-bold text-2xl leading-tight">${item.char}</span>
+          <span class="text-[11px] font-semibold opacity-80">${item.romaji}</span>
+          <span class="text-[9px] font-extrabold opacity-75 mt-0.5">${accLabel}</span>
+        `;
+        tile.addEventListener('click', () => speakJapanese(item.char));
+        grid.appendChild(tile);
+      });
+    }
+
+    /**
+     * 9. TOASTS & LIGHTWEIGHT CONFETTI BURST
+     */
+    let toastTimeout = null;
+    function showToast(title, msg, icon = '🎉') {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => banner.classList.add('hidden'), 3400);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#fbbf24', '#34d399', '#818cf8', '#f472b6', '#38bdf8'];
+      const particles = Array.from({ length: 65 }, () => ({
+        x: canvas.width * 0.5 + (Math.random() - 0.5) * 120,
+        y: canvas.height * 0.35,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -Math.random() * 12 - 4,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 12,
+      }));
+
+      let frames = 0;
+      function renderConfetti() {
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.45; // gravity
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        if (frames < 75) {
+          requestAnimationFrame(renderConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(renderConfetti);
+    }
+
+    /**
+     * 10. NAVIGATION & EVENT WIRING
+     */
+    function switchTab(tabName) {
+      ['practice', 'progress', 'guide'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `nav-tab flex flex-col items-center justify-center py-1 transition ${
+          active ? 'text-indigo-400' : 'text-slate-500'
+        }`;
+      });
+      if (tabName === 'progress') renderProgressTab();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateHud();
+      updateControlPills();
+      pickNextQuestion();
+      renderQuestion(false);
+
+      // Script selector
+      document.querySelectorAll('.script-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.script = btn.dataset.script;
+          if (state.script !== 'mixed') state.mapScript = state.script;
+          saveState();
+          updateControlPills();
+          pickNextQuestion();
+          renderQuestion(true);
+        });
+      });
+
+      // Mode selector
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          saveState();
+          updateControlPills();
+          renderQuestion(true);
+        });
+      });
+
+      // Bounty Hunt button
+      document.getElementById('bounty-practice-btn').addEventListener('click', () => {
+        pickNextQuestion(state.bountyCharId);
+        renderQuestion(true);
+      });
+
+      // Boss Blitz Launch & Exit
+      document.getElementById('boss-launch-btn').addEventListener('click', () => {
+        if (!state.bossActive) startBossBattle();
+      });
+      document.getElementById('boss-exit-btn').addEventListener('click', () => endBossBattle(false));
+
+      // Audio replay triggers
+      ['audio-btn', 'prompt-main', 'feedback-replay'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => {
+          if (state.currentTarget) speakJapanese(state.currentTarget.char);
+        });
+      });
+
+      // Next button on wrong answer
+      document.getElementById('next-btn').addEventListener('click', () => {
+        pickNextQuestion();
+        renderQuestion(true);
+      });
+
+      // Bottom tabs
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Progressive Unlock toggle
+      document.getElementById('progressive-toggle').addEventListener('click', () => {
+        state.progressiveUnlock = !state.progressiveUnlock;
+        saveState();
+        updateControlPills();
+        renderProgressTab();
+      });
+
+      // Heatmap script switch
+      document.querySelectorAll('.map-script-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mapScript = btn.dataset.mapScript;
+          renderProgressTab();
+        });
+      });
+
+      // Trouble spots -> Boss Drill
+      document.getElementById('drill-trouble-btn').addEventListener('click', () => {
+        switchTab('practice');
+        startBossBattle();
+      });
+
+      // Reset progress flow
+      document.getElementById('reset-trigger-btn').addEventListener('click', () => {
+        document.getElementById('reset-confirm-box').classList.remove('hidden');
+      });
+      document.getElementById('reset-cancel-btn').addEventListener('click', () => {
+        document.getElementById('reset-confirm-box').classList.add('hidden');
+      });
+      document.getElementById('reset-confirm-btn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      });
+
+      // Backup Export & Share wiring
+      const shareBtn = document.getElementById('share-backup-btn');
+      if (navigator.share) {
+        shareBtn.classList.remove('hidden');
+      }
+
+      document.getElementById('export-backup-btn').addEventListener('click', async () => {
+        const code = encodeBackupCode();
+        const exportBox = document.getElementById('export-box');
+        const exportText = document.getElementById('export-code-text');
+        exportText.value = code;
+        exportBox.classList.remove('hidden');
+        document.getElementById('import-box').classList.add('hidden');
+
+        await copyTextToClipboard(code);
+        exportText.focus();
+        exportText.select();
+        showSyncFeedback('✓ Backup code copied to clipboard! Paste it on your other device.', false);
+      });
+
+      shareBtn.addEventListener('click', async () => {
+        const code = document.getElementById('export-code-text').value || encodeBackupCode();
+        try {
+          await navigator.share({
+            title: 'KanaDojo Progress Backup',
+            text: code,
+          });
+        } catch (e) {}
+      });
+
+      // Backup Import / Restore wiring
+      document.getElementById('toggle-import-btn').addEventListener('click', () => {
+        const importBox = document.getElementById('import-box');
+        importBox.classList.toggle('hidden');
+        document.getElementById('export-box').classList.add('hidden');
+        document.getElementById('sync-feedback').classList.add('hidden');
+        if (!importBox.classList.contains('hidden')) {
+          document.getElementById('import-code-input').focus();
+        }
+      });
+
+      document.getElementById('paste-restore-btn').addEventListener('click', async () => {
+        const input = document.getElementById('import-code-input');
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          try {
+            const clipText = await navigator.clipboard.readText();
+            if (clipText) {
+              input.value = clipText.trim();
+              restoreFromBackupCode(clipText);
+              return;
+            }
+          } catch (e) {
+            // Clipboard read permission denied on Safari — guide user to manual paste
+          }
+        }
+        input.focus();
+        showSyncFeedback('Tap inside the box above, choose Paste, then tap Apply Backup Code.', true);
+      });
+
+      document.getElementById('apply-import-btn').addEventListener('click', () => {
+        const val = document.getElementById('import-code-input').value;
+        restoreFromBackupCode(val);
+      });
+    });
+  </script>
+</body>
+</html>
