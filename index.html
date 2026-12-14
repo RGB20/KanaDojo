@@ -63,6 +63,7 @@
       padding: 0;
       width: 100%;
       height: 100dvh;
+      max-height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
       -webkit-tap-highlight-color: transparent;
@@ -71,13 +72,15 @@
       color: #f4f4f5;
     }
 
-    /* Full-Screen Safe-Area App Shell */
+    /* Strict 3-Row CSS Grid App Shell (Header / Fluid Middle / Fixed Bottom Nav) */
     #app {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      row-gap: 6px;
       width: 100%;
       max-width: 480px;
       height: 100dvh;
+      max-height: 100dvh;
       margin: 0 auto;
       padding-top: max(6px, var(--sat));
       padding-bottom: max(6px, var(--sab));
@@ -87,17 +90,14 @@
       overflow: hidden;
     }
 
-    /* Practice View Flex-Fit (Zero Vertical Scrollbar) */
+    /* Practice View Strict 3-Row Grid (Controls / Bounded Card / Pinned 2x2 Choices) */
     #tab-practice {
-      flex: 1;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 8px;
+      height: 100%;
       min-height: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: clamp(6px, 1.1dvh, 10px);
       overflow: hidden;
-      padding-top: 6px;
-      padding-bottom: 6px;
     }
 
     #tab-practice.hidden,
@@ -106,44 +106,55 @@
       display: none !important;
     }
 
-    /* Scrollable Mastery & Guide Tabs */
+    /* Scrollable Mastery & Guide Tabs inside Middle Grid Track */
     #tab-progress,
     #tab-guide {
-      flex: 1;
+      height: 100%;
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding-top: 8px;
+      padding-top: 4px;
       padding-bottom: 16px;
     }
 
-    /* Responsive Flashcard & Kana Scaling */
+    /* Bounded Flashcard so it NEVER pushes 2x2 choices or bottom nav off-screen */
     #flashcard {
-      flex: 1;
+      width: 100%;
+      height: 100%;
       min-height: 0;
+      max-height: 280px;
+      align-self: center;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: clamp(10px, 1.6dvh, 16px);
+      padding: clamp(10px, 1.5dvh, 14px);
+      box-sizing: border-box;
     }
 
     .kana-symbol-basic {
-      font-size: clamp(3.4rem, 11dvh, 5.8rem);
+      font-size: clamp(3rem, 9dvh, 5rem);
       line-height: 1.05;
     }
 
     .kana-symbol-combo {
-      font-size: clamp(2.8rem, 9.5dvh, 4.8rem);
+      font-size: clamp(2.6rem, 8dvh, 4.4rem);
       line-height: 1.05;
     }
 
     .kana-symbol-romaji {
-      font-size: clamp(2.5rem, 8dvh, 4.2rem);
+      font-size: clamp(2.4rem, 7.5dvh, 4rem);
       line-height: 1.05;
     }
 
+    #choices-grid {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
     .choice-btn {
-      height: clamp(48px, 7.5dvh, 62px);
+      height: 52px;
     }
 
     .btn-tactile {
@@ -408,7 +419,7 @@
       </div>
 
       <!-- COMPACT 2x2 MULTIPLE CHOICE OPTIONS -->
-      <div id="choices-grid" class="shrink-0 grid grid-cols-2 gap-2">
+      <div id="choices-grid">
         <!-- Populated dynamically -->
       </div>
 
@@ -416,6 +427,77 @@
 
     <!-- ==================== MASTERY & WORDS TAB ==================== -->
     <section id="tab-progress" class="hidden space-y-4">
+      <!-- 4-Tier Evolution Stats Summary -->
+      <div class="grid grid-cols-4 gap-2 text-center">
+        <div class="bg-dojo-card border border-amber-400/40 rounded-2xl p-2.5">
+          <div id="stat-gold-count" class="text-lg font-black text-amber-300">0</div>
+          <div class="text-[10px] font-bold text-amber-400/80 uppercase">Gold</div>
+        </div>
+        <div class="bg-dojo-card border border-slate-400/30 rounded-2xl p-2.5">
+          <div id="stat-silver-count" class="text-lg font-black text-slate-200">0</div>
+          <div class="text-[10px] font-bold text-slate-400 uppercase">Silver</div>
+        </div>
+        <div class="bg-dojo-card border border-amber-700/40 rounded-2xl p-2.5">
+          <div id="stat-bronze-count" class="text-lg font-black text-amber-500">0</div>
+          <div class="text-[10px] font-bold text-amber-600 uppercase">Bronze</div>
+        </div>
+        <div class="bg-dojo-card border border-dojo-border rounded-2xl p-2.5">
+          <div id="stat-accuracy-avg" class="text-lg font-black text-emerald-400">0%</div>
+          <div class="text-[10px] font-bold text-slate-400 uppercase">Accuracy</div>
+        </div>
+      </div>
+
+      <!-- Trouble Spots Horizontal Strip -->
+      <div id="trouble-section" class="hidden space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="font-extrabold text-sm text-rose-400 flex items-center gap-1.5">
+            <span>⚠️</span> Frequent Mistakes (High Priority)
+          </h2>
+          <button id="drill-trouble-btn" class="text-xs font-extrabold text-indigo-400 hover:text-indigo-300">
+            Boss Drill →
+          </button>
+        </div>
+        <div id="trouble-list" class="flex gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
+      </div>
+
+      <!-- Real Words You Can Read Milestones -->
+      <div class="bg-dojo-card border border-dojo-border rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-sm text-white">📖 Real Japanese Words Unlocked</h2>
+            <p class="text-[11px] text-slate-400">Master characters to unlock real vocabulary</p>
+          </div>
+          <span id="words-unlocked-badge" class="text-xs font-black px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300">0/16</span>
+        </div>
+        <div id="words-grid" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- Progressive Row Unlock Switch & Heatmap -->
+      <div class="bg-dojo-card border border-dojo-border rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-extrabold text-sm text-white">Progressive Row Unlocks</h2>
+            <p id="unlock-progress-sub" class="text-[11px] text-slate-400">Basic Rows: Hiragana 2/10 • Katakana 2/10</p>
+          </div>
+          <button id="progressive-toggle" role="switch" aria-checked="true" class="w-11 h-6 rounded-full bg-indigo-600 p-0.5 transition flex items-center shrink-0">
+            <span id="progressive-toggle-knob" class="w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition"></span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+          <span class="text-xs font-extrabold text-slate-300">Character Evolution Map</span>
+          <div class="bg-slate-900 p-1 rounded-xl border border-slate-800 flex text-xs font-bold">
+            <button data-map-script="hiragana" class="map-script-btn px-3 py-1.5 rounded-lg bg-indigo-600 text-white">Hiragana</button>
+            <button data-map-script="katakana" class="map-script-btn px-3 py-1.5 rounded-lg text-slate-400">Katakana</button>
+          </div>
+        </div>
+
+        <!-- Category Filter Pills for Mastery Map -->
+        <div class="bg-slate-900 p-1 rounded-xl border border-slate-800 grid grid-cols-4 gap-1 text-[11px] font-extrabold">
+          <button data-map-cat="basic" class="map-cat-btn py-1.5 rounded-lg text-slate-400 transition">Basic</button>
+          <button data-map-cat="dakuten" class="map-cat-btn py-1.5 rounded-lg text-slate-400 transition">Dakuten ゛</button>
+          <button data-map-cat="yoon" class="map-cat-btn py-1.5 rounded-lg text-slate-400 transition">Yōon ゃゅょ</button>
+          <button data-map-cat="all" class="map-cat-btn py-1.5 rounded-lg bg-indigo-600 text-white transition">All</button>
         </div>
 
         <div id="heatmap-grid" class="grid grid-cols-5 gap-2"></div>
@@ -525,8 +607,8 @@
       </div>
     </section>
 
-    <!-- COMPACT BOTTOM iOS NAVIGATION DOCK (54px fixed height) -->
-    <nav class="shrink-0 h-[54px] bg-dojo-card/95 backdrop-blur-md border border-dojo-border rounded-2xl px-4 grid grid-cols-3 gap-2 items-center">
+    <!-- COMPACT BOTTOM iOS NAVIGATION DOCK (56px fixed height) -->
+    <nav class="shrink-0 h-[56px] bg-dojo-card/95 backdrop-blur-md border border-dojo-border rounded-2xl px-4 grid grid-cols-3 gap-2 items-center">
       <button data-tab="practice" class="nav-tab flex flex-col items-center justify-center py-1 text-indigo-400">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
         <span class="text-[10px] font-bold mt-0.5 leading-none">Dojo</span>
@@ -1247,8 +1329,6 @@
       }
 
       return pool;
-    }
-      return getUnlockedPoolForScript(state.script, state.category);
     }
 
     function getAdaptiveWeight(charObj) {
