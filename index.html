@@ -1,2110 +1,1573 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>KanaDojo — Gamified Japanese Trainer</title>
-
-  <!-- iOS Home Screen Full-Screen Standalone Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KanaDojo" />
-  <meta name="theme-color" content="#0B0F19" />
-
-  <!-- Inline SVG App Icon & Web Manifest via Data URI for iOS Home Screen -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='280' font-weight='900' font-family='sans-serif'%3E%E9%81%93%3C/text%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22KanaDojo%22%2C%22short_name%22%3A%22KanaDojo%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230B0F19%22%2C%22theme_color%22%3A%22%230B0F19%22%7D" />
-
-  <!-- Google Fonts: Inter + Noto Sans JP -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            jp: ['"Noto Sans JP"', 'sans-serif'],
-          },
-          colors: {
-            dojo: {
-              bg: '#09090b',
-              card: '#131A2B',
-              border: '#1E293B',
-            }
-          },
-          boxShadow: {
-            'duo': '0 3px 0 0 rgba(0, 0, 0, 0.35)',
-            'duo-green': '0 3px 0 0 #15803d',
-            'duo-red': '0 3px 0 0 #b91c1c',
-            'duo-indigo': '0 3px 0 0 #3730a3',
-            'duo-amber': '0 3px 0 0 #b45309',
-          }
-        }
-      }
-    };
-  </script>
-
+  <meta name="theme-color" content="#0b0f19" />
+  <title>KanaDojo</title>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234f46e5'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>道</text></svg>" />
   <style>
     :root {
-      --sat: env(safe-area-inset-top, 0px);
-      --sab: env(safe-area-inset-bottom, 0px);
-      --sal: env(safe-area-inset-left, 0px);
-      --sar: env(safe-area-inset-right, 0px);
+      --bg: #0b0f19;
+      --surface: #151c2c;
+      --surface-2: #1e293b;
+      --border: #2a374f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.25);
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --gold: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100dvh;
-      max-height: 100dvh;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
       overscroll-behavior: none;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      background-color: #09090b;
-      color: #f4f4f5;
     }
 
-    /* Strict 3-Row CSS Grid App Shell (Header / Fluid Middle / Fixed Bottom Nav) */
+    /* Full-Viewport Locked App Shell */
     #app {
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      row-gap: 6px;
+      display: flex;
+      flex-direction: column;
       width: 100%;
-      max-width: 480px;
       height: 100dvh;
-      max-height: 100dvh;
+      max-width: 520px;
       margin: 0 auto;
-      padding-top: max(6px, var(--sat));
-      padding-bottom: max(6px, var(--sab));
-      padding-left: max(12px, var(--sal));
-      padding-right: max(12px, var(--sar));
-      box-sizing: border-box;
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
       overflow: hidden;
     }
 
-    /* Practice View Strict 3-Row Grid (Controls / Bounded Card / Pinned 2x2 Choices) */
-    #tab-practice {
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto;
+    /* Top Header */
+    .top-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      height: 100%;
-      min-height: 0;
+      margin-bottom: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #4338ca);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.3px;
+    }
+
+    .rank-tag {
+      font-size: 11px;
+      color: #a5b4fc;
+      font-weight: 600;
+    }
+
+    .stats-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    /* Daily Goal Bar */
+    .goal-wrap {
+      flex-shrink: 0;
+      margin-bottom: 8px;
+    }
+
+    .goal-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .goal-track {
+      height: 5px;
+      background: var(--surface-2);
+      border-radius: 999px;
       overflow: hidden;
     }
 
-    #tab-practice.hidden,
-    #tab-progress.hidden,
-    #tab-guide.hidden {
-      display: none !important;
-    }
-
-    /* Scrollable Mastery & Guide Tabs inside Middle Grid Track */
-    #tab-progress,
-    #tab-guide {
+    .goal-fill {
       height: 100%;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding-top: 4px;
-      padding-bottom: 16px;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #10b981);
+      transition: width 0.3s ease;
     }
 
-    /* Bounded Flashcard so it NEVER pushes 2x2 choices or bottom nav off-screen */
-    #flashcard {
+    /* Tab Panels */
+    .tab-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Compact Filter Controls */
+    .controls-row {
+      flex-shrink: 0;
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .seg-group {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      flex: 1;
+    }
+
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .weak-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .weak-btn.active {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    /* Central Flashcard (Flexible but strictly bounded so bottom never clips) */
+    .card-zone {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+    }
+
+    .flashcard {
       width: 100%;
       height: 100%;
-      min-height: 0;
-      max-height: 280px;
-      align-self: center;
+      max-height: 270px;
+      min-height: 140px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 12px 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: clamp(10px, 1.5dvh, 14px);
-      box-sizing: border-box;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
-    .kana-symbol-basic {
-      font-size: clamp(3rem, 9dvh, 5rem);
+    .timer-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 100%;
+      background: linear-gradient(90deg, #6366f1, #ec4899);
+      transform-origin: left;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .badge-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .row-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .audio-btn {
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #c7d2fe;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .card-center {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .kana-display {
+      font-size: clamp(2.8rem, 9.5dvh, 4.8rem);
+      font-weight: 800;
       line-height: 1.05;
+      color: #fff;
+      text-align: center;
     }
 
-    .kana-symbol-combo {
-      font-size: clamp(2.6rem, 8dvh, 4.4rem);
-      line-height: 1.05;
+    .kana-display.combo {
+      font-size: clamp(2.2rem, 7.5dvh, 3.8rem);
     }
 
-    .kana-symbol-romaji {
-      font-size: clamp(2.4rem, 7.5dvh, 4rem);
-      line-height: 1.05;
+    .hint-text {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
     }
 
-    #choices-grid {
+    .feedback-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fecaca;
+    }
+
+    .feedback-banner.show {
+      display: flex;
+    }
+
+    .next-btn {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .mini-meter {
+      width: 70px;
+      height: 5px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      background: var(--green);
+      transition: width 0.25s;
+    }
+
+    /* Pinned 2x2 Answer Grid */
+    .choices-grid {
       flex-shrink: 0;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+      margin-top: 6px;
+      margin-bottom: 8px;
     }
 
     .choice-btn {
-      height: 52px;
+      height: 54px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s, border-color 0.15s;
     }
 
-    .btn-tactile {
-      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
-    }
-    .btn-tactile:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: none !important;
+    .choice-btn:active {
+      transform: scale(0.97);
     }
 
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.95) translateY(4px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .animate-pop {
-      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    .choice-btn.correct {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
     }
 
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(4px); }
-    }
-    .animate-shake {
-      animation: shake 0.3s ease-in-out;
+    .choice-btn.wrong {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
     }
 
-    /* Gold Foil Card Shimmer */
-    .tier-gold {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(251, 191, 36, 0.12) 50%, rgba(217, 119, 6, 0.28) 100%);
-      border-color: #fbbf24 !important;
-      box-shadow: 0 0 14px rgba(251, 191, 36, 0.22);
-    }
-    .tier-silver {
-      background: linear-gradient(135deg, rgba(148, 163, 184, 0.20) 0%, rgba(203, 213, 225, 0.10) 100%);
-      border-color: #94a3b8 !important;
-    }
-    .tier-bronze {
-      background: linear-gradient(135deg, rgba(180, 83, 9, 0.22) 0%, rgba(217, 119, 6, 0.10) 100%);
-      border-color: #d97706 !important;
+    .choice-btn.dim {
+      opacity: 0.45;
     }
 
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Mastery & Backup Scrollable Tab */
+    .mastery-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
-    /* Confetti Canvas */
-    #confetti-canvas {
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .summary-box {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 8px 4px;
+    }
+
+    .summary-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .summary-lbl {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .backup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .trouble-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .trouble-chip {
+      flex-shrink: 0;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .kana-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .kana-tile {
+      background: var(--surface-2);
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      padding: 6px 2px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .kana-tile.tier-bronze {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .kana-tile.tier-silver {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .kana-tile.tier-gold {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(16, 185, 129, 0.2));
+      border-color: var(--gold);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.2);
+    }
+
+    .tile-sym {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .tile-rom {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Pinned Bottom Navigation Bar */
+    .bottom-nav {
+      flex-shrink: 0;
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      height: 40px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .nav-btn.active {
+      background: var(--surface-2);
+      color: #fff;
+    }
+
+    .toast {
       position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 100;
+      top: max(16px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 999;
+      transition: transform 0.25s ease;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
-<body class="bg-dojo-bg text-slate-100 font-sans antialiased">
+<body>
+  <div id="toast" class="toast">Saved!</div>
 
-  <canvas id="confetti-canvas"></canvas>
-
-  <!-- FULL-SCREEN 100dvh SAFE-AREA APP SHELL -->
   <div id="app">
-
-    <!-- COMPACT TOP GAMIFICATION HUD -->
-    <header class="shrink-0 bg-dojo-card/90 backdrop-blur-md border border-dojo-border rounded-2xl px-3 py-2">
-      <div class="space-y-1.5">
-        <!-- Top Row: Brand, Streak + Shield, Combo, XP -->
-        <div class="flex items-center justify-between gap-1.5">
-          <div class="flex items-center gap-2 min-w-0">
-            <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-jp font-black text-sm shadow shrink-0">
-              道
-            </div>
-            <div class="truncate">
-              <div class="flex items-center gap-1.5">
-                <h1 class="font-black text-xs tracking-tight leading-none text-white">KanaDojo</h1>
-                <span id="rank-label" class="text-[9px] font-bold text-indigo-400 truncate">White Belt</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1 shrink-0">
-            <!-- Daily Streak + Freeze Shield -->
-            <div title="Daily Streak & Freeze Shields" class="flex items-center gap-0.5 bg-orange-500/15 border border-orange-500/30 text-orange-400 px-1.5 py-0.5 rounded-lg font-extrabold text-[11px]">
-              <span>🔥</span>
-              <span id="daily-streak-count">0</span>
-              <span id="shield-badge" class="ml-0.5 text-[10px] text-cyan-300 font-bold">🛡️0</span>
-            </div>
-
-            <!-- Speed Combo Multiplier -->
-            <div id="combo-pill" class="flex items-center gap-0.5 bg-fuchsia-500/15 border border-fuchsia-500/30 text-fuchsia-300 px-1.5 py-0.5 rounded-lg font-extrabold text-[11px]">
-              <span>⚡</span>
-              <span id="combo-multiplier">1.0x</span>
-            </div>
-
-            <!-- Total XP -->
-            <div class="flex items-center gap-0.5 bg-amber-500/15 border border-amber-500/30 text-amber-300 px-2 py-0.5 rounded-lg font-extrabold text-[11px]">
-              <span>✨</span>
-              <span id="xp-count">0</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Daily 15 Goal Progress Bar -->
-        <div class="flex items-center gap-2">
-          <span id="daily-goal-label" class="text-[10px] font-extrabold text-slate-400 shrink-0">Daily 15: 0/15</span>
-          <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-            <div id="daily-goal-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
-          <span id="daily-goal-check" class="text-[10px] font-bold text-emerald-400 hidden">✓ Done!</span>
+    <!-- Top Header -->
+    <div class="top-bar">
+      <div class="brand">
+        <div class="logo-badge">道</div>
+        <div>
+          <div class="brand-title">KanaDojo <span id="rankLabel" class="rank-tag">White Belt</span></div>
         </div>
       </div>
-    </header>
+      <div class="stats-pills">
+        <div class="pill">🔥 <span id="streakVal">0</span> 🛡️<span id="shieldVal">0</span></div>
+        <div class="pill">⚡ <span id="comboVal">1.0x</span></div>
+        <div class="pill">✨ <span id="xpVal">0</span></div>
+      </div>
+    </div>
 
-    <!-- TOAST NOTIFICATION BANNER -->
-    <div id="toast-banner" class="fixed top-16 inset-x-4 max-w-md mx-auto z-50 hidden">
-      <div class="bg-indigo-600 text-white px-3.5 py-2.5 rounded-2xl shadow-xl border border-indigo-400/40 flex items-center gap-2.5 animate-pop">
-        <span id="toast-icon" class="text-lg">🎉</span>
-        <div>
-          <div id="toast-title" class="font-extrabold text-[11px] uppercase tracking-wide">Milestone Unlocked!</div>
-          <div id="toast-msg" class="text-[11px] text-indigo-100 font-medium">You hit your Daily 15 goal!</div>
+    <!-- Daily 15 Progress -->
+    <div class="goal-wrap">
+      <div class="goal-meta">
+        <span>Daily Goal: <strong id="dailyText" style="color:#fff">0/15</strong></span>
+        <span id="bountyText" style="color:#fbbf24">Bounty: ぬ (0/3)</span>
+      </div>
+      <div class="goal-track">
+        <div id="goalFill" class="goal-fill"></div>
+      </div>
+    </div>
+
+    <!-- TAB 1: DOJO PRACTICE -->
+    <div id="tab-practice" class="tab-panel active">
+      <!-- Script & Weak Focus -->
+      <div class="controls-row">
+        <div class="seg-group" id="scriptSeg">
+          <button class="seg-btn active" data-script="hiragana">Hiragana</button>
+          <button class="seg-btn" data-script="katakana">Katakana</button>
+          <button class="seg-btn" data-script="mix">Mix</button>
+        </div>
+        <button id="weakToggle" class="weak-btn">🎯 Weak Only</button>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="controls-row">
+        <div class="seg-group" id="catSeg">
+          <button class="seg-btn active" data-cat="basic">Basic</button>
+          <button class="seg-btn" data-cat="dakuten">Dakuten ゛</button>
+          <button class="seg-btn" data-cat="yoon">Yōon ゃゅょ</button>
+          <button class="seg-btn" data-cat="all">All</button>
+        </div>
+      </div>
+
+      <!-- Bounded Flashcard -->
+      <div class="card-zone">
+        <div class="flashcard">
+          <div id="timerBar" class="timer-bar"></div>
+          <div class="card-top">
+            <div class="badge-group">
+              <span id="cardBadge" class="status-badge">NEW</span>
+              <span id="cardRow" class="row-label">Hiragana • Vowels</span>
+            </div>
+            <button id="listenBtn" class="audio-btn">🔊 Listen</button>
+          </div>
+
+          <div id="cardCenter" class="card-center">
+            <div id="kanaSymbol" class="kana-display">あ</div>
+            <div class="hint-text">Tap character to hear pronunciation</div>
+          </div>
+
+          <div id="feedbackBanner" class="feedback-banner">
+            <span id="feedbackText">Answer: a</span>
+            <button id="nextBtn" class="next-btn">Next →</button>
+          </div>
+
+          <div class="card-bottom">
+            <span id="cardStatText">New character</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div class="mini-meter"><div id="miniFill" class="mini-fill" style="width:0%"></div></div>
+              <span id="masteryPct">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pinned 2x2 Choices -->
+      <div id="choicesGrid" class="choices-grid"></div>
+    </div>
+
+    <!-- TAB 2: MASTERY & IPHONE FILE BACKUP -->
+    <div id="tab-mastery" class="tab-panel">
+      <div class="mastery-scroll">
+        <!-- Overview Stats -->
+        <div class="section-card">
+          <h3 class="section-title">Your Mastery Overview</h3>
+          <div class="summary-grid">
+            <div class="summary-box">
+              <div id="mGoldCount" class="summary-val" style="color:var(--gold)">0</div>
+              <div class="summary-lbl">Gold Mastered</div>
+            </div>
+            <div class="summary-box">
+              <div id="mWeakCount" class="summary-val" style="color:var(--red)">0</div>
+              <div class="summary-lbl">Needs Work</div>
+            </div>
+            <div class="summary-box">
+              <div id="mAccVal" class="summary-val" style="color:var(--green)">0%</div>
+              <div class="summary-lbl">Overall Accuracy</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- iPhone Native Files Save / Load -->
+        <div class="section-card">
+          <h3 class="section-title">
+            <span>📁 Save & Load Backup File (iPhone Files)</span>
+          </h3>
+          <p style="font-size:11px;color:var(--muted);margin:0 0 6px 0;line-height:1.4;">
+            Save your progress as a <strong>.json</strong> file directly to any folder on your iPhone or iCloud Drive, and load it back anytime.
+          </p>
+          <div class="backup-actions">
+            <button id="saveFileBtn" class="action-btn btn-primary">💾 Save to Folder</button>
+            <button id="loadFileBtn" class="action-btn btn-secondary">📂 Load from Folder</button>
+          </div>
+          <input type="file" id="fileInput" accept=".json,application/json" style="display:none" />
+        </div>
+
+        <!-- Frequent Mistakes -->
+        <div id="troubleSection" class="section-card" style="display:none">
+          <h3 class="section-title" style="color:#fca5a5">⚠️ Frequent Mistakes (Tap to Hear)</h3>
+          <div id="troubleStrip" class="trouble-strip"></div>
+        </div>
+
+        <!-- Character Evolution Heatmap -->
+        <div class="section-card">
+          <div class="section-title">
+            <span>Character Evolution Map</span>
+            <div class="seg-group" id="mapScriptSeg" style="max-width:160px;">
+              <button class="seg-btn active" data-mscript="hiragana">Hiragana</button>
+              <button class="seg-btn" data-mscript="katakana">Katakana</button>
+            </div>
+          </div>
+          <div class="seg-group" id="mapCatSeg" style="margin-bottom:8px;">
+            <button class="seg-btn active" data-mcat="basic">Basic</button>
+            <button class="seg-btn" data-mcat="dakuten">Dakuten ゛</button>
+            <button class="seg-btn" data-mcat="yoon">Yōon ゃゅょ</button>
+          </div>
+          <div id="kanaGrid" class="kana-grid"></div>
+          <button id="resetBtn" class="action-btn btn-danger">Reset All Progress</button>
         </div>
       </div>
     </div>
 
-    <!-- ==================== PRACTICE TAB (100% FIT IN VIEWPORT) ==================== -->
-    <section id="tab-practice">
-
-      <!-- Compact Control Strip: Script + Mode + Weak Only -->
-      <div class="shrink-0 space-y-1.5">
-        <div class="grid grid-cols-12 gap-1.5">
-          <div class="col-span-6 bg-dojo-card p-0.5 rounded-xl border border-dojo-border flex text-[11px] font-bold">
-            <button data-script="hiragana" class="script-btn flex-1 py-1.5 rounded-lg transition">Hiragana</button>
-            <button data-script="katakana" class="script-btn flex-1 py-1.5 rounded-lg transition">Katakana</button>
-            <button data-script="mixed" class="script-btn flex-1 py-1.5 rounded-lg transition">Mix</button>
-          </div>
-
-          <div class="col-span-4 bg-dojo-card p-0.5 rounded-xl border border-dojo-border flex text-[11px] font-bold">
-            <button data-mode="char-to-romaji" class="mode-btn flex-1 py-1.5 rounded-lg transition">あ→a</button>
-            <button data-mode="romaji-to-char" class="mode-btn flex-1 py-1.5 rounded-lg transition">🔊→あ</button>
-          </div>
-
-          <button id="weak-only-btn" class="col-span-2 bg-dojo-card border border-dojo-border rounded-xl text-[10px] font-extrabold text-slate-400 flex flex-col items-center justify-center leading-tight transition">
-            <span>🎯</span>
-            <span>Weak</span>
-          </button>
-        </div>
-
-        <!-- Category Filter Pills: Basic / Dakuten / Yōon / All -->
-        <div class="bg-dojo-card p-0.5 rounded-xl border border-dojo-border grid grid-cols-4 gap-1 text-[10px] font-extrabold">
-          <button data-cat="basic" class="cat-btn py-1 rounded-lg transition">Basic</button>
-          <button data-cat="dakuten" class="cat-btn py-1 rounded-lg transition">Dakuten ゛</button>
-          <button data-cat="yoon" class="cat-btn py-1 rounded-lg transition">Yōon ゃゅょ</button>
-          <button data-cat="all" class="cat-btn py-1 rounded-lg transition">All</button>
-        </div>
-      </div>
-
-      <!-- Daily Weakness Bounty + Boss Battle Slim Strip -->
-      <div class="shrink-0 grid grid-cols-12 gap-1.5">
-        <div id="bounty-card" class="col-span-8 bg-dojo-card border border-amber-500/30 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-1.5">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="bounty-char" class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 font-jp font-black text-base flex items-center justify-center shrink-0">
-              ぬ
-            </span>
-            <div class="truncate">
-              <div class="text-[9px] font-extrabold uppercase tracking-wider text-amber-400 leading-none">Bounty (+50 XP)</div>
-              <div id="bounty-status" class="text-[10px] text-slate-300 font-semibold truncate mt-0.5">Streak: 0/3</div>
-            </div>
-          </div>
-          <button id="bounty-practice-btn" class="shrink-0 px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[10px] font-extrabold">
-            Hunt
-          </button>
-        </div>
-
-        <button id="boss-launch-btn" class="col-span-4 btn-tactile bg-gradient-to-br from-rose-600 to-pink-700 border border-rose-400/30 rounded-xl px-2 py-1 flex items-center justify-center gap-1.5 text-left shadow-duo-red">
-          <span class="text-sm leading-none">👹</span>
-          <div>
-            <div class="text-[10px] font-black text-white leading-none">Boss Blitz</div>
-            <div class="text-[8px] font-bold text-rose-200 mt-0.5">30s • 2x XP</div>
-          </div>
-        </button>
-      </div>
-
-      <!-- Boss Battle Active HUD (Hidden unless Boss Mode active) -->
-      <div id="boss-hud" class="shrink-0 hidden bg-rose-950/90 border border-rose-500 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2 animate-pop">
-        <div>
-          <div class="text-[10px] font-black uppercase tracking-wider text-rose-300">👹 LOOKALIKE BOSS BLITZ</div>
-          <div class="text-[10px] text-rose-200 font-semibold">
-            Score: <span id="boss-score" class="font-black text-white">0</span> • 2x XP
-          </div>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <div id="boss-timer" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-black text-xs tabular-nums">
-            30s
-          </div>
-          <button id="boss-exit-btn" class="px-2 py-1 rounded-lg bg-slate-900/80 text-slate-300 text-[10px] font-bold">
-            Exit
-          </button>
-        </div>
-      </div>
-
-      <!-- FLEXIBLE CENTRAL FLASHCARD -->
-      <div id="flashcard" class="relative bg-dojo-card rounded-2xl border-2 border-dojo-border shadow-lg items-center animate-pop overflow-hidden">
-
-        <!-- Speed Combo Countdown Bar -->
-        <div class="absolute top-0 inset-x-0 h-1 bg-slate-800">
-          <div id="speed-timer-bar" class="h-full bg-gradient-to-r from-fuchsia-500 via-indigo-400 to-cyan-400 transition-none" style="width: 100%"></div>
-        </div>
-
-        <!-- Card Top Meta: Tier Pill + Script + Audio -->
-        <div class="w-full flex items-center justify-between pt-0.5">
-          <div class="flex items-center gap-1">
-            <span id="card-badge" class="text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300">
-              NEW
-            </span>
-            <span id="card-script-tag" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">
-              Hiragana • Vowels
-            </span>
-          </div>
-
-          <button id="audio-btn" aria-label="Play Japanese pronunciation" class="btn-tactile flex items-center gap-1 px-2.5 py-1 rounded-xl bg-indigo-500/15 text-indigo-300 font-bold text-[11px] border border-indigo-500/30">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
-            <span id="audio-label">Listen</span>
-          </button>
-        </div>
-
-        <!-- Main Character / Audio Prompt (Centered & Fluid) -->
-        <div id="prompt-container" class="flex-1 min-h-0 flex flex-col items-center justify-center text-center my-1">
-          <div id="prompt-main" class="font-jp font-black kana-symbol-basic tracking-tight text-white select-none cursor-pointer">
-            あ
-          </div>
-          <p id="prompt-sub" class="mt-1 text-[11px] font-medium text-slate-400">
-            Tap character to hear pronunciation
-          </p>
-        </div>
-
-        <!-- Per-Character Accuracy & Mastery Footer -->
-        <div class="w-full pt-1.5 border-t border-slate-800/90 flex items-center justify-between text-[11px]">
-          <span id="card-stats-text" class="text-slate-400 font-medium">New character</span>
-          <div class="flex items-center gap-1.5">
-            <div class="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div id="card-mastery-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-            </div>
-            <span id="card-mastery-pct" class="font-bold text-slate-300 w-7 text-right">0%</span>
-          </div>
-        </div>
-
-        <!-- INLINE MISTAKE OVERLAY (Fits inside card so bottom choices never shift or overflow!) -->
-        <div id="feedback-drawer" class="hidden absolute inset-0 z-20 bg-rose-950/95 backdrop-blur-sm p-3.5 flex flex-col justify-between text-rose-100 animate-pop">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div id="feedback-title" class="font-black text-sm text-white">Not quite!</div>
-              <div id="feedback-detail" class="text-xs font-medium text-rose-200 mt-1 leading-snug"></div>
-            </div>
-            <button id="feedback-replay" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-xs shrink-0">
-              🔊 Hear
-            </button>
-          </div>
-          <button id="next-btn" class="btn-tactile w-full py-2.5 rounded-xl font-extrabold text-xs tracking-wide uppercase bg-rose-600 text-white shadow-duo-red">
-            Got It — Next Character →
-          </button>
-        </div>
-      </div>
-
-      <!-- COMPACT 2x2 MULTIPLE CHOICE OPTIONS -->
-      <div id="choices-grid">
-        <!-- Populated dynamically -->
-      </div>
-
-    </section>
-
-    <!-- ==================== MASTERY & WORDS TAB ==================== -->
-    <section id="tab-progress" class="hidden space-y-4">
-      <!-- 4-Tier Evolution Stats Summary -->
-      <div class="grid grid-cols-4 gap-2 text-center">
-        <div class="bg-dojo-card border border-amber-400/40 rounded-2xl p-2.5">
-          <div id="stat-gold-count" class="text-lg font-black text-amber-300">0</div>
-          <div class="text-[10px] font-bold text-amber-400/80 uppercase">Gold</div>
-        </div>
-        <div class="bg-dojo-card border border-slate-400/30 rounded-2xl p-2.5">
-          <div id="stat-silver-count" class="text-lg font-black text-slate-200">0</div>
-          <div class="text-[10px] font-bold text-slate-400 uppercase">Silver</div>
-        </div>
-        <div class="bg-dojo-card border border-amber-700/40 rounded-2xl p-2.5">
-          <div id="stat-bronze-count" class="text-lg font-black text-amber-500">0</div>
-          <div class="text-[10px] font-bold text-amber-600 uppercase">Bronze</div>
-        </div>
-        <div class="bg-dojo-card border border-dojo-border rounded-2xl p-2.5">
-          <div id="stat-accuracy-avg" class="text-lg font-black text-emerald-400">0%</div>
-          <div class="text-[10px] font-bold text-slate-400 uppercase">Accuracy</div>
-        </div>
-      </div>
-
-      <!-- Trouble Spots Horizontal Strip -->
-      <div id="trouble-section" class="hidden space-y-2">
-        <div class="flex items-center justify-between">
-          <h2 class="font-extrabold text-sm text-rose-400 flex items-center gap-1.5">
-            <span>⚠️</span> Frequent Mistakes (High Priority)
-          </h2>
-          <button id="drill-trouble-btn" class="text-xs font-extrabold text-indigo-400 hover:text-indigo-300">
-            Boss Drill →
-          </button>
-        </div>
-        <div id="trouble-list" class="flex gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
-      </div>
-
-      <!-- Real Words You Can Read Milestones -->
-      <div class="bg-dojo-card border border-dojo-border rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="font-extrabold text-sm text-white">📖 Real Japanese Words Unlocked</h2>
-            <p class="text-[11px] text-slate-400">Master characters to unlock real vocabulary</p>
-          </div>
-          <span id="words-unlocked-badge" class="text-xs font-black px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300">0/16</span>
-        </div>
-        <div id="words-grid" class="grid grid-cols-2 gap-2"></div>
-      </div>
-
-      <!-- Progressive Row Unlock Switch & Heatmap -->
-      <div class="bg-dojo-card border border-dojo-border rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="font-extrabold text-sm text-white">Progressive Row Unlocks</h2>
-            <p id="unlock-progress-sub" class="text-[11px] text-slate-400">Basic Rows: Hiragana 2/10 • Katakana 2/10</p>
-          </div>
-          <button id="progressive-toggle" role="switch" aria-checked="true" class="w-11 h-6 rounded-full bg-indigo-600 p-0.5 transition flex items-center shrink-0">
-            <span id="progressive-toggle-knob" class="w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition"></span>
-          </button>
-        </div>
-
-        <div class="flex items-center justify-between pt-2 border-t border-slate-800">
-          <span class="text-xs font-extrabold text-slate-300">Character Evolution Map</span>
-          <div class="bg-slate-900 p-1 rounded-xl border border-slate-800 flex text-xs font-bold">
-            <button data-map-script="hiragana" class="map-script-btn px-3 py-1.5 rounded-lg bg-indigo-600 text-white">Hiragana</button>
-            <button data-map-script="katakana" class="map-script-btn px-3 py-1.5 rounded-lg text-slate-400">Katakana</button>
-          </div>
-        </div>
-
-        <!-- Category Filter Pills for Mastery Map -->
-        <div class="bg-slate-900 p-1 rounded-xl border border-slate-800 grid grid-cols-4 gap-1 text-[11px] font-extrabold">
-          <button data-map-cat="basic" class="map-cat-btn py-1.5 rounded-lg text-slate-400 transition">Basic</button>
-          <button data-map-cat="dakuten" class="map-cat-btn py-1.5 rounded-lg text-slate-400 transition">Dakuten ゛</button>
-          <button data-map-cat="yoon" class="map-cat-btn py-1.5 rounded-lg text-slate-400 transition">Yōon ゃゅょ</button>
-          <button data-map-cat="all" class="map-cat-btn py-1.5 rounded-lg bg-indigo-600 text-white transition">All</button>
-        </div>
-
-        <div id="heatmap-grid" class="grid grid-cols-5 gap-2"></div>
-      </div>
-
-      <!-- Backup & Cross-Device Sync Card -->
-      <div class="bg-dojo-card border border-dojo-border rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="font-extrabold text-sm text-white flex items-center gap-1.5">
-              <span>🔄</span> Backup & Cross-Device Sync
-            </h2>
-            <p class="text-[11px] text-slate-400">Transfer your streaks, XP & mastery between iPhone and Android</p>
-          </div>
-        </div>
-
-        <!-- Primary Export / Import Action Row -->
-        <div class="grid grid-cols-2 gap-2">
-          <button id="export-backup-btn" class="btn-tactile py-2.5 px-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow-duo-indigo flex items-center justify-center gap-1.5">
-            <span>📋</span> Copy Backup Code
-          </button>
-          <button id="toggle-import-btn" class="btn-tactile py-2.5 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-extrabold text-xs shadow-duo flex items-center justify-center gap-1.5">
-            <span>📥</span> Restore from Code
-          </button>
-        </div>
-
-        <!-- Exported Code Reveal + Native Share Box -->
-        <div id="export-box" class="hidden bg-slate-900/90 border border-indigo-500/30 rounded-2xl p-3 space-y-2 animate-pop">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Your KanaDojo Backup Code</span>
-            <button id="share-backup-btn" class="hidden px-2.5 py-1 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 text-[11px] font-extrabold">
-              📤 Share
-            </button>
-          </div>
-          <textarea id="export-code-text" readonly rows="2" class="w-full bg-dojo-bg border border-slate-800 rounded-xl p-2 text-[11px] font-mono text-slate-300 select-all focus:outline-none resize-none"></textarea>
-        </div>
-
-        <!-- Import / Restore Panel -->
-        <div id="import-box" class="hidden bg-slate-900/90 border border-slate-700 rounded-2xl p-3 space-y-2.5 animate-pop">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-300">Paste Backup Code</span>
-            <button id="paste-restore-btn" class="px-2.5 py-1 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/30 text-[11px] font-extrabold">
-              ⚡ Paste & Restore
-            </button>
-          </div>
-          <textarea id="import-code-input" rows="2" placeholder="KANADOJO:eyJzdGF0cyI6..." class="w-full bg-dojo-bg border border-slate-800 focus:border-indigo-500 rounded-xl p-2 text-[11px] font-mono text-white placeholder-slate-600 focus:outline-none resize-none"></textarea>
-          <button id="apply-import-btn" class="btn-tactile w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs uppercase tracking-wide shadow-duo-green">
-            Apply Backup Code
-          </button>
-        </div>
-
-        <!-- Status Feedback Banner -->
-        <div id="sync-feedback" class="hidden text-xs font-bold px-3 py-2 rounded-xl"></div>
-      </div>
-
-      <!-- Reset Progress -->
-      <div class="pt-4 border-t border-slate-800 flex flex-col items-center">
-        <button id="reset-trigger-btn" class="text-xs font-bold text-rose-400 hover:text-rose-300 py-2 px-4 rounded-xl">
-          Reset All Dojo Progress
-        </button>
-        <div id="reset-confirm-box" class="hidden w-full bg-rose-950/50 border border-rose-800 rounded-2xl p-3.5 text-center space-y-2.5 mt-2">
-          <p class="text-xs font-semibold text-rose-200">Erase all mastery tiers, streaks, shields, and XP?</p>
-          <div class="flex gap-2 justify-center">
-            <button id="reset-cancel-btn" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold border border-slate-700">Cancel</button>
-            <button id="reset-confirm-btn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Yes, Reset</button>
-          </div>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- ==================== iPHONE INSTALL & RULES TAB ==================== -->
-    <section id="tab-guide" class="hidden space-y-4">
-      <div class="bg-dojo-card rounded-3xl border border-dojo-border p-5 space-y-4">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center font-jp text-2xl font-black">道</div>
-          <div>
-            <h2 class="font-extrabold text-base text-white">Add KanaDojo to iPhone</h2>
-            <p class="text-xs text-slate-400">Runs full-screen like a native iOS app</p>
-          </div>
-        </div>
-
-        <ol class="space-y-2.5 text-sm">
-          <li class="flex items-start gap-3 bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
-            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
-            <div>
-              <span class="font-bold text-white">Open in Safari</span>
-              <p class="text-xs text-slate-400 mt-0.5">Open your hosted KanaDojo link in Apple Safari on your iPhone.</p>
-            </div>
-          </li>
-          <li class="flex items-start gap-3 bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
-            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
-            <div>
-              <span class="font-bold text-white">Tap Share → Add to Home Screen</span>
-              <p class="text-xs text-slate-400 mt-0.5">Tap the Share button at the bottom of Safari and choose <strong>Add to Home Screen</strong>.</p>
-            </div>
-          </li>
-        </ol>
-
-        <div class="bg-indigo-500/10 border border-indigo-500/25 rounded-2xl p-4 space-y-2 text-xs text-slate-300">
-          <div class="font-extrabold text-indigo-300 uppercase tracking-wider">Dojo Gamification Guide</div>
-          <p>• <strong>Daily 15:</strong> Get 15 right each day to extend your streak. Every 7 days earns a <strong>Streak Freeze Shield 🛡️</strong>.</p>
-          <p>• <strong>Speed Combo:</strong> Answer before the 3.5s bar runs out to stack up to <strong>3.0x XP</strong> and ascending synth chimes.</p>
-          <p>• <strong>Boss Blitz:</strong> 30-second rapid showdown isolating your worst lookalike characters for double XP.</p>
-          <p>• <strong>Gold Foil Cards:</strong> Reach 85%+ mastery and a 4-hit streak on any character to turn its card Gold.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- COMPACT BOTTOM iOS NAVIGATION DOCK (56px fixed height) -->
-    <nav class="shrink-0 h-[56px] bg-dojo-card/95 backdrop-blur-md border border-dojo-border rounded-2xl px-4 grid grid-cols-3 gap-2 items-center">
-      <button data-tab="practice" class="nav-tab flex flex-col items-center justify-center py-1 text-indigo-400">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-        <span class="text-[10px] font-bold mt-0.5 leading-none">Dojo</span>
-      </button>
-
-      <button data-tab="progress" class="nav-tab flex flex-col items-center justify-center py-1 text-slate-500">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-        <span class="text-[10px] font-bold mt-0.5 leading-none">Mastery</span>
-      </button>
-
-      <button data-tab="guide" class="nav-tab flex flex-col items-center justify-center py-1 text-slate-500">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-        <span class="text-[10px] font-bold mt-0.5 leading-none">iPhone App</span>
-      </button>
-    </nav>
-
+    <!-- Pinned Bottom Navigation -->
+    <div class="bottom-nav">
+      <button class="nav-btn active" data-tab="practice">⚡ Dojo</button>
+      <button class="nav-btn" data-tab="mastery">📊 Mastery & Backup</button>
+    </div>
   </div>
 
-  <!-- APPLICATION SCRIPT -->
   <script>
-    /**
-     * 1. COMPLETE KANA DATASET (104 Hiragana + 104 Katakana: Basic, Dakuten/Handakuten, Yōon)
-     */
-    const ROWS = ['Vowels', 'K', 'S', 'T', 'N', 'H', 'M', 'Y', 'R', 'W'];
+    // ==========================================
+    // COMPLETE 208-CHARACTER KANA DATABASE
+    // ==========================================
+    const KANA_DB = [
+      // HIRAGANA BASIC (46)
+      { id: "h_a", s: "あ", r: "a", sc: "hiragana", cat: "basic", g: "Vowels", lk: ["お","め","ぬ"] },
+      { id: "h_i", s: "い", r: "i", sc: "hiragana", cat: "basic", g: "Vowels", lk: ["こ","り"] },
+      { id: "h_u", s: "う", r: "u", sc: "hiragana", cat: "basic", g: "Vowels", lk: ["つ","ら"] },
+      { id: "h_e", s: "え", r: "e", sc: "hiragana", cat: "basic", g: "Vowels", lk: ["ん","そ"] },
+      { id: "h_o", s: "お", r: "o", sc: "hiragana", cat: "basic", g: "Vowels", lk: ["あ","む"] },
+      { id: "h_ka", s: "か", r: "ka", sc: "hiragana", cat: "basic", g: "K-Row", lk: ["が","や"] },
+      { id: "h_ki", s: "き", r: "ki", sc: "hiragana", cat: "basic", g: "K-Row", lk: ["さ","ち"] },
+      { id: "h_ku", s: "く", r: "ku", sc: "hiragana", cat: "basic", g: "K-Row", lk: ["へ","し"] },
+      { id: "h_ke", s: "け", r: "ke", sc: "hiragana", cat: "basic", g: "K-Row", lk: ["は","ほ"] },
+      { id: "h_ko", s: "こ", r: "ko", sc: "hiragana", cat: "basic", g: "K-Row", lk: ["い","に"] },
+      { id: "h_sa", s: "さ", r: "sa", sc: "hiragana", cat: "basic", g: "S-Row", lk: ["き","ち"] },
+      { id: "h_shi", s: "し", r: "shi", sc: "hiragana", cat: "basic", g: "S-Row", lk: ["つ","く"] },
+      { id: "h_su", s: "す", r: "su", sc: "hiragana", cat: "basic", g: "S-Row", lk: ["む","お"] },
+      { id: "h_se", s: "せ", r: "se", sc: "hiragana", cat: "basic", g: "S-Row", lk: ["も","さ"] },
+      { id: "h_so", s: "そ", r: "so", sc: "hiragana", cat: "basic", g: "S-Row", lk: ["ろ","る"] },
+      { id: "h_ta", s: "た", r: "ta", sc: "hiragana", cat: "basic", g: "T-Row", lk: ["な","に"] },
+      { id: "h_chi", s: "ち", r: "chi", sc: "hiragana", cat: "basic", g: "T-Row", lk: ["ら","さ"] },
+      { id: "h_tsu", s: "つ", r: "tsu", sc: "hiragana", cat: "basic", g: "T-Row", lk: ["う","し"] },
+      { id: "h_te", s: "て", r: "te", sc: "hiragana", cat: "basic", g: "T-Row", lk: ["と","そ"] },
+      { id: "h_to", s: "と", r: "to", sc: "hiragana", cat: "basic", g: "T-Row", lk: ["て","こ"] },
+      { id: "h_na", s: "な", r: "na", sc: "hiragana", cat: "basic", g: "N-Row", lk: ["た","は"] },
+      { id: "h_ni", s: "に", r: "ni", sc: "hiragana", cat: "basic", g: "N-Row", lk: ["こ","た"] },
+      { id: "h_nu", s: "ぬ", r: "nu", sc: "hiragana", cat: "basic", g: "N-Row", lk: ["め","あ"] },
+      { id: "h_ne", s: "ね", r: "ne", sc: "hiragana", cat: "basic", g: "N-Row", lk: ["れ","わ"] },
+      { id: "h_no", s: "の", r: "no", sc: "hiragana", cat: "basic", g: "N-Row", lk: ["め","あ"] },
+      { id: "h_ha", s: "は", r: "ha", sc: "hiragana", cat: "basic", g: "H-Row", lk: ["ほ","け"] },
+      { id: "h_hi", s: "ひ", r: "hi", sc: "hiragana", cat: "basic", g: "H-Row", lk: ["い","に"] },
+      { id: "h_fu", s: "ふ", r: "fu", sc: "hiragana", cat: "basic", g: "H-Row", lk: ["う","ら"] },
+      { id: "h_he", s: "へ", r: "he", sc: "hiragana", cat: "basic", g: "H-Row", lk: ["く","し"] },
+      { id: "h_ho", s: "ほ", r: "ho", sc: "hiragana", cat: "basic", g: "H-Row", lk: ["は","ま"] },
+      { id: "h_ma", s: "ま", r: "ma", sc: "hiragana", cat: "basic", g: "M-Row", lk: ["ほ","も"] },
+      { id: "h_mi", s: "み", r: "mi", sc: "hiragana", cat: "basic", g: "M-Row", lk: ["む","す"] },
+      { id: "h_mu", s: "む", r: "mu", sc: "hiragana", cat: "basic", g: "M-Row", lk: ["す","お"] },
+      { id: "h_me", s: "め", r: "me", sc: "hiragana", cat: "basic", g: "M-Row", lk: ["ぬ","の"] },
+      { id: "h_mo", s: "も", r: "mo", sc: "hiragana", cat: "basic", g: "M-Row", lk: ["ま","し"] },
+      { id: "h_ya", s: "や", r: "ya", sc: "hiragana", cat: "basic", g: "Y-Row", lk: ["か","ゆ"] },
+      { id: "h_yu", s: "ゆ", r: "yu", sc: "hiragana", cat: "basic", g: "Y-Row", lk: ["や","の"] },
+      { id: "h_yo", s: "よ", r: "yo", sc: "hiragana", cat: "basic", g: "Y-Row", lk: ["ま","ほ"] },
+      { id: "h_ra", s: "ら", r: "ra", sc: "hiragana", cat: "basic", g: "R-Row", lk: ["ち","う"] },
+      { id: "h_ri", s: "り", r: "ri", sc: "hiragana", cat: "basic", g: "R-Row", lk: ["い","け"] },
+      { id: "h_ru", s: "る", r: "ru", sc: "hiragana", cat: "basic", g: "R-Row", lk: ["ろ","そ"] },
+      { id: "h_re", s: "れ", r: "re", sc: "hiragana", cat: "basic", g: "R-Row", lk: ["ね","わ"] },
+      { id: "h_ro", s: "ろ", r: "ro", sc: "hiragana", cat: "basic", g: "R-Row", lk: ["る","そ"] },
+      { id: "h_wa", s: "わ", r: "wa", sc: "hiragana", cat: "basic", g: "W-Row", lk: ["ね","れ"] },
+      { id: "h_wo", s: "を", r: "wo", sc: "hiragana", cat: "basic", g: "W-Row", lk: ["ち","と"] },
+      { id: "h_n", s: "ん", r: "n", sc: "hiragana", cat: "basic", g: "W-Row", lk: ["え","そ"] },
 
-    const KANA_DATA = [
-      // ================= HIRAGANA BASIC (46) =================
-      { id: 'h_a',  char: 'あ', romaji: 'a',   script: 'hiragana', category: 'basic', row: 'Vowels', lookalikes: ['お', 'め', 'ぬ', 'の'] },
-      { id: 'h_i',  char: 'い', romaji: 'i',   script: 'hiragana', category: 'basic', row: 'Vowels', lookalikes: ['こ', 'り', 'ひ'] },
-      { id: 'h_u',  char: 'う', romaji: 'u',   script: 'hiragana', category: 'basic', row: 'Vowels', lookalikes: ['つ', 'ら', 'ふ'] },
-      { id: 'h_e',  char: 'え', romaji: 'e',   script: 'hiragana', category: 'basic', row: 'Vowels', lookalikes: ['ん', 'そ', 'ろ'] },
-      { id: 'h_o',  char: 'お', romaji: 'o',   script: 'hiragana', category: 'basic', row: 'Vowels', lookalikes: ['あ', 'む', 'す'] },
+      // HIRAGANA DAKUTEN & HANDAKUTEN (25)
+      { id: "h_ga", s: "が", r: "ga", sc: "hiragana", cat: "dakuten", g: "G-Row", lk: ["か","ざ"] },
+      { id: "h_gi", s: "ぎ", r: "gi", sc: "hiragana", cat: "dakuten", g: "G-Row", lk: ["き","ざ"] },
+      { id: "h_gu", s: "ぐ", r: "gu", sc: "hiragana", cat: "dakuten", g: "G-Row", lk: ["く","づ"] },
+      { id: "h_ge", s: "げ", r: "ge", sc: "hiragana", cat: "dakuten", g: "G-Row", lk: ["け","ば"] },
+      { id: "h_go", s: "ご", r: "go", sc: "hiragana", cat: "dakuten", g: "G-Row", lk: ["こ","ど"] },
+      { id: "h_za", s: "ざ", r: "za", sc: "hiragana", cat: "dakuten", g: "Z-Row", lk: ["さ","ぎ"] },
+      { id: "h_ji", s: "じ", r: "ji", sc: "hiragana", cat: "dakuten", g: "Z-Row", lk: ["し","ぢ"] },
+      { id: "h_zu", s: "ず", r: "zu", sc: "hiragana", cat: "dakuten", g: "Z-Row", lk: ["す","づ"] },
+      { id: "h_ze", s: "ぜ", r: "ze", sc: "hiragana", cat: "dakuten", g: "Z-Row", lk: ["せ","ぞ"] },
+      { id: "h_zo", s: "ぞ", r: "zo", sc: "hiragana", cat: "dakuten", g: "Z-Row", lk: ["そ","ぜ"] },
+      { id: "h_da", s: "だ", r: "da", sc: "hiragana", cat: "dakuten", g: "D-Row", lk: ["た","ば"] },
+      { id: "h_di", s: "ぢ", r: "ji (di)", sc: "hiragana", cat: "dakuten", g: "D-Row", lk: ["ち","じ"] },
+      { id: "h_du", s: "づ", r: "zu (du)", sc: "hiragana", cat: "dakuten", g: "D-Row", lk: ["つ","ず"] },
+      { id: "h_de", s: "で", r: "de", sc: "hiragana", cat: "dakuten", g: "D-Row", lk: ["て","ど"] },
+      { id: "h_do", s: "ど", r: "do", sc: "hiragana", cat: "dakuten", g: "D-Row", lk: ["と","で"] },
+      { id: "h_ba", s: "ば", r: "ba", sc: "hiragana", cat: "dakuten", g: "B-Row", lk: ["は","ぱ","ぼ"] },
+      { id: "h_bi", s: "び", r: "bi", sc: "hiragana", cat: "dakuten", g: "B-Row", lk: ["ひ","ぴ"] },
+      { id: "h_bu", s: "ぶ", r: "bu", sc: "hiragana", cat: "dakuten", g: "B-Row", lk: ["ふ","ぷ"] },
+      { id: "h_be", s: "べ", r: "be", sc: "hiragana", cat: "dakuten", g: "B-Row", lk: ["へ","ぺ"] },
+      { id: "h_bo", s: "ぼ", r: "bo", sc: "hiragana", cat: "dakuten", g: "B-Row", lk: ["ほ","ぽ","ば"] },
+      { id: "h_pa", s: "ぱ", r: "pa", sc: "hiragana", cat: "dakuten", g: "P-Row", lk: ["ば","は","ぽ"] },
+      { id: "h_pi", s: "ぴ", r: "pi", sc: "hiragana", cat: "dakuten", g: "P-Row", lk: ["び","ひ"] },
+      { id: "h_pu", s: "ぷ", r: "pu", sc: "hiragana", cat: "dakuten", g: "P-Row", lk: ["ぶ","ふ"] },
+      { id: "h_pe", s: "ぺ", r: "pe", sc: "hiragana", cat: "dakuten", g: "P-Row", lk: ["べ","へ"] },
+      { id: "h_po", s: "ぽ", r: "po", sc: "hiragana", cat: "dakuten", g: "P-Row", lk: ["ぼ","ほ","ぱ"] },
 
-      { id: 'h_ka', char: 'か', romaji: 'ka',  script: 'hiragana', category: 'basic', row: 'K', lookalikes: ['が', 'や', 'せ'] },
-      { id: 'h_ki', char: 'き', romaji: 'ki',  script: 'hiragana', category: 'basic', row: 'K', lookalikes: ['ぎ', 'さ', 'ち'] },
-      { id: 'h_ku', char: 'く', romaji: 'ku',  script: 'hiragana', category: 'basic', row: 'K', lookalikes: ['ぐ', 'へ', 'し'] },
-      { id: 'h_ke', char: 'け', romaji: 'ke',  script: 'hiragana', category: 'basic', row: 'K', lookalikes: ['げ', 'は', 'ほ'] },
-      { id: 'h_ko', char: 'こ', romaji: 'ko',  script: 'hiragana', category: 'basic', row: 'K', lookalikes: ['ご', 'い', 'に'] },
+      // HIRAGANA YOON COMBOS (33)
+      { id: "h_kya", s: "きゃ", r: "kya", sc: "hiragana", cat: "yoon", g: "KY-Combo", lk: ["ぎゃ","しゃ"] },
+      { id: "h_kyu", s: "きゅ", r: "kyu", sc: "hiragana", cat: "yoon", g: "KY-Combo", lk: ["ぎゅ","しゅ"] },
+      { id: "h_kyo", s: "きょ", r: "kyo", sc: "hiragana", cat: "yoon", g: "KY-Combo", lk: ["ぎょ","しょ"] },
+      { id: "h_sha", s: "しゃ", r: "sha", sc: "hiragana", cat: "yoon", g: "SH-Combo", lk: ["じゃ","ちゃ"] },
+      { id: "h_shu", s: "しゅ", r: "shu", sc: "hiragana", cat: "yoon", g: "SH-Combo", lk: ["じゅ","ちゅ"] },
+      { id: "h_sho", s: "しょ", r: "sho", sc: "hiragana", cat: "yoon", g: "SH-Combo", lk: ["じょ","ちょ"] },
+      { id: "h_cha", s: "ちゃ", r: "cha", sc: "hiragana", cat: "yoon", g: "CH-Combo", lk: ["しゃ","じゃ"] },
+      { id: "h_chu", s: "ちゅ", r: "chu", sc: "hiragana", cat: "yoon", g: "CH-Combo", lk: ["しゅ","じゅ"] },
+      { id: "h_cho", s: "ちょ", r: "cho", sc: "hiragana", cat: "yoon", g: "CH-Combo", lk: ["しょ","じょ"] },
+      { id: "h_nya", s: "にゃ", r: "nya", sc: "hiragana", cat: "yoon", g: "NY-Combo", lk: ["みゃ","りゃ"] },
+      { id: "h_nyu", s: "にゅ", r: "nyu", sc: "hiragana", cat: "yoon", g: "NY-Combo", lk: ["みゅ","りゅ"] },
+      { id: "h_nyo", s: "にょ", r: "nyo", sc: "hiragana", cat: "yoon", g: "NY-Combo", lk: ["みょ","りょ"] },
+      { id: "h_hya", s: "ひゃ", r: "hya", sc: "hiragana", cat: "yoon", g: "HY-Combo", lk: ["びゃ","ぴゃ"] },
+      { id: "h_hyu", s: "ひゅ", r: "hyu", sc: "hiragana", cat: "yoon", g: "HY-Combo", lk: ["びゅ","ぴゅ"] },
+      { id: "h_hyo", s: "ひょ", r: "hyo", sc: "hiragana", cat: "yoon", g: "HY-Combo", lk: ["びょ","ぴょ"] },
+      { id: "h_mya", s: "みゃ", r: "mya", sc: "hiragana", cat: "yoon", g: "MY-Combo", lk: ["にゃ","りゃ"] },
+      { id: "h_myu", s: "みゅ", r: "myu", sc: "hiragana", cat: "yoon", g: "MY-Combo", lk: ["にゅ","りゅ"] },
+      { id: "h_myo", s: "みょ", r: "myo", sc: "hiragana", cat: "yoon", g: "MY-Combo", lk: ["にょ","りょ"] },
+      { id: "h_rya", s: "りゃ", r: "rya", sc: "hiragana", cat: "yoon", g: "RY-Combo", lk: ["にゃ","みゃ"] },
+      { id: "h_ryu", s: "りゅ", r: "ryu", sc: "hiragana", cat: "yoon", g: "RY-Combo", lk: ["にゅ","みゅ"] },
+      { id: "h_ryo", s: "りょ", r: "ryo", sc: "hiragana", cat: "yoon", g: "RY-Combo", lk: ["にょ","みょ"] },
+      { id: "h_gya", s: "ぎゃ", r: "gya", sc: "hiragana", cat: "yoon", g: "GY-Combo", lk: ["きゃ","じゃ"] },
+      { id: "h_gyu", s: "ぎゅ", r: "gyu", sc: "hiragana", cat: "yoon", g: "GY-Combo", lk: ["きゅ","じゅ"] },
+      { id: "h_gyo", s: "ぎょ", r: "gyo", sc: "hiragana", cat: "yoon", g: "GY-Combo", lk: ["きょ","じょ"] },
+      { id: "h_ja", s: "じゃ", r: "ja", sc: "hiragana", cat: "yoon", g: "J-Combo", lk: ["しゃ","ちゃ"] },
+      { id: "h_ju", s: "じゅ", r: "ju", sc: "hiragana", cat: "yoon", g: "J-Combo", lk: ["しゅ","ちゅ"] },
+      { id: "h_jo", s: "じょ", r: "jo", sc: "hiragana", cat: "yoon", g: "J-Combo", lk: ["しょ","ちょ"] },
+      { id: "h_bya", s: "びゃ", r: "bya", sc: "hiragana", cat: "yoon", g: "BY-Combo", lk: ["ぴゃ","ひゃ"] },
+      { id: "h_byu", s: "びゅ", r: "byu", sc: "hiragana", cat: "yoon", g: "BY-Combo", lk: ["ぴゅ","ひゅ"] },
+      { id: "h_byo", s: "びょ", r: "byo", sc: "hiragana", cat: "yoon", g: "BY-Combo", lk: ["ぴょ","ひょ"] },
+      { id: "h_pya", s: "ぴゃ", r: "pya", sc: "hiragana", cat: "yoon", g: "PY-Combo", lk: ["びゃ","ひゃ"] },
+      { id: "h_pyu", s: "ぴゅ", r: "pyu", sc: "hiragana", cat: "yoon", g: "PY-Combo", lk: ["びゅ","ひゅ"] },
+      { id: "h_pyo", s: "ぴょ", r: "pyo", sc: "hiragana", cat: "yoon", g: "PY-Combo", lk: ["びょ","ひょ"] },
 
-      { id: 'h_sa', char: 'さ', romaji: 'sa',  script: 'hiragana', category: 'basic', row: 'S', lookalikes: ['ざ', 'き', 'ち'] },
-      { id: 'h_shi',char: 'し', romaji: 'shi', script: 'hiragana', category: 'basic', row: 'S', lookalikes: ['じ', 'つ', 'く'] },
-      { id: 'h_su', char: 'す', romaji: 'su',  script: 'hiragana', category: 'basic', row: 'S', lookalikes: ['ず', 'む', 'お'] },
-      { id: 'h_se', char: 'せ', romaji: 'se',  script: 'hiragana', category: 'basic', row: 'S', lookalikes: ['ぜ', 'か', 'も'] },
-      { id: 'h_so', char: 'そ', romaji: 'so',  script: 'hiragana', category: 'basic', row: 'S', lookalikes: ['ぞ', 'ろ', 'る'] },
+      // KATAKANA BASIC (46)
+      { id: "k_a", s: "ア", r: "a", sc: "katakana", cat: "basic", g: "Vowels", lk: ["マ","ヤ"] },
+      { id: "k_i", s: "イ", r: "i", sc: "katakana", cat: "basic", g: "Vowels", lk: ["ト","リ"] },
+      { id: "k_u", s: "ウ", r: "u", sc: "katakana", cat: "basic", g: "Vowels", lk: ["ワ","フ"] },
+      { id: "k_e", s: "エ", r: "e", sc: "katakana", cat: "basic", g: "Vowels", lk: ["ユ","コ"] },
+      { id: "k_o", s: "オ", r: "o", sc: "katakana", cat: "basic", g: "Vowels", lk: ["ホ","ナ"] },
+      { id: "k_ka", s: "カ", r: "ka", sc: "katakana", cat: "basic", g: "K-Row", lk: ["ガ","ヤ"] },
+      { id: "k_ki", s: "キ", r: "ki", sc: "katakana", cat: "basic", g: "K-Row", lk: ["ギ","サ"] },
+      { id: "k_ku", s: "ク", r: "ku", sc: "katakana", cat: "basic", g: "K-Row", lk: ["ケ","タ","ワ"] },
+      { id: "k_ke", s: "ケ", r: "ke", sc: "katakana", cat: "basic", g: "K-Row", lk: ["ク","タ"] },
+      { id: "k_ko", s: "コ", r: "ko", sc: "katakana", cat: "basic", g: "K-Row", lk: ["ユ","ヨ"] },
+      { id: "k_sa", s: "サ", r: "sa", sc: "katakana", cat: "basic", g: "S-Row", lk: ["セ","ザ"] },
+      { id: "k_shi", s: "シ", r: "shi", sc: "katakana", cat: "basic", g: "S-Row", lk: ["ツ","ン","ソ"] },
+      { id: "k_su", s: "ス", r: "su", sc: "katakana", cat: "basic", g: "S-Row", lk: ["ヌ","マ"] },
+      { id: "k_se", s: "セ", r: "se", sc: "katakana", cat: "basic", g: "S-Row", lk: ["サ","ゼ"] },
+      { id: "k_so", s: "ソ", r: "so", sc: "katakana", cat: "basic", g: "S-Row", lk: ["ン","シ","ツ"] },
+      { id: "k_ta", s: "タ", r: "ta", sc: "katakana", cat: "basic", g: "T-Row", lk: ["ク","ヌ"] },
+      { id: "k_chi", s: "チ", r: "chi", sc: "katakana", cat: "basic", g: "T-Row", lk: ["テ","ナ"] },
+      { id: "k_tsu", s: "ツ", r: "tsu", sc: "katakana", cat: "basic", g: "T-Row", lk: ["シ","ソ","ン"] },
+      { id: "k_te", s: "テ", r: "te", sc: "katakana", cat: "basic", g: "T-Row", lk: ["チ","デ"] },
+      { id: "k_to", s: "ト", r: "to", sc: "katakana", cat: "basic", g: "T-Row", lk: ["イ","ド"] },
+      { id: "k_na", s: "ナ", r: "na", sc: "katakana", cat: "basic", g: "N-Row", lk: ["メ","チ"] },
+      { id: "k_ni", s: "ニ", r: "ni", sc: "katakana", cat: "basic", g: "N-Row", lk: ["コ","ミ"] },
+      { id: "k_nu", s: "ヌ", r: "nu", sc: "katakana", cat: "basic", g: "N-Row", lk: ["ス","タ"] },
+      { id: "k_ne", s: "ネ", r: "ne", sc: "katakana", cat: "basic", g: "N-Row", lk: ["ホ","オ"] },
+      { id: "k_no", s: "ノ", r: "no", sc: "katakana", cat: "basic", g: "N-Row", lk: ["メ","ソ"] },
+      { id: "k_ha", s: "ハ", r: "ha", sc: "katakana", cat: "basic", g: "H-Row", lk: ["バ","パ"] },
+      { id: "k_hi", s: "ヒ", r: "hi", sc: "katakana", cat: "basic", g: "H-Row", lk: ["ビ","ピ"] },
+      { id: "k_fu", s: "フ", r: "fu", sc: "katakana", cat: "basic", g: "H-Row", lk: ["ワ","ウ"] },
+      { id: "k_he", s: "ヘ", r: "he", sc: "katakana", cat: "basic", g: "H-Row", lk: ["ベ","ペ"] },
+      { id: "k_ho", s: "ホ", r: "ho", sc: "katakana", cat: "basic", g: "H-Row", lk: ["オ","ネ"] },
+      { id: "k_ma", s: "マ", r: "ma", sc: "katakana", cat: "basic", g: "M-Row", lk: ["ア","ム"] },
+      { id: "k_mi", s: "ミ", r: "mi", sc: "katakana", cat: "basic", g: "M-Row", lk: ["ニ","シ"] },
+      { id: "k_mu", s: "ム", r: "mu", sc: "katakana", cat: "basic", g: "M-Row", lk: ["マ","モ"] },
+      { id: "k_me", s: "メ", r: "me", sc: "katakana", cat: "basic", g: "M-Row", lk: ["ノ","ナ"] },
+      { id: "k_mo", s: "モ", r: "mo", sc: "katakana", cat: "basic", g: "M-Row", lk: ["ム","マ"] },
+      { id: "k_ya", s: "ヤ", r: "ya", sc: "katakana", cat: "basic", g: "Y-Row", lk: ["ア","カ"] },
+      { id: "k_yu", s: "ユ", r: "yu", sc: "katakana", cat: "basic", g: "Y-Row", lk: ["コ","エ"] },
+      { id: "k_yo", s: "ヨ", r: "yo", sc: "katakana", cat: "basic", g: "Y-Row", lk: ["コ","ユ"] },
+      { id: "k_ra", s: "ラ", r: "ra", sc: "katakana", cat: "basic", g: "R-Row", lk: ["フ","ウ"] },
+      { id: "k_ri", s: "リ", r: "ri", sc: "katakana", cat: "basic", g: "R-Row", lk: ["イ","ル"] },
+      { id: "k_ru", s: "ル", r: "ru", sc: "katakana", cat: "basic", g: "R-Row", lk: ["レ","リ"] },
+      { id: "k_re", s: "レ", r: "re", sc: "katakana", cat: "basic", g: "R-Row", lk: ["ル","ロ"] },
+      { id: "k_ro", s: "ロ", r: "ro", sc: "katakana", cat: "basic", g: "R-Row", lk: ["コ","ヨ"] },
+      { id: "k_wa", s: "ワ", r: "wa", sc: "katakana", cat: "basic", g: "W-Row", lk: ["ウ","フ"] },
+      { id: "k_wo", s: "ヲ", r: "wo", sc: "katakana", cat: "basic", g: "W-Row", lk: ["ワ","フ"] },
+      { id: "k_n", s: "ン", r: "n", sc: "katakana", cat: "basic", g: "W-Row", lk: ["ソ","シ","ツ"] },
 
-      { id: 'h_ta', char: 'た', romaji: 'ta',  script: 'hiragana', category: 'basic', row: 'T', lookalikes: ['だ', 'な', 'に'] },
-      { id: 'h_chi',char: 'ち', romaji: 'chi', script: 'hiragana', category: 'basic', row: 'T', lookalikes: ['ぢ', 'ら', 'さ'] },
-      { id: 'h_tsu',char: 'つ', romaji: 'tsu', script: 'hiragana', category: 'basic', row: 'T', lookalikes: ['づ', 'う', 'し'] },
-      { id: 'h_te', char: 'て', romaji: 'te',  script: 'hiragana', category: 'basic', row: 'T', lookalikes: ['で', 'と', 'そ'] },
-      { id: 'h_to', char: 'と', romaji: 'to',  script: 'hiragana', category: 'basic', row: 'T', lookalikes: ['ど', 'て', 'こ'] },
+      // KATAKANA DAKUTEN & HANDAKUTEN (25)
+      { id: "k_ga", s: "ガ", r: "ga", sc: "katakana", cat: "dakuten", g: "G-Row", lk: ["カ","ザ"] },
+      { id: "k_gi", s: "ギ", r: "gi", sc: "katakana", cat: "dakuten", g: "G-Row", lk: ["キ","ザ"] },
+      { id: "k_gu", s: "グ", r: "gu", sc: "katakana", cat: "dakuten", g: "G-Row", lk: ["ク","ダ"] },
+      { id: "k_ge", s: "ゲ", r: "ge", sc: "katakana", cat: "dakuten", g: "G-Row", lk: ["ケ","グ"] },
+      { id: "k_go", s: "ゴ", r: "go", sc: "katakana", cat: "dakuten", g: "G-Row", lk: ["コ","ド"] },
+      { id: "k_za", s: "ザ", r: "za", sc: "katakana", cat: "dakuten", g: "Z-Row", lk: ["サ","ガ"] },
+      { id: "k_ji", s: "ジ", r: "ji", sc: "katakana", cat: "dakuten", g: "Z-Row", lk: ["シ","ヅ","ゾ"] },
+      { id: "k_zu", s: "ズ", r: "zu", sc: "katakana", cat: "dakuten", g: "Z-Row", lk: ["ス","ヅ"] },
+      { id: "k_ze", s: "ゼ", r: "ze", sc: "katakana", cat: "dakuten", g: "Z-Row", lk: ["セ","ゾ"] },
+      { id: "k_zo", s: "ゾ", r: "zo", sc: "katakana", cat: "dakuten", g: "Z-Row", lk: ["ソ","ジ","ヅ"] },
+      { id: "k_da", s: "ダ", r: "da", sc: "katakana", cat: "dakuten", g: "D-Row", lk: ["タ","グ"] },
+      { id: "k_di", s: "ヂ", r: "ji (di)", sc: "katakana", cat: "dakuten", g: "D-Row", lk: ["チ","ジ"] },
+      { id: "k_du", s: "ヅ", r: "zu (du)", sc: "katakana", cat: "dakuten", g: "D-Row", lk: ["ツ","ズ","ジ"] },
+      { id: "k_de", s: "デ", r: "de", sc: "katakana", cat: "dakuten", g: "D-Row", lk: ["テ","ド"] },
+      { id: "k_do", s: "ド", r: "do", sc: "katakana", cat: "dakuten", g: "D-Row", lk: ["ト","デ"] },
+      { id: "k_ba", s: "バ", r: "ba", sc: "katakana", cat: "dakuten", g: "B-Row", lk: ["ハ","パ"] },
+      { id: "k_bi", s: "ビ", r: "bi", sc: "katakana", cat: "dakuten", g: "B-Row", lk: ["ヒ","ピ"] },
+      { id: "k_bu", s: "ブ", r: "bu", sc: "katakana", cat: "dakuten", g: "B-Row", lk: ["フ","プ"] },
+      { id: "k_be", s: "ベ", r: "be", sc: "katakana", cat: "dakuten", g: "B-Row", lk: ["ヘ","ペ"] },
+      { id: "k_bo", s: "ボ", r: "bo", sc: "katakana", cat: "dakuten", g: "B-Row", lk: ["ホ","ポ"] },
+      { id: "k_pa", s: "パ", r: "pa", sc: "katakana", cat: "dakuten", g: "P-Row", lk: ["バ","ハ"] },
+      { id: "k_pi", s: "ピ", r: "pi", sc: "katakana", cat: "dakuten", g: "P-Row", lk: ["ビ","ヒ"] },
+      { id: "k_pu", s: "プ", r: "pu", sc: "katakana", cat: "dakuten", g: "P-Row", lk: ["ブ","フ"] },
+      { id: "k_pe", s: "ペ", r: "pe", sc: "katakana", cat: "dakuten", g: "P-Row", lk: ["ベ","ヘ"] },
+      { id: "k_po", s: "ポ", r: "po", sc: "katakana", cat: "dakuten", g: "P-Row", lk: ["ボ","ホ"] },
 
-      { id: 'h_na', char: 'な', romaji: 'na',  script: 'hiragana', category: 'basic', row: 'N', lookalikes: ['た', 'は', 'ほ'] },
-      { id: 'h_ni', char: 'に', romaji: 'ni',  script: 'hiragana', category: 'basic', row: 'N', lookalikes: ['こ', 'た', 'け'] },
-      { id: 'h_nu', char: 'ぬ', romaji: 'nu',  script: 'hiragana', category: 'basic', row: 'N', lookalikes: ['め', 'あ', 'の'] },
-      { id: 'h_ne', char: 'ね', romaji: 'ne',  script: 'hiragana', category: 'basic', row: 'N', lookalikes: ['れ', 'わ', 'ぬ'] },
-      { id: 'h_no', char: 'の', romaji: 'no',  script: 'hiragana', category: 'basic', row: 'N', lookalikes: ['め', 'ぬ', 'あ'] },
-
-      { id: 'h_ha', char: 'は', romaji: 'ha',  script: 'hiragana', category: 'basic', row: 'H', lookalikes: ['ば', 'ぱ', 'ほ'] },
-      { id: 'h_hi', char: 'ひ', romaji: 'hi',  script: 'hiragana', category: 'basic', row: 'H', lookalikes: ['び', 'ぴ', 'い'] },
-      { id: 'h_fu', char: 'ふ', romaji: 'fu',  script: 'hiragana', category: 'basic', row: 'H', lookalikes: ['ぶ', 'ぷ', 'う'] },
-      { id: 'h_he', char: 'へ', romaji: 'he',  script: 'hiragana', category: 'basic', row: 'H', lookalikes: ['べ', 'ぺ', 'く'] },
-      { id: 'h_ho', char: 'ほ', romaji: 'ho',  script: 'hiragana', category: 'basic', row: 'H', lookalikes: ['ぼ', 'ぽ', 'は'] },
-
-      { id: 'h_ma', char: 'ま', romaji: 'ma',  script: 'hiragana', category: 'basic', row: 'M', lookalikes: ['ほ', 'も', 'よ'] },
-      { id: 'h_mi', char: 'み', romaji: 'mi',  script: 'hiragana', category: 'basic', row: 'M', lookalikes: ['む', 'す', 'ぬ'] },
-      { id: 'h_mu', char: 'む', romaji: 'mu',  script: 'hiragana', category: 'basic', row: 'M', lookalikes: ['す', 'お', 'み'] },
-      { id: 'h_me', char: 'め', romaji: 'me',  script: 'hiragana', category: 'basic', row: 'M', lookalikes: ['ぬ', 'の', 'あ'] },
-      { id: 'h_mo', char: 'も', romaji: 'mo',  script: 'hiragana', category: 'basic', row: 'M', lookalikes: ['ま', 'し', 'せ'] },
-
-      { id: 'h_ya', char: 'や', romaji: 'ya',  script: 'hiragana', category: 'basic', row: 'Y', lookalikes: ['か', 'ゆ', 'せ'] },
-      { id: 'h_yu', char: 'ゆ', romaji: 'yu',  script: 'hiragana', category: 'basic', row: 'Y', lookalikes: ['や', 'の', 'め'] },
-      { id: 'h_yo', char: 'よ', romaji: 'yo',  script: 'hiragana', category: 'basic', row: 'Y', lookalikes: ['ま', 'ほ', 'な'] },
-
-      { id: 'h_ra', char: 'ら', romaji: 'ra',  script: 'hiragana', category: 'basic', row: 'R', lookalikes: ['ち', 'う', 'ふ'] },
-      { id: 'h_ri', char: 'り', romaji: 'ri',  script: 'hiragana', category: 'basic', row: 'R', lookalikes: ['い', 'け', 'れ'] },
-      { id: 'h_ru', char: 'る', romaji: 'ru',  script: 'hiragana', category: 'basic', row: 'R', lookalikes: ['ろ', 'そ', 'ふ'] },
-      { id: 'h_re', char: 'れ', romaji: 're',  script: 'hiragana', category: 'basic', row: 'R', lookalikes: ['ね', 'わ', 'り'] },
-      { id: 'h_ro', char: 'ろ', romaji: 'ro',  script: 'hiragana', category: 'basic', row: 'R', lookalikes: ['る', 'そ', 'え'] },
-
-      { id: 'h_wa', char: 'わ', romaji: 'wa',  script: 'hiragana', category: 'basic', row: 'W', lookalikes: ['ね', 'れ', 'か'] },
-      { id: 'h_wo', char: 'を', romaji: 'wo',  script: 'hiragana', category: 'basic', row: 'W', lookalikes: ['ち', 'と', 'さ'] },
-      { id: 'h_n',  char: 'ん', romaji: 'n',   script: 'hiragana', category: 'basic', row: 'W', lookalikes: ['え', 'そ', 'し'] },
-
-      // ================= HIRAGANA DAKUTEN & HANDAKUTEN (25) =================
-      { id: 'h_ga', char: 'が', romaji: 'ga',  script: 'hiragana', category: 'dakuten', row: 'G (゛)', lookalikes: ['か', 'ざ', 'だ'] },
-      { id: 'h_gi', char: 'ぎ', romaji: 'gi',  script: 'hiragana', category: 'dakuten', row: 'G (゛)', lookalikes: ['き', 'ざ', 'ぢ'] },
-      { id: 'h_gu', char: 'ぐ', romaji: 'gu',  script: 'hiragana', category: 'dakuten', row: 'G (゛)', lookalikes: ['く', 'ず', 'づ'] },
-      { id: 'h_ge', char: 'げ', romaji: 'ge',  script: 'hiragana', category: 'dakuten', row: 'G (゛)', lookalikes: ['け', 'ば', 'ぱ'] },
-      { id: 'h_go', char: 'ご', romaji: 'go',  script: 'hiragana', category: 'dakuten', row: 'G (゛)', lookalikes: ['こ', 'ど', 'ぞ'] },
-
-      { id: 'h_za', char: 'ざ', romaji: 'za',  script: 'hiragana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['さ', 'ぎ', 'が'] },
-      { id: 'h_ji', char: 'じ', romaji: 'ji',  script: 'hiragana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['し', 'ぢ', 'ず'] },
-      { id: 'h_zu', char: 'ず', romaji: 'zu',  script: 'hiragana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['す', 'づ', 'ぐ'] },
-      { id: 'h_ze', char: 'ぜ', romaji: 'ze',  script: 'hiragana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['せ', 'ぞ', 'げ'] },
-      { id: 'h_zo', char: 'ぞ', romaji: 'zo',  script: 'hiragana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['そ', 'ど', 'ご'] },
-
-      { id: 'h_da', char: 'だ', romaji: 'da',  script: 'hiragana', category: 'dakuten', row: 'D (゛)', lookalikes: ['た', 'が', 'ば'] },
-      { id: 'h_dji',char: 'ぢ', romaji: 'ji (dji)', script: 'hiragana', category: 'dakuten', row: 'D (゛)', lookalikes: ['ち', 'じ', 'ぎ'] },
-      { id: 'h_dzu',char: 'づ', romaji: 'zu (dzu)', script: 'hiragana', category: 'dakuten', row: 'D (゛)', lookalikes: ['つ', 'ず', 'ぐ'] },
-      { id: 'h_de', char: 'で', romaji: 'de',  script: 'hiragana', category: 'dakuten', row: 'D (゛)', lookalikes: ['て', 'ど', 'ぞ'] },
-      { id: 'h_do', char: 'ど', romaji: 'do',  script: 'hiragana', category: 'dakuten', row: 'D (゛)', lookalikes: ['と', 'で', 'ご'] },
-
-      { id: 'h_ba', char: 'ば', romaji: 'ba',  script: 'hiragana', category: 'dakuten', row: 'B (゛)', lookalikes: ['ぱ', 'は', 'ぼ'] },
-      { id: 'h_bi', char: 'び', romaji: 'bi',  script: 'hiragana', category: 'dakuten', row: 'B (゛)', lookalikes: ['ぴ', 'ひ', 'じ'] },
-      { id: 'h_bu', char: 'ぶ', romaji: 'bu',  script: 'hiragana', category: 'dakuten', row: 'B (゛)', lookalikes: ['ぷ', 'ふ', 'ぐ'] },
-      { id: 'h_be', char: 'べ', romaji: 'be',  script: 'hiragana', category: 'dakuten', row: 'B (゛)', lookalikes: ['ぺ', 'へ', 'ぐ'] },
-      { id: 'h_bo', char: 'ぼ', romaji: 'bo',  script: 'hiragana', category: 'dakuten', row: 'B (゛)', lookalikes: ['ぽ', 'ほ', 'ば'] },
-
-      { id: 'h_pa', char: 'ぱ', romaji: 'pa',  script: 'hiragana', category: 'dakuten', row: 'P (゜)', lookalikes: ['ば', 'は', 'ぽ'] },
-      { id: 'h_pi', char: 'ぴ', romaji: 'pi',  script: 'hiragana', category: 'dakuten', row: 'P (゜)', lookalikes: ['び', 'ひ', 'ぷ'] },
-      { id: 'h_pu', char: 'ぷ', romaji: 'pu',  script: 'hiragana', category: 'dakuten', row: 'P (゜)', lookalikes: ['ぶ', 'ふ', 'ぴ'] },
-      { id: 'h_pe', char: 'ぺ', romaji: 'pe',  script: 'hiragana', category: 'dakuten', row: 'P (゜)', lookalikes: ['べ', 'へ', 'く'] },
-      { id: 'h_po', char: 'ぽ', romaji: 'po',  script: 'hiragana', category: 'dakuten', row: 'P (゜)', lookalikes: ['ぼ', 'ほ', 'ぱ'] },
-
-      // ================= HIRAGANA YŌON / COMBOS (33) =================
-      { id: 'h_kya', char: 'きゃ', romaji: 'kya', script: 'hiragana', category: 'yoon', row: 'K-Combo', lookalikes: ['ぎゃ', 'しゃ', 'きゅ'] },
-      { id: 'h_kyu', char: 'きゅ', romaji: 'kyu', script: 'hiragana', category: 'yoon', row: 'K-Combo', lookalikes: ['ぎゅ', 'しゅ', 'きょ'] },
-      { id: 'h_kyo', char: 'きょ', romaji: 'kyo', script: 'hiragana', category: 'yoon', row: 'K-Combo', lookalikes: ['ぎょ', 'しょ', 'きゃ'] },
-
-      { id: 'h_sha', char: 'しゃ', romaji: 'sha', script: 'hiragana', category: 'yoon', row: 'S-Combo', lookalikes: ['じゃ', 'ちゃ', 'しゅ'] },
-      { id: 'h_shu', char: 'しゅ', romaji: 'shu', script: 'hiragana', category: 'yoon', row: 'S-Combo', lookalikes: ['じゅ', 'ちゅ', 'しょ'] },
-      { id: 'h_sho', char: 'しょ', romaji: 'sho', script: 'hiragana', category: 'yoon', row: 'S-Combo', lookalikes: ['じょ', 'ちょ', 'しゃ'] },
-
-      { id: 'h_cha', char: 'ちゃ', romaji: 'cha', script: 'hiragana', category: 'yoon', row: 'T-Combo', lookalikes: ['しゃ', 'にゃ', 'ちゅ'] },
-      { id: 'h_chu', char: 'ちゅ', romaji: 'chu', script: 'hiragana', category: 'yoon', row: 'T-Combo', lookalikes: ['しゅ', 'にゅ', 'ちょ'] },
-      { id: 'h_cho', char: 'ちょ', romaji: 'cho', script: 'hiragana', category: 'yoon', row: 'T-Combo', lookalikes: ['しょ', 'にょ', 'ちゃ'] },
-
-      { id: 'h_nya', char: 'にゃ', romaji: 'nya', script: 'hiragana', category: 'yoon', row: 'N-Combo', lookalikes: ['みゃ', 'りゃ', 'にゅ'] },
-      { id: 'h_nyu', char: 'にゅ', romaji: 'nyu', script: 'hiragana', category: 'yoon', row: 'N-Combo', lookalikes: ['みゅ', 'りゅ', 'にょ'] },
-      { id: 'h_nyo', char: 'にょ', romaji: 'nyo', script: 'hiragana', category: 'yoon', row: 'N-Combo', lookalikes: ['みょ', 'りょ', 'にゃ'] },
-
-      { id: 'h_hya', char: 'ひゃ', romaji: 'hya', script: 'hiragana', category: 'yoon', row: 'H-Combo', lookalikes: ['びゃ', 'ぴゃ', 'ひゅ'] },
-      { id: 'h_hyu', char: 'ひゅ', romaji: 'hyu', script: 'hiragana', category: 'yoon', row: 'H-Combo', lookalikes: ['びゅ', 'ぴゅ', 'ひょ'] },
-      { id: 'h_hyo', char: 'ひょ', romaji: 'hyo', script: 'hiragana', category: 'yoon', row: 'H-Combo', lookalikes: ['びょ', 'ぴょ', 'ひゃ'] },
-
-      { id: 'h_mya', char: 'みゃ', romaji: 'mya', script: 'hiragana', category: 'yoon', row: 'M-Combo', lookalikes: ['にゃ', 'りゃ', 'みゅ'] },
-      { id: 'h_myu', char: 'みゅ', romaji: 'myu', script: 'hiragana', category: 'yoon', row: 'M-Combo', lookalikes: ['にゅ', 'りゅ', 'みょ'] },
-      { id: 'h_myo', char: 'みょ', romaji: 'myo', script: 'hiragana', category: 'yoon', row: 'M-Combo', lookalikes: ['にょ', 'りょ', 'みゃ'] },
-
-      { id: 'h_rya', char: 'りゃ', romaji: 'rya', script: 'hiragana', category: 'yoon', row: 'R-Combo', lookalikes: ['にゃ', 'みゃ', 'りゅ'] },
-      { id: 'h_ryu', char: 'りゅ', romaji: 'ryu', script: 'hiragana', category: 'yoon', row: 'R-Combo', lookalikes: ['にゅ', 'みゅ', 'りょ'] },
-      { id: 'h_ryo', char: 'りょ', romaji: 'ryo', script: 'hiragana', category: 'yoon', row: 'R-Combo', lookalikes: ['にょ', 'みょ', 'りゃ'] },
-
-      { id: 'h_gya', char: 'ぎゃ', romaji: 'gya', script: 'hiragana', category: 'yoon', row: 'G-Combo', lookalikes: ['きゃ', 'じゃ', 'ぎゅ'] },
-      { id: 'h_gyu', char: 'ぎゅ', romaji: 'gyu', script: 'hiragana', category: 'yoon', row: 'G-Combo', lookalikes: ['きゅ', 'じゅ', 'ぎょ'] },
-      { id: 'h_gyo', char: 'ぎょ', romaji: 'gyo', script: 'hiragana', category: 'yoon', row: 'G-Combo', lookalikes: ['きょ', 'じょ', 'ぎゃ'] },
-
-      { id: 'h_ja',  char: 'じゃ', romaji: 'ja',  script: 'hiragana', category: 'yoon', row: 'J-Combo', lookalikes: ['しゃ', 'ぎゃ', 'じゅ'] },
-      { id: 'h_ju',  char: 'じゅ', romaji: 'ju',  script: 'hiragana', category: 'yoon', row: 'J-Combo', lookalikes: ['しゅ', 'ぎゅ', 'じょ'] },
-      { id: 'h_jo',  char: 'じょ', romaji: 'jo',  script: 'hiragana', category: 'yoon', row: 'J-Combo', lookalikes: ['しょ', 'ぎょ', 'じゃ'] },
-
-      { id: 'h_bya', char: 'びゃ', romaji: 'bya', script: 'hiragana', category: 'yoon', row: 'B-Combo', lookalikes: ['ぴゃ', 'ひゃ', 'びゅ'] },
-      { id: 'h_byu', char: 'びゅ', romaji: 'byu', script: 'hiragana', category: 'yoon', row: 'B-Combo', lookalikes: ['ぴゅ', 'ひゅ', 'びょ'] },
-      { id: 'h_byo', char: 'びょ', romaji: 'byo', script: 'hiragana', category: 'yoon', row: 'B-Combo', lookalikes: ['ぴょ', 'ひょ', 'びゃ'] },
-
-      { id: 'h_pya', char: 'ぴゃ', romaji: 'pya', script: 'hiragana', category: 'yoon', row: 'P-Combo', lookalikes: ['びゃ', 'ひゃ', 'ぴゅ'] },
-      { id: 'h_pyu', char: 'ぴゅ', romaji: 'pyu', script: 'hiragana', category: 'yoon', row: 'P-Combo', lookalikes: ['びゅ', 'ひゅ', 'ぴょ'] },
-      { id: 'h_pyo', char: 'ぴょ', romaji: 'pyo', script: 'hiragana', category: 'yoon', row: 'P-Combo', lookalikes: ['びょ', 'ひょ', 'ぴゃ'] },
-
-      // ================= KATAKANA BASIC (46) =================
-      { id: 'k_a',  char: 'ア', romaji: 'a',   script: 'katakana', category: 'basic', row: 'Vowels', lookalikes: ['マ', 'ヤ', 'フ'] },
-      { id: 'k_i',  char: 'イ', romaji: 'i',   script: 'katakana', category: 'basic', row: 'Vowels', lookalikes: ['ト', 'リ', 'ハ'] },
-      { id: 'k_u',  char: 'ウ', romaji: 'u',   script: 'katakana', category: 'basic', row: 'Vowels', lookalikes: ['ワ', 'フ', 'ラ'] },
-      { id: 'k_e',  char: 'エ', romaji: 'e',   script: 'katakana', category: 'basic', row: 'Vowels', lookalikes: ['ユ', 'コ', 'ニ'] },
-      { id: 'k_o',  char: 'オ', romaji: 'o',   script: 'katakana', category: 'basic', row: 'Vowels', lookalikes: ['ホ', 'ナ', 'チ'] },
-
-      { id: 'k_ka', char: 'カ', romaji: 'ka',  script: 'katakana', category: 'basic', row: 'K', lookalikes: ['ガ', 'ヤ', 'ク'] },
-      { id: 'k_ki', char: 'キ', romaji: 'ki',  script: 'katakana', category: 'basic', row: 'K', lookalikes: ['ギ', 'サ', 'チ'] },
-      { id: 'k_ku', char: 'ク', romaji: 'ku',  script: 'katakana', category: 'basic', row: 'K', lookalikes: ['グ', 'ケ', 'タ'] },
-      { id: 'k_ke', char: 'ケ', romaji: 'ke',  script: 'katakana', category: 'basic', row: 'K', lookalikes: ['ゲ', 'ク', 'タ'] },
-      { id: 'k_ko', char: 'コ', romaji: 'ko',  script: 'katakana', category: 'basic', row: 'K', lookalikes: ['ゴ', 'ユ', 'ヨ'] },
-
-      { id: 'k_sa', char: 'サ', romaji: 'sa',  script: 'katakana', category: 'basic', row: 'S', lookalikes: ['ザ', 'セ', 'キ'] },
-      { id: 'k_shi',char: 'シ', romaji: 'shi', script: 'katakana', category: 'basic', row: 'S', lookalikes: ['ジ', 'ツ', 'ン', 'ソ'] },
-      { id: 'k_su', char: 'ス', romaji: 'su',  script: 'katakana', category: 'basic', row: 'S', lookalikes: ['ズ', 'ヌ', 'マ'] },
-      { id: 'k_se', char: 'セ', romaji: 'se',  script: 'katakana', category: 'basic', row: 'S', lookalikes: ['ゼ', 'サ', 'ヤ'] },
-      { id: 'k_so', char: 'ソ', romaji: 'so',  script: 'katakana', category: 'basic', row: 'S', lookalikes: ['ゾ', 'ン', 'ツ', 'シ'] },
-
-      { id: 'k_ta', char: 'タ', romaji: 'ta',  script: 'katakana', category: 'basic', row: 'T', lookalikes: ['ダ', 'ク', 'ヌ'] },
-      { id: 'k_chi',char: 'チ', romaji: 'chi', script: 'katakana', category: 'basic', row: 'T', lookalikes: ['ヂ', 'テ', 'ナ'] },
-      { id: 'k_tsu',char: 'ツ', romaji: 'tsu', script: 'katakana', category: 'basic', row: 'T', lookalikes: ['ヅ', 'シ', 'ソ', 'ン'] },
-      { id: 'k_te', char: 'テ', romaji: 'te',  script: 'katakana', category: 'basic', row: 'T', lookalikes: ['デ', 'チ', 'ラ'] },
-      { id: 'k_to', char: 'ト', romaji: 'to',  script: 'katakana', category: 'basic', row: 'T', lookalikes: ['ド', 'イ', 'ヒ'] },
-
-      { id: 'k_na', char: 'ナ', romaji: 'na',  script: 'katakana', category: 'basic', row: 'N', lookalikes: ['メ', 'チ', 'オ'] },
-      { id: 'k_ni', char: 'ニ', romaji: 'ni',  script: 'katakana', category: 'basic', row: 'N', lookalikes: ['エ', 'コ', 'ミ'] },
-      { id: 'k_nu', char: 'ヌ', romaji: 'nu',  script: 'katakana', category: 'basic', row: 'N', lookalikes: ['ス', 'タ', 'メ'] },
-      { id: 'k_ne', char: 'ネ', romaji: 'ne',  script: 'katakana', category: 'basic', row: 'N', lookalikes: ['ホ', 'オ', 'ヌ'] },
-      { id: 'k_no', char: 'ノ', romaji: 'no',  script: 'katakana', category: 'basic', row: 'N', lookalikes: ['メ', 'ナ', 'ソ'] },
-
-      { id: 'k_ha', char: 'ハ', romaji: 'ha',  script: 'katakana', category: 'basic', row: 'H', lookalikes: ['バ', 'パ', 'イ'] },
-      { id: 'k_hi', char: 'ヒ', romaji: 'hi',  script: 'katakana', category: 'basic', row: 'H', lookalikes: ['ビ', 'ピ', 'セ'] },
-      { id: 'k_fu', char: 'フ', romaji: 'fu',  script: 'katakana', category: 'basic', row: 'H', lookalikes: ['ブ', 'プ', 'ワ'] },
-      { id: 'k_he', char: 'ヘ', romaji: 'he',  script: 'katakana', category: 'basic', row: 'H', lookalikes: ['ベ', 'ペ', 'ハ'] },
-      { id: 'k_ho', char: 'ホ', romaji: 'ho',  script: 'katakana', category: 'basic', row: 'H', lookalikes: ['ボ', 'ポ', 'オ'] },
-
-      { id: 'k_ma', char: 'マ', romaji: 'ma',  script: 'katakana', category: 'basic', row: 'M', lookalikes: ['ア', 'ム', 'ス'] },
-      { id: 'k_mi', char: 'ミ', romaji: 'mi',  script: 'katakana', category: 'basic', row: 'M', lookalikes: ['ニ', 'エ', 'シ'] },
-      { id: 'k_mu', char: 'ム', romaji: 'mu',  script: 'katakana', category: 'basic', row: 'M', lookalikes: ['マ', 'モ', 'ラ'] },
-      { id: 'k_me', char: 'メ', romaji: 'me',  script: 'katakana', category: 'basic', row: 'M', lookalikes: ['ノ', 'ナ', 'ヌ'] },
-      { id: 'k_mo', char: 'モ', romaji: 'mo',  script: 'katakana', category: 'basic', row: 'M', lookalikes: ['ム', 'キ', 'テ'] },
-
-      { id: 'k_ya', char: 'ヤ', romaji: 'ya',  script: 'katakana', category: 'basic', row: 'Y', lookalikes: ['カ', 'セ', 'ア'] },
-      { id: 'k_yu', char: 'ユ', romaji: 'yu',  script: 'katakana', category: 'basic', row: 'Y', lookalikes: ['コ', 'エ', 'ヨ'] },
-      { id: 'k_yo', char: 'ヨ', romaji: 'yo',  script: 'katakana', category: 'basic', row: 'Y', lookalikes: ['コ', 'ユ', 'ロ'] },
-
-      { id: 'k_ra', char: 'ラ', romaji: 'ra',  script: 'katakana', category: 'basic', row: 'R', lookalikes: ['フ', 'ウ', 'テ'] },
-      { id: 'k_ri', char: 'リ', romaji: 'ri',  script: 'katakana', category: 'basic', row: 'R', lookalikes: ['ル', 'イ', 'ソ'] },
-      { id: 'k_ru', char: 'ル', romaji: 'ru',  script: 'katakana', category: 'basic', row: 'R', lookalikes: ['リ', 'ハ', 'レ'] },
-      { id: 'k_re', char: 'レ', romaji: 're',  script: 'katakana', category: 'basic', row: 'R', lookalikes: ['ル', 'ヒ', 'ン'] },
-      { id: 'k_ro', char: 'ロ', romaji: 'ro',  script: 'katakana', category: 'basic', row: 'R', lookalikes: ['コ', 'ヨ', 'ユ'] },
-
-      { id: 'k_wa', char: 'ワ', romaji: 'wa',  script: 'katakana', category: 'basic', row: 'W', lookalikes: ['ウ', 'フ', 'ク'] },
-      { id: 'k_wo', char: 'ヲ', romaji: 'wo',  script: 'katakana', category: 'basic', row: 'W', lookalikes: ['フ', 'ラ', 'テ'] },
-      { id: 'k_n',  char: 'ン', romaji: 'n',   script: 'katakana', category: 'basic', row: 'W', lookalikes: ['ソ', 'シ', 'ツ'] },
-
-      // ================= KATAKANA DAKUTEN & HANDAKUTEN (25) =================
-      { id: 'k_ga', char: 'ガ', romaji: 'ga',  script: 'katakana', category: 'dakuten', row: 'G (゛)', lookalikes: ['カ', 'ザ', 'ダ'] },
-      { id: 'k_gi', char: 'ギ', romaji: 'gi',  script: 'katakana', category: 'dakuten', row: 'G (゛)', lookalikes: ['キ', 'ザ', 'ヂ'] },
-      { id: 'k_gu', char: 'グ', romaji: 'gu',  script: 'katakana', category: 'dakuten', row: 'G (゛)', lookalikes: ['ク', 'ゲ', 'ダ'] },
-      { id: 'k_ge', char: 'ゲ', romaji: 'ge',  script: 'katakana', category: 'dakuten', row: 'G (゛)', lookalikes: ['ケ', 'グ', 'ダ'] },
-      { id: 'k_go', char: 'ゴ', romaji: 'go',  script: 'katakana', category: 'dakuten', row: 'G (゛)', lookalikes: ['コ', 'ゾ', 'ド'] },
-
-      { id: 'k_za', char: 'ザ', romaji: 'za',  script: 'katakana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['サ', 'ゼ', 'ギ'] },
-      { id: 'k_ji', char: 'ジ', romaji: 'ji',  script: 'katakana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['シ', 'ヅ', 'ゾ', 'ヂ'] },
-      { id: 'k_zu', char: 'ズ', romaji: 'zu',  script: 'katakana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['ス', 'ヅ', 'グ'] },
-      { id: 'k_ze', char: 'ゼ', romaji: 'ze',  script: 'katakana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['セ', 'ザ', 'ビ'] },
-      { id: 'k_zo', char: 'ゾ', romaji: 'zo',  script: 'katakana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['ソ', 'ジ', 'ヅ', 'ダ'] },
-
-      { id: 'k_da', char: 'ダ', romaji: 'da',  script: 'katakana', category: 'dakuten', row: 'D (゛)', lookalikes: ['タ', 'グ', 'ゲ'] },
-      { id: 'k_dji',char: 'ヂ', romaji: 'ji (dji)', script: 'katakana', category: 'dakuten', row: 'D (゛)', lookalikes: ['チ', 'ジ', 'デ'] },
-      { id: 'k_dzu',char: 'ヅ', romaji: 'zu (dzu)', script: 'katakana', category: 'dakuten', row: 'D (゛)', lookalikes: ['ツ', 'ジ', 'ゾ', 'ズ'] },
-      { id: 'k_de', char: 'デ', romaji: 'de',  script: 'katakana', category: 'dakuten', row: 'D (゛)', lookalikes: ['テ', 'ヂ', 'ド'] },
-      { id: 'k_do', char: 'ド', romaji: 'do',  script: 'katakana', category: 'dakuten', row: 'D (゛)', lookalikes: ['ト', 'デ', 'ゴ'] },
-
-      { id: 'k_ba', char: 'バ', romaji: 'ba',  script: 'katakana', category: 'dakuten', row: 'B (゛)', lookalikes: ['パ', 'ハ', 'ボ'] },
-      { id: 'k_bi', char: 'ビ', romaji: 'bi',  script: 'katakana', category: 'dakuten', row: 'B (゛)', lookalikes: ['ピ', 'ヒ', 'ゼ'] },
-      { id: 'k_bu', char: 'ブ', romaji: 'bu',  script: 'katakana', category: 'dakuten', row: 'B (゛)', lookalikes: ['プ', 'フ', 'グ'] },
-      { id: 'k_be', char: 'ベ', romaji: 'be',  script: 'katakana', category: 'dakuten', row: 'B (゛)', lookalikes: ['ペ', 'ヘ', 'バ'] },
-      { id: 'k_bo', char: 'ボ', romaji: 'bo',  script: 'katakana', category: 'dakuten', row: 'B (゛)', lookalikes: ['ポ', 'ホ', 'バ'] },
-
-      { id: 'k_pa', char: 'パ', romaji: 'pa',  script: 'katakana', category: 'dakuten', row: 'P (゜)', lookalikes: ['バ', 'ハ', 'ポ'] },
-      { id: 'k_pi', char: 'ピ', romaji: 'pi',  script: 'katakana', category: 'dakuten', row: 'P (゜)', lookalikes: ['ビ', 'ヒ', 'プ'] },
-      { id: 'k_pu', char: 'プ', romaji: 'pu',  script: 'katakana', category: 'dakuten', row: 'P (゜)', lookalikes: ['ブ', 'フ', 'ピ'] },
-      { id: 'k_pe', char: 'ペ', romaji: 'pe',  script: 'katakana', category: 'dakuten', row: 'P (゜)', lookalikes: ['ベ', 'ヘ', 'パ'] },
-      { id: 'k_po', char: 'ポ', romaji: 'po',  script: 'katakana', category: 'dakuten', row: 'P (゜)', lookalikes: ['ボ', 'ホ', 'パ'] },
-
-      // ================= KATAKANA YŌON / COMBOS (33) =================
-      { id: 'k_kya', char: 'キャ', romaji: 'kya', script: 'katakana', category: 'yoon', row: 'K-Combo', lookalikes: ['ギャ', 'シャ', 'キュ'] },
-      { id: 'k_kyu', char: 'キュ', romaji: 'kyu', script: 'katakana', category: 'yoon', row: 'K-Combo', lookalikes: ['ギュ', 'シュ', 'キョ'] },
-      { id: 'k_kyo', char: 'キョ', romaji: 'kyo', script: 'katakana', category: 'yoon', row: 'K-Combo', lookalikes: ['ギョ', 'ショ', 'キャ'] },
-
-      { id: 'k_sha', char: 'シャ', romaji: 'sha', script: 'katakana', category: 'yoon', row: 'S-Combo', lookalikes: ['ジャ', 'チャ', 'シュ'] },
-      { id: 'k_shu', char: 'シュ', romaji: 'shu', script: 'katakana', category: 'yoon', row: 'S-Combo', lookalikes: ['ジュ', 'チュ', 'ショ'] },
-      { id: 'k_sho', char: 'ショ', romaji: 'sho', script: 'katakana', category: 'yoon', row: 'S-Combo', lookalikes: ['ジョ', 'チョ', 'シャ'] },
-
-      { id: 'k_cha', char: 'チャ', romaji: 'cha', script: 'katakana', category: 'yoon', row: 'T-Combo', lookalikes: ['シャ', 'ニャ', 'チュ'] },
-      { id: 'k_chu', char: 'チュ', romaji: 'chu', script: 'katakana', category: 'yoon', row: 'T-Combo', lookalikes: ['シュ', 'ニュ', 'チョ'] },
-      { id: 'k_cho', char: 'チョ', romaji: 'cho', script: 'katakana', category: 'yoon', row: 'T-Combo', lookalikes: ['ショ', 'ニョ', 'チャ'] },
-
-      { id: 'k_nya', char: 'ニャ', romaji: 'nya', script: 'katakana', category: 'yoon', row: 'N-Combo', lookalikes: ['ミャ', 'リャ', 'ニュ'] },
-      { id: 'k_nyu', char: 'ニュ', romaji: 'nyu', script: 'katakana', category: 'yoon', row: 'N-Combo', lookalikes: ['ミュ', 'リュ', 'ニョ'] },
-      { id: 'k_nyo', char: 'ニョ', romaji: 'nyo', script: 'katakana', category: 'yoon', row: 'N-Combo', lookalikes: ['ミョ', 'リョ', 'ニャ'] },
-
-      { id: 'k_hya', char: 'ヒャ', romaji: 'hya', script: 'katakana', category: 'yoon', row: 'H-Combo', lookalikes: ['ビャ', 'ピャ', 'ヒュ'] },
-      { id: 'k_hyu', char: 'ヒュ', romaji: 'hyu', script: 'katakana', category: 'yoon', row: 'H-Combo', lookalikes: ['ビュ', 'ピュ', 'ヒョ'] },
-      { id: 'k_hyo', char: 'ヒョ', romaji: 'hyo', script: 'katakana', category: 'yoon', row: 'H-Combo', lookalikes: ['ビョ', 'ピョ', 'ヒャ'] },
-
-      { id: 'k_mya', char: 'ミャ', romaji: 'mya', script: 'katakana', category: 'yoon', row: 'M-Combo', lookalikes: ['ニャ', 'リャ', 'ミュ'] },
-      { id: 'k_myu', char: 'ミュ', romaji: 'myu', script: 'katakana', category: 'yoon', row: 'M-Combo', lookalikes: ['ニュ', 'リュ', 'ミョ'] },
-      { id: 'k_myo', char: 'ミョ', romaji: 'myo', script: 'katakana', category: 'yoon', row: 'M-Combo', lookalikes: ['ニョ', 'リョ', 'ミャ'] },
-
-      { id: 'k_rya', char: 'リャ', romaji: 'rya', script: 'katakana', category: 'yoon', row: 'R-Combo', lookalikes: ['ニャ', 'ミャ', 'リュ'] },
-      { id: 'k_ryu', char: 'リュ', romaji: 'ryu', script: 'katakana', category: 'yoon', row: 'R-Combo', lookalikes: ['ニュ', 'ミュ', 'リョ'] },
-      { id: 'k_ryo', char: 'リョ', romaji: 'ryo', script: 'katakana', category: 'yoon', row: 'R-Combo', lookalikes: ['ニョ', 'ミョ', 'リャ'] },
-
-      { id: 'k_gya', char: 'ギャ', romaji: 'gya', script: 'katakana', category: 'yoon', row: 'G-Combo', lookalikes: ['キャ', 'ジャ', 'ギュ'] },
-      { id: 'k_gyu', char: 'ギュ', romaji: 'gyu', script: 'katakana', category: 'yoon', row: 'G-Combo', lookalikes: ['キュ', 'ジュ', 'ギョ'] },
-      { id: 'k_gyo', char: 'ギョ', romaji: 'gyo', script: 'katakana', category: 'yoon', row: 'G-Combo', lookalikes: ['キョ', 'ジョ', 'ギャ'] },
-
-      { id: 'k_ja',  char: 'ジャ', romaji: 'ja',  script: 'katakana', category: 'yoon', row: 'J-Combo', lookalikes: ['シャ', 'ギャ', 'ジュ'] },
-      { id: 'k_ju',  char: 'ジュ', romaji: 'ju',  script: 'katakana', category: 'yoon', row: 'J-Combo', lookalikes: ['シュ', 'ギュ', 'ジョ'] },
-      { id: 'k_jo',  char: 'ジョ', romaji: 'jo',  script: 'katakana', category: 'yoon', row: 'J-Combo', lookalikes: ['ショ', 'ギョ', 'ジャ'] },
-
-      { id: 'k_bya', char: 'ビャ', romaji: 'bya', script: 'katakana', category: 'yoon', row: 'B-Combo', lookalikes: ['ピャ', 'ヒャ', 'ビュ'] },
-      { id: 'k_byu', char: 'ビュ', romaji: 'byu', script: 'katakana', category: 'yoon', row: 'B-Combo', lookalikes: ['ピュ', 'ヒュ', 'ビョ'] },
-      { id: 'k_byo', char: 'ビョ', romaji: 'byo', script: 'katakana', category: 'yoon', row: 'B-Combo', lookalikes: ['ピョ', 'ヒョ', 'ビャ'] },
-
-      { id: 'k_pya', char: 'ピャ', romaji: 'pya', script: 'katakana', category: 'yoon', row: 'P-Combo', lookalikes: ['ビャ', 'ヒャ', 'ピュ'] },
-      { id: 'k_pyu', char: 'ピュ', romaji: 'pyu', script: 'katakana', category: 'yoon', row: 'P-Combo', lookalikes: ['ビュ', 'ヒュ', 'ピョ'] },
-      { id: 'k_pyo', char: 'ピョ', romaji: 'pyo', script: 'katakana', category: 'yoon', row: 'P-Combo', lookalikes: ['ビョ', 'ヒョ', 'ピャ'] },
+      // KATAKANA YOON COMBOS (33)
+      { id: "k_kya", s: "キャ", r: "kya", sc: "katakana", cat: "yoon", g: "KY-Combo", lk: ["ギャ","シャ"] },
+      { id: "k_kyu", s: "キュ", r: "kyu", sc: "katakana", cat: "yoon", g: "KY-Combo", lk: ["ギュ","シュ"] },
+      { id: "k_kyo", s: "キョ", r: "kyo", sc: "katakana", cat: "yoon", g: "KY-Combo", lk: ["ギョ","ショ"] },
+      { id: "k_sha", s: "シャ", r: "sha", sc: "katakana", cat: "yoon", g: "SH-Combo", lk: ["ジャ","チャ"] },
+      { id: "k_shu", s: "シュ", r: "shu", sc: "katakana", cat: "yoon", g: "SH-Combo", lk: ["ジュ","チュ"] },
+      { id: "k_sho", s: "ショ", r: "sho", sc: "katakana", cat: "yoon", g: "SH-Combo", lk: ["ジョ","チョ"] },
+      { id: "k_cha", s: "チャ", r: "cha", sc: "katakana", cat: "yoon", g: "CH-Combo", lk: ["シャ","ジャ"] },
+      { id: "k_chu", s: "チュ", r: "chu", sc: "katakana", cat: "yoon", g: "CH-Combo", lk: ["シュ","ジュ"] },
+      { id: "k_cho", s: "チョ", r: "cho", sc: "katakana", cat: "yoon", g: "CH-Combo", lk: ["ショ","ジョ"] },
+      { id: "k_nya", s: "ニャ", r: "nya", sc: "katakana", cat: "yoon", g: "NY-Combo", lk: ["ミャ","リャ"] },
+      { id: "k_nyu", s: "ニュ", r: "nyu", sc: "katakana", cat: "yoon", g: "NY-Combo", lk: ["ミュ","リュ"] },
+      { id: "k_nyo", s: "ニョ", r: "nyo", sc: "katakana", cat: "yoon", g: "NY-Combo", lk: ["ミョ","リョ"] },
+      { id: "k_hya", s: "ヒャ", r: "hya", sc: "katakana", cat: "yoon", g: "HY-Combo", lk: ["ビャ","ピャ"] },
+      { id: "k_hyu", s: "ヒュ", r: "hyu", sc: "katakana", cat: "yoon", g: "HY-Combo", lk: ["ビュ","ピュ"] },
+      { id: "k_hyo", s: "ヒョ", r: "hyo", sc: "katakana", cat: "yoon", g: "HY-Combo", lk: ["ビョ","ピョ"] },
+      { id: "k_mya", s: "ミャ", r: "mya", sc: "katakana", cat: "yoon", g: "MY-Combo", lk: ["ニャ","リャ"] },
+      { id: "k_myu", s: "ミュ", r: "myu", sc: "katakana", cat: "yoon", g: "MY-Combo", lk: ["ニュ","リュ"] },
+      { id: "k_myo", s: "ミョ", r: "myo", sc: "katakana", cat: "yoon", g: "MY-Combo", lk: ["ニョ","リョ"] },
+      { id: "k_rya", s: "リャ", r: "rya", sc: "katakana", cat: "yoon", g: "RY-Combo", lk: ["ニャ","ミャ"] },
+      { id: "k_ryu", s: "リュ", r: "ryu", sc: "katakana", cat: "yoon", g: "RY-Combo", lk: ["ニュ","ミュ"] },
+      { id: "k_ryo", s: "リョ", r: "ryo", sc: "katakana", cat: "yoon", g: "RY-Combo", lk: ["ニョ","ミョ"] },
+      { id: "k_gya", s: "ギャ", r: "gya", sc: "katakana", cat: "yoon", g: "GY-Combo", lk: ["キャ","ジャ"] },
+      { id: "k_gyu", s: "ギュ", r: "gyu", sc: "katakana", cat: "yoon", g: "GY-Combo", lk: ["キュ","ジュ"] },
+      { id: "k_gyo", s: "ギョ", r: "gyo", sc: "katakana", cat: "yoon", g: "GY-Combo", lk: ["キョ","ジョ"] },
+      { id: "k_ja", s: "ジャ", r: "ja", sc: "katakana", cat: "yoon", g: "J-Combo", lk: ["シャ","チャ"] },
+      { id: "k_ju", s: "ジュ", r: "ju", sc: "katakana", cat: "yoon", g: "J-Combo", lk: ["シュ","チュ"] },
+      { id: "k_jo", s: "ジョ", r: "jo", sc: "katakana", cat: "yoon", g: "J-Combo", lk: ["ショ","チョ"] },
+      { id: "k_bya", s: "ビャ", r: "bya", sc: "katakana", cat: "yoon", g: "BY-Combo", lk: ["ピャ","ヒャ"] },
+      { id: "k_byu", s: "ビュ", r: "byu", sc: "katakana", cat: "yoon", g: "BY-Combo", lk: ["ピュ","ヒュ"] },
+      { id: "k_byo", s: "ビョ", r: "byo", sc: "katakana", cat: "yoon", g: "BY-Combo", lk: ["ピョ","ヒョ"] },
+      { id: "k_pya", s: "ピャ", r: "pya", sc: "katakana", cat: "yoon", g: "PY-Combo", lk: ["ビャ","ヒャ"] },
+      { id: "k_pyu", s: "ピュ", r: "pyu", sc: "katakana", cat: "yoon", g: "PY-Combo", lk: ["ビュ","ヒュ"] },
+      { id: "k_pyo", s: "ピョ", r: "pyo", sc: "katakana", cat: "yoon", g: "PY-Combo", lk: ["ビョ","ヒョ"] }
     ];
 
-    // Real Japanese Vocabulary Milestones (Basic + Dakuten + Yōon)
-    const REAL_WORDS = [
-      { word: 'あい', romaji: 'ai', meaning: 'Love', req: ['h_a', 'h_i'] },
-      { word: 'すし', romaji: 'sushi', meaning: 'Sushi', req: ['h_su', 'h_shi'] },
-      { word: 'ねこ', romaji: 'neko', meaning: 'Cat', req: ['h_ne', 'h_ko'] },
-      { word: 'いぬ', romaji: 'inu', meaning: 'Dog', req: ['h_i', 'h_nu'] },
-      { word: 'りんご', romaji: 'ringo', meaning: 'Apple', req: ['h_ri', 'h_n', 'h_go'] },
-      { word: 'じかん', romaji: 'jikan', meaning: 'Time', req: ['h_ji', 'h_ka', 'h_n'] },
-      { word: 'おちゃ', romaji: 'ocha', meaning: 'Green Tea', req: ['h_o', 'h_cha'] },
-      { word: 'しゃしん', romaji: 'shashin', meaning: 'Photo', req: ['h_sha', 'h_shi', 'h_n'] },
-      { word: 'ぎゅうにゅう', romaji: 'gyuunyuu', meaning: 'Milk', req: ['h_gyu', 'h_u', 'h_nyu'] },
-      { word: 'ありがとう', romaji: 'arigatou', meaning: 'Thank You', req: ['h_a', 'h_ri', 'h_ka', 'h_to', 'h_u'] },
-      { word: 'カメラ', romaji: 'kamera', meaning: 'Camera', req: ['k_ka', 'k_me', 'k_ra'] },
-      { word: 'トイレ', romaji: 'toire', meaning: 'Restroom', req: ['k_to', 'k_i', 'k_re'] },
-      { word: 'ラーメン', romaji: 'raamen', meaning: 'Ramen', req: ['k_ra', 'k_me', 'k_n'] },
-      { word: 'アニメ', romaji: 'anime', meaning: 'Anime', req: ['k_a', 'k_ni', 'k_me'] },
-      { word: 'ジュース', romaji: 'juusu', meaning: 'Juice', req: ['k_ju', 'k_su'] },
-      { word: 'チョコレート', romaji: 'chokoreeto', meaning: 'Chocolate', req: ['k_cho', 'k_ko', 'k_re', 'k_to'] },
-    ];
+    // ==========================================
+    // STATE & PERSISTENCE
+    // ==========================================
+    const STORAGE_KEY = "KanaDojo_Save_v3";
 
-    /**
-     * 2. PERSISTENT STATE & DAILY GAMIFICATION ENGINE
-     */
-    const STORAGE_KEY = 'KanaDojo_v1';
-    const DAILY_GOAL_TARGET = 15;
-    const SPEED_WINDOW_MS = 3500;
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function yesterdayKey() {
+      const d = new Date(Date.now() - 86400000);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
 
     let state = {
-      stats: {}, // { [id]: { attempts, correct, streak, mastery, bestMs } }
+      stats: {}, // id -> { attempts, correct, streak, mastery }
       xp: 0,
-      dailyStreak: 0,
+      streak: 0,
       shields: 1,
       lastActiveDate: null,
-      todayDate: null,
-      todayCorrect: 0,
-      dailyGoalClaimed: false,
-      bountyCharId: 'h_nu',
-      bountyStreak: 0,
-      bountyClaimed: false,
-      script: 'hiragana',
-      category: 'all', // 'basic' | 'dakuten' | 'yoon' | 'all'
-      mode: 'char-to-romaji',
-      weakOnly: false,
-      progressiveUnlock: true,
-      unlockedRowsCount: { hiragana: 2, katakana: 2 },
-      mapScript: 'hiragana',
-      mapCategory: 'all',
-      // Ephemeral session state
-      speedCombo: 0,
-      sessionCorrectCounter: 0,
-      bossActive: false,
-      bossScore: 0,
-      bossTimeLeft: 30,
-      currentTarget: null,
-      currentChoices: [],
-      answered: false,
-      questionStartTime: 0,
+      dailyDate: todayKey(),
+      dailyCount: 0,
+      bountyId: "h_nu",
+      bountyHits: 0
     };
 
-    let speedAnimFrame = null;
-    let bossInterval = null;
-
-    function getTodayStr() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    function getYesterdayStr() {
-      const d = new Date(Date.now() - 86400000);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
+    let session = {
+      script: "hiragana",
+      cat: "basic",
+      weakOnly: false,
+      mapScript: "hiragana",
+      mapCat: "basic",
+      combo: 0,
+      current: null,
+      choices: [],
+      answered: false,
+      cardStartTime: 0,
+      timerRAF: null
+    };
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const saved = JSON.parse(raw);
-          Object.assign(state, saved);
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
         }
-      } catch (e) {
-        console.warn('Failed to load state:', e);
-      }
-      handleDailyRollover();
+      } catch (e) {}
+      rolloverDay();
     }
 
     function saveState() {
       try {
-        const toSave = {
-          stats: state.stats,
-          xp: state.xp,
-          dailyStreak: state.dailyStreak,
-          shields: state.shields,
-          lastActiveDate: state.lastActiveDate,
-          todayDate: state.todayDate,
-          todayCorrect: state.todayCorrect,
-          dailyGoalClaimed: state.dailyGoalClaimed,
-          bountyCharId: state.bountyCharId,
-          bountyStreak: state.bountyStreak,
-          bountyClaimed: state.bountyClaimed,
-          script: state.script,
-          category: state.category,
-          mode: state.mode,
-          weakOnly: state.weakOnly,
-          progressiveUnlock: state.progressiveUnlock,
-          unlockedRowsCount: state.unlockedRowsCount,
-          mapScript: state.mapScript,
-          mapCategory: state.mapCategory,
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-      } catch (e) {
-        console.warn('Failed to save state:', e);
-      }
-    }
-
-    /**
-     * UTF-8 SAFE BASE64 BACKUP EXPORT & IMPORT
-     */
-    const BACKUP_PREFIX = 'KANADOJO:';
-
-    function encodeBackupCode() {
-      const payload = {
-        v: 2,
-        stats: state.stats,
-        xp: state.xp,
-        dailyStreak: state.dailyStreak,
-        shields: state.shields,
-        lastActiveDate: state.lastActiveDate,
-        todayDate: state.todayDate,
-        todayCorrect: state.todayCorrect,
-        dailyGoalClaimed: state.dailyGoalClaimed,
-        bountyCharId: state.bountyCharId,
-        bountyStreak: state.bountyStreak,
-        bountyClaimed: state.bountyClaimed,
-        script: state.script,
-        category: state.category,
-        mode: state.mode,
-        progressiveUnlock: state.progressiveUnlock,
-        unlockedRowsCount: state.unlockedRowsCount,
-        mapScript: state.mapScript,
-        mapCategory: state.mapCategory,
-      };
-      const jsonStr = JSON.stringify(payload);
-      const utf8Bytes = new TextEncoder().encode(jsonStr);
-      let binary = '';
-      utf8Bytes.forEach(b => { binary += String.fromCharCode(b); });
-      return BACKUP_PREFIX + btoa(binary);
-    }
-
-    function copyTextToClipboard(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        return navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
-      }
-      return Promise.resolve(fallbackCopyText(text));
-    }
-
-    function fallbackCopyText(text) {
-      const temp = document.createElement('textarea');
-      temp.value = text;
-      temp.setAttribute('readonly', '');
-      temp.style.position = 'fixed';
-      temp.style.opacity = '0';
-      document.body.appendChild(temp);
-      temp.focus();
-      temp.select();
-      temp.setSelectionRange(0, text.length);
-      let ok = false;
-      try {
-        ok = document.execCommand('copy');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
-      document.body.removeChild(temp);
-      return ok;
     }
 
-    function showSyncFeedback(msg, isError = false) {
-      const el = document.getElementById('sync-feedback');
-      el.textContent = msg;
-      el.className = `text-xs font-bold px-3 py-2 rounded-xl animate-pop ${
-        isError
-          ? 'bg-rose-500/15 border border-rose-500/35 text-rose-300'
-          : 'bg-emerald-500/15 border border-emerald-500/35 text-emerald-300'
-      }`;
-      el.classList.remove('hidden');
-    }
+    function rolloverDay() {
+      const today = todayKey();
+      const yesterday = yesterdayKey();
 
-    function restoreFromBackupCode(rawInput) {
-      const trimmed = (rawInput || '').trim();
-      if (!trimmed.startsWith(BACKUP_PREFIX)) {
-        showSyncFeedback('Invalid code: must start with "KANADOJO:"', true);
-        return false;
-      }
-
-      try {
-        const b64 = trimmed.slice(BACKUP_PREFIX.length).replace(/\s+/g, '');
-        const binary = atob(b64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) {
-          bytes[i] = binary.charCodeAt(i);
+      if (state.dailyDate !== today) {
+        if (state.lastActiveDate && state.lastActiveDate !== today && state.lastActiveDate !== yesterday) {
+          if (state.shields > 0 && state.streak > 0) {
+            state.shields -= 1;
+            showToast("🛡️ Streak Freeze Shield used!");
+          } else {
+            state.streak = 0;
+          }
         }
-        const jsonStr = new TextDecoder().decode(bytes);
-        const parsed = JSON.parse(jsonStr);
-
-        // Validate essential structure
-        if (
-          typeof parsed !== 'object' ||
-          parsed === null ||
-          typeof parsed.stats !== 'object' ||
-          parsed.stats === null ||
-          typeof parsed.xp !== 'number'
-        ) {
-          throw new Error('Malformed backup structure');
-        }
-
-        state.stats = parsed.stats;
-        state.xp = Number(parsed.xp) || 0;
-        state.dailyStreak = Number(parsed.dailyStreak) || 0;
-        state.shields = typeof parsed.shields === 'number' ? parsed.shields : 1;
-        state.lastActiveDate = parsed.lastActiveDate || null;
-        state.todayDate = parsed.todayDate || getTodayStr();
-        state.todayCorrect = Number(parsed.todayCorrect) || 0;
-        state.dailyGoalClaimed = Boolean(parsed.dailyGoalClaimed);
-        if (parsed.bountyCharId) state.bountyCharId = parsed.bountyCharId;
-        state.bountyStreak = Number(parsed.bountyStreak) || 0;
-        state.bountyClaimed = Boolean(parsed.bountyClaimed);
-        if (parsed.script) state.script = parsed.script;
-        if (parsed.category) state.category = parsed.category;
-        if (parsed.mode) state.mode = parsed.mode;
-        if (typeof parsed.progressiveUnlock === 'boolean') state.progressiveUnlock = parsed.progressiveUnlock;
-        if (parsed.unlockedRowsCount && typeof parsed.unlockedRowsCount === 'object') {
-          state.unlockedRowsCount = {
-            hiragana: Number(parsed.unlockedRowsCount.hiragana) || 2,
-            katakana: Number(parsed.unlockedRowsCount.katakana) || 2,
-          };
-        }
-        if (parsed.mapScript) state.mapScript = parsed.mapScript;
-        if (parsed.mapCategory) state.mapCategory = parsed.mapCategory;
-
-        handleDailyRollover();
-        saveState();
-        updateHud();
-        updateControlPills();
-        pickNextQuestion();
-        renderQuestion(false);
-        renderProgressTab();
-
-        playVictoryFanfare();
-        launchConfetti();
-        showSyncFeedback(`✓ Restored! ${state.xp} XP & ${state.dailyStreak}-day streak synced.`, false);
-        showToast('🔄 Progress Restored!', 'Your KanaDojo stats are now active on this device.');
-        return true;
-      } catch (err) {
-        showSyncFeedback('Could not decode backup code. Check that the entire code was copied.', true);
-        return false;
-      }
-    }
-
-    function handleDailyRollover() {
-      const today = getTodayStr();
-      const yesterday = getYesterdayStr();
-
-      // Check if user missed a day and apply Streak Freeze Shield if needed
-      if (state.lastActiveDate && state.lastActiveDate !== today && state.lastActiveDate !== yesterday) {
-        if (state.shields > 0 && state.dailyStreak > 0) {
-          state.shields -= 1;
-          state.lastActiveDate = yesterday; // Bridge the missed gap
-          setTimeout(() => showToast('🛡️ Streak Freeze Used!', 'Your banked shield saved your daily streak!'), 600);
-        } else {
-          state.dailyStreak = 0;
-        }
-      }
-
-      if (state.todayDate !== today) {
-        state.todayDate = today;
-        state.todayCorrect = 0;
-        state.dailyGoalClaimed = false;
-        state.bountyStreak = 0;
-        state.bountyClaimed = false;
+        state.dailyDate = today;
+        state.dailyCount = 0;
         pickDailyBounty();
         saveState();
       }
     }
 
     function pickDailyBounty() {
-      // Pick the user's weakest practiced character, or a notorious lookalike if new
-      const practiced = KANA_DATA.filter(k => (state.stats[k.id]?.attempts || 0) > 0);
-      if (practiced.length > 0) {
-        practiced.sort((a, b) => {
-          const sa = getCharStat(a.id);
-          const sb = getCharStat(b.id);
-          return (sa.correct / sa.attempts) - (sb.correct / sb.attempts);
-        });
-        state.bountyCharId = practiced[0].id;
+      const attempted = KANA_DB.filter(c => (state.stats[c.id]?.attempts || 0) > 0);
+      if (attempted.length > 0) {
+        attempted.sort((a, b) => (state.stats[a.id]?.mastery || 0) - (state.stats[b.id]?.mastery || 0));
+        state.bountyId = attempted[0].id;
       } else {
-        const classics = ['h_nu', 'h_me', 'h_ru', 'h_ga', 'h_sha', 'k_shi', 'k_tsu', 'k_so', 'k_n', 'k_ja'];
-        state.bountyCharId = classics[Math.floor(Math.random() * classics.length)];
+        state.bountyId = "h_nu";
       }
+      state.bountyHits = 0;
     }
 
+    // ==========================================
+    // ADAPTIVE WEIGHTING ENGINE
+    // ==========================================
     function getCharStat(id) {
-      return state.stats[id] || { attempts: 0, correct: 0, streak: 0, mastery: 0, bestMs: null };
+      return state.stats[id] || { attempts: 0, correct: 0, streak: 0, mastery: 0 };
     }
 
-    function getCardTier(stat) {
-      if (stat.attempts === 0) return 'unseen';
-      if (stat.mastery >= 0.85 && stat.streak >= 4) return 'gold';
-      if (stat.mastery >= 0.50) return 'silver';
-      return 'bronze';
+    function getWeight(char) {
+      const st = getCharStat(char.id);
+      if (st.attempts === 0) return 3.2;
+      const acc = st.correct / st.attempts;
+      const errPenalty = (1 - acc) * 7.0;
+      const masteryPenalty = (1 - st.mastery) * 4.5;
+      const streakPenalty = st.streak === 0 ? 3.0 : 0;
+      return Math.max(0.25, errPenalty + masteryPenalty + streakPenalty);
     }
 
-    function getBeltRank(xp) {
-      if (xp >= 5000) return 'Black Belt (Shodan)';
-      if (xp >= 2500) return 'Brown Belt';
-      if (xp >= 1200) return 'Blue Belt';
-      if (xp >= 500)  return 'Green Belt';
-      if (xp >= 150)  return 'Yellow Belt';
-      return 'White Belt';
-    }
-
-    /**
-     * 3. WEB AUDIO SYNTHESIZER (Chimes, Level-Ups, Error Tones — Zero External Files)
-     */
-    let audioCtx = null;
-    function playTone(freq, duration = 0.14, type = 'sine', gainVal = 0.12) {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (e) {}
-    }
-
-    function playComboChime(combo) {
-      // Escalating pentatonic frequencies for dopamine feedback
-      const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
-      const note = scale[Math.min(combo, scale.length - 1)];
-      playTone(note, 0.16, 'triangle', 0.14);
-    }
-
-    function playMistakeTone() {
-      playTone(185, 0.22, 'sawtooth', 0.08);
-    }
-
-    function playVictoryFanfare() {
-      playTone(523.25, 0.12, 'triangle', 0.14);
-      setTimeout(() => playTone(659.25, 0.12, 'triangle', 0.14), 110);
-      setTimeout(() => playTone(783.99, 0.14, 'triangle', 0.14), 220);
-      setTimeout(() => playTone(1046.50, 0.28, 'triangle', 0.16), 330);
-    }
-
-    /**
-     * 4. JAPANESE SPEECH SYNTHESIS
-     */
-    let jaVoice = null;
-    function initVoices() {
-      if (!('speechSynthesis' in window)) return;
-      const voices = window.speechSynthesis.getVoices();
-      jaVoice = voices.find(v => v.lang === 'ja-JP' || v.lang.startsWith('ja')) || null;
-    }
-    if ('speechSynthesis' in window) {
-      initVoices();
-      window.speechSynthesis.onvoiceschanged = initVoices;
-    }
-
-    function speakJapanese(text) {
-      if (!('speechSynthesis' in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'ja-JP';
-        if (jaVoice) utter.voice = jaVoice;
-        utter.rate = 0.88;
-        window.speechSynthesis.speak(utter);
-      } catch (e) {}
-    }
-
-    /**
-     * 5. ADAPTIVE POOL, PROGRESSIVE ROW UNLOCKS & QUESTION GENERATOR
-     */
-    function getUnlockedPoolForScript(scriptName, categoryFilter = state.category) {
-      const byScript = KANA_DATA.filter(k => k.script === scriptName);
-      const byCat = categoryFilter === 'all'
-        ? byScript
-        : byScript.filter(k => k.category === categoryFilter);
-
-      if (!state.progressiveUnlock) return byCat;
-
-      // Progressive row gating applies to Basic rows; Dakuten & Yōon are open whenever selected
-      const count = state.unlockedRowsCount[scriptName] || 2;
-      const allowedBasicRows = ROWS.slice(0, count);
-      const filtered = byCat.filter(k => k.category !== 'basic' || allowedBasicRows.includes(k.row));
-      return filtered.length > 0 ? filtered : byCat;
-    }
-
-    function getActivePool() {
-      if (state.bossActive) {
-        // Boss Battle isolates lowest-accuracy / lookalike characters within active script & category
-        const all = KANA_DATA.filter(k =>
-          (state.script === 'mixed' || k.script === state.script) &&
-          (state.category === 'all' || k.category === state.category)
-        );
-        const sorted = [...all].sort((a, b) => getAdaptiveWeight(b) - getAdaptiveWeight(a));
-        return sorted.slice(0, 8);
+    function getPool() {
+      let pool = KANA_DB.filter(c => {
+        const scriptOk = session.script === "mix" || c.sc === session.script;
+        const catOk = session.cat === "all" || c.cat === session.cat;
+        return scriptOk && catOk;
+      });
+      if (session.weakOnly) {
+        const weak = pool.filter(c => getCharStat(c.id).mastery < 0.75);
+        if (weak.length > 0) pool = weak;
       }
-
-      let pool = state.script === 'mixed'
-        ? [
-            ...getUnlockedPoolForScript('hiragana', state.category),
-            ...getUnlockedPoolForScript('katakana', state.category),
-          ]
-        : getUnlockedPoolForScript(state.script, state.category);
-
-      if (state.weakOnly) {
-        const weak = pool.filter(k => {
-          const s = getCharStat(k.id);
-          return s.attempts > 0 && s.mastery < 0.75;
-        });
-        if (weak.length > 0) return weak;
-      }
-
       return pool;
     }
 
-    function getAdaptiveWeight(charObj) {
-      const s = getCharStat(charObj.id);
-      if (s.attempts === 0) return 3.4;
-      const accuracy = s.correct / s.attempts;
-      const errorRate = 1 - accuracy;
-      const masteryGap = 1 - s.mastery;
-      const streakPenalty = s.streak === 0 ? 2.6 : 0;
-      return Math.max(0.25, (errorRate * 6.5) + (masteryGap * 4.2) + streakPenalty);
-    }
+    function nextCard() {
+      session.answered = false;
+      document.getElementById("feedbackBanner").classList.remove("show");
 
-    function checkProgressiveRowUnlock(scriptName) {
-      if (!state.progressiveUnlock) return;
-      const currentRowsCount = state.unlockedRowsCount[scriptName] || 2;
-      if (currentRowsCount >= ROWS.length) return;
-
-      const unlockedBasicChars = getUnlockedPoolForScript(scriptName, 'basic');
-      const avgMastery = unlockedBasicChars.reduce((sum, k) => sum + getCharStat(k.id).mastery, 0) / unlockedBasicChars.length;
-
-      if (avgMastery >= 0.75) {
-        state.unlockedRowsCount[scriptName] = currentRowsCount + 1;
-        const newRowName = ROWS[currentRowsCount];
-        saveState();
-        playVictoryFanfare();
-        launchConfetti();
-        showToast(`🔓 New ${scriptName === 'hiragana' ? 'Hiragana' : 'Katakana'} Row!`, `Unlocked the "${newRowName}" row!`);
-      }
-    }
-
-    function pickNextQuestion(forceCharId = null) {
-      let chosen = null;
-
-      if (forceCharId) {
-        chosen = KANA_DATA.find(k => k.id === forceCharId) || null;
+      let pool = getPool();
+      if (pool.length > 1 && session.current) {
+        pool = pool.filter(c => c.id !== session.current.id);
       }
 
-      if (!chosen) {
-        let pool = getActivePool();
-        if (pool.length > 1 && state.currentTarget) {
-          pool = pool.filter(k => k.id !== state.currentTarget.id);
-        }
-        const weights = pool.map(getAdaptiveWeight);
-        const total = weights.reduce((a, b) => a + b, 0);
-        let r = Math.random() * total;
-        chosen = pool[0];
-        for (let i = 0; i < pool.length; i++) {
-          r -= weights[i];
-          if (r <= 0) {
-            chosen = pool[i];
-            break;
-          }
+      const weights = pool.map(getWeight);
+      const total = weights.reduce((a, b) => a + b, 0);
+      let r = Math.random() * total;
+      let chosen = pool[0];
+      for (let i = 0; i < pool.length; i++) {
+        r -= weights[i];
+        if (r <= 0) {
+          chosen = pool[i];
+          break;
         }
       }
+      session.current = chosen;
 
-      // Smart distractors prioritizing visual lookalikes & same category (e.g., Yōon vs Yōon)
-      const sameScript = KANA_DATA.filter(k => k.script === chosen.script && k.id !== chosen.id && k.romaji !== chosen.romaji);
-      const lookalikes = sameScript.filter(k => chosen.lookalikes.includes(k.char)).sort(() => Math.random() - 0.5);
-      const sameCategory = sameScript.filter(k => k.category === chosen.category && !chosen.lookalikes.includes(k.char)).sort(() => Math.random() - 0.5);
-      const others = sameScript.filter(k => k.category !== chosen.category && !chosen.lookalikes.includes(k.char)).sort(() => Math.random() - 0.5);
+      // Smart Lookalike Distractors
+      const samePool = KANA_DB.filter(c => c.sc === chosen.sc && c.cat === chosen.cat && c.id !== chosen.id);
+      const lookalikes = samePool.filter(c => chosen.lk.includes(c.s));
+      const others = samePool.filter(c => !chosen.lk.includes(c.s)).sort(() => Math.random() - 0.5);
+      const distractors = [...lookalikes.sort(() => Math.random() - 0.5), ...others].slice(0, 3);
+      session.choices = [chosen, ...distractors].sort(() => Math.random() - 0.5);
 
-      const distractors = [...lookalikes, ...sameCategory, ...others].slice(0, 3);
-      state.currentTarget = chosen;
-      state.currentChoices = [...distractors, chosen].sort(() => Math.random() - 0.5);
-      state.answered = false;
+      renderCard();
+      speakKana(chosen.s);
+      startTimer();
     }
 
-    /**
-     * 6. SPEED COMBO TIMER & BOSS BLITZ LOOP
-     */
-    function startSpeedTimer() {
-      cancelAnimationFrame(speedAnimFrame);
-      state.questionStartTime = performance.now();
-      const bar = document.getElementById('speed-timer-bar');
+    // ==========================================
+    // AUDIO & TIMER
+    // ==========================================
+    function speakKana(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ja-JP";
+      u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+    }
+
+    function playTone(freq, duration = 0.1) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function startTimer() {
+      cancelAnimationFrame(session.timerRAF);
+      session.cardStartTime = performance.now();
+      const bar = document.getElementById("timerBar");
+      const maxMs = 3500;
 
       function tick(now) {
-        if (state.answered) return;
-        const elapsed = now - state.questionStartTime;
-        const pct = Math.max(0, 100 - (elapsed / SPEED_WINDOW_MS) * 100);
-        bar.style.width = `${pct}%`;
+        if (session.answered) return;
+        const pct = Math.max(0, 1 - (now - session.cardStartTime) / maxMs);
+        bar.style.transform = `scaleX(${pct})`;
         if (pct > 0) {
-          speedAnimFrame = requestAnimationFrame(tick);
+          session.timerRAF = requestAnimationFrame(tick);
         }
       }
-      speedAnimFrame = requestAnimationFrame(tick);
+      session.timerRAF = requestAnimationFrame(tick);
     }
 
-    function getComboMultiplier() {
-      if (state.speedCombo >= 8) return 3.0;
-      if (state.speedCombo >= 5) return 2.0;
-      if (state.speedCombo >= 2) return 1.5;
-      return 1.0;
-    }
+    // ==========================================
+    // ANSWER HANDLING
+    // ==========================================
+    function handleChoice(chosenOption, btnEl) {
+      if (session.answered) return;
+      session.answered = true;
+      cancelAnimationFrame(session.timerRAF);
 
-    function startBossBattle() {
-      state.bossActive = true;
-      state.bossScore = 0;
-      state.bossTimeLeft = 30;
-      document.getElementById('boss-hud').classList.remove('hidden');
-      document.getElementById('boss-score').textContent = '0';
-      document.getElementById('boss-timer').textContent = '30s';
+      const target = session.current;
+      const isCorrect = chosenOption.id === target.id;
+      const elapsed = performance.now() - session.cardStartTime;
+      const st = getCharStat(target.id);
 
-      clearInterval(bossInterval);
-      bossInterval = setInterval(() => {
-        state.bossTimeLeft -= 1;
-        document.getElementById('boss-timer').textContent = `${state.bossTimeLeft}s`;
-        if (state.bossTimeLeft <= 0) {
-          endBossBattle(true);
+      st.attempts += 1;
+
+      if (isCorrect) {
+        st.correct += 1;
+        st.streak += 1;
+        st.mastery = Math.min(1, st.mastery + 0.14 + Math.min(st.streak * 0.03, 0.12));
+
+        session.combo += 1;
+        const mult = elapsed <= 3500 ? Math.min(3.0, 1 + Math.floor(session.combo / 3) * 0.5) : 1.0;
+        let earned = Math.round(10 * mult);
+
+        // Daily Bounty Check
+        if (target.id === state.bountyId && state.bountyHits < 3) {
+          state.bountyHits += 1;
+          if (state.bountyHits === 3) {
+            earned += 50;
+            showToast("🎯 Bounty Cleared! +50 Bonus XP");
+          }
         }
-      }, 1000);
 
-      pickNextQuestion();
-      renderQuestion(true);
-    }
+        state.xp += earned;
+        state.dailyCount += 1;
+        if (state.dailyCount === 15) {
+          const today = todayKey();
+          if (state.lastActiveDate !== today) {
+            state.streak += 1;
+            state.lastActiveDate = today;
+            if (state.streak % 7 === 0 && state.shields < 2) {
+              state.shields += 1;
+              showToast("🔥 7-Day Streak! Earned 🛡️ Shield");
+            } else {
+              showToast(`🔥 Daily Goal Hit! ${state.streak}-Day Streak`);
+            }
+          }
+        }
 
-    function endBossBattle(completed) {
-      clearInterval(bossInterval);
-      state.bossActive = false;
-      document.getElementById('boss-hud').classList.add('hidden');
+        playTone(440 + Math.min(session.combo * 30, 360), 0.12);
+        btnEl.classList.add("correct");
+        document.querySelectorAll(".choice-btn").forEach(b => {
+          if (b !== btnEl) b.classList.add("dim");
+        });
 
-      if (completed && state.bossScore > 0) {
-        const bonus = state.bossScore * 15;
-        state.xp += bonus;
+        state.stats[target.id] = st;
         saveState();
-        updateHud();
-        playVictoryFanfare();
-        launchConfetti();
-        showToast('👹 Boss Blitz Complete!', `Scored ${state.bossScore} hits for +${bonus} Bonus XP!`);
-      }
-      pickNextQuestion();
-      renderQuestion(false);
-    }
+        updateHeader();
 
-    /**
-     * 7. ANSWER EVALUATION & GAMIFICATION TRIGGERS
-     */
-    function handleAnswer(selectedOption) {
-      if (state.answered) return;
-      state.answered = true;
-      cancelAnimationFrame(speedAnimFrame);
-
-      const elapsedMs = Math.round(performance.now() - state.questionStartTime);
-      const isFast = elapsedMs <= SPEED_WINDOW_MS;
-      const target = state.currentTarget;
-      const isCorrect = selectedOption.id === target.id;
-      const stat = getCharStat(target.id);
-
-      stat.attempts += 1;
-
-      if (isCorrect) {
-        stat.correct += 1;
-        stat.streak += 1;
-        if (!stat.bestMs || elapsedMs < stat.bestMs) stat.bestMs = elapsedMs;
-
-        const gain = Math.min(0.28, 0.15 + stat.streak * 0.03);
-        stat.mastery = Math.min(1.0, stat.mastery + gain);
-
-        // Speed combo & XP calculation
-        state.speedCombo = isFast ? state.speedCombo + 1 : 0;
-        const mult = getComboMultiplier() * (state.bossActive ? 2.0 : 1.0);
-        const earnedXp = Math.round(10 * mult);
-        state.xp += earnedXp;
-
-        playComboChime(state.speedCombo);
-
-        if (state.bossActive) {
-          state.bossScore += 1;
-          document.getElementById('boss-score').textContent = state.bossScore;
-        }
-
-        // Daily 15 Goal tracking
-        state.todayCorrect += 1;
-        if (state.todayCorrect >= DAILY_GOAL_TARGET && !state.dailyGoalClaimed) {
-          state.dailyGoalClaimed = true;
-          state.dailyStreak += 1;
-          state.lastActiveDate = getTodayStr();
-          let extraMsg = `Daily Streak: ${state.dailyStreak} days!`;
-          if (state.dailyStreak % 7 === 0 && state.shields < 2) {
-            state.shields += 1;
-            extraMsg += ' Earned +1 Streak Shield 🛡️!';
-          }
-          playVictoryFanfare();
-          launchConfetti();
-          showToast('🔥 Daily 15 Goal Crushed!', extraMsg);
-        }
-
-        // Daily Bounty check
-        if (target.id === state.bountyCharId && !state.bountyClaimed) {
-          state.bountyStreak += 1;
-          if (state.bountyStreak >= 3) {
-            state.bountyClaimed = true;
-            state.xp += 50;
-            playVictoryFanfare();
-            launchConfetti();
-            showToast('🎯 Daily Bounty Cleared!', `Mastered ${target.char} 3x in a row (+50 XP)!`);
-          }
-        }
-
-        // Check progressive row unlock
-        checkProgressiveRowUnlock(target.script);
-
-        // Auto-prompt Boss Blitz every 20 session hits
-        state.sessionCorrectCounter += 1;
-        if (!state.bossActive && state.sessionCorrectCounter % 20 === 0) {
-          showToast('👹 Boss Blitz Ready!', '20 hits! Tap Boss Blitz for a 30s 2x XP showdown!');
-        }
+        setTimeout(() => nextCard(), 550);
       } else {
-        stat.streak = 0;
-        stat.mastery = Math.max(0.0, stat.mastery - 0.30);
-        state.speedCombo = 0;
-        if (target.id === state.bountyCharId && !state.bountyClaimed) {
-          state.bountyStreak = 0;
+        st.streak = 0;
+        st.mastery = Math.max(0, st.mastery - 0.30);
+        session.combo = 0;
+
+        if (target.id === state.bountyId && state.bountyHits < 3) {
+          state.bountyHits = 0;
         }
-        playMistakeTone();
-      }
 
-      state.stats[target.id] = stat;
-      saveState();
-      updateHud();
-      speakJapanese(target.char);
+        playTone(180, 0.18);
+        btnEl.classList.add("wrong");
+        document.querySelectorAll(".choice-btn").forEach(b => {
+          if (b.dataset.id === target.id) b.classList.add("correct");
+          else if (b !== btnEl) b.classList.add("dim");
+        });
 
-      // Highlight choice buttons
-      document.querySelectorAll('.choice-btn').forEach(btn => {
-        btn.disabled = true;
-        const id = btn.dataset.id;
-        const textStyle = state.mode === 'romaji-to-char' ? 'font-jp text-2xl sm:text-3xl font-bold' : 'font-sans text-xl font-extrabold';
-        if (id === target.id) {
-          btn.className = `choice-btn rounded-xl border-2 border-emerald-500 bg-emerald-600 text-white shadow-duo-green flex items-center justify-center ${textStyle}`;
-        } else if (id === selectedOption.id && !isCorrect) {
-          btn.className = `choice-btn rounded-xl border-2 border-rose-500 bg-rose-600 text-white shadow-duo-red flex items-center justify-center ${textStyle}`;
-        } else {
-          btn.classList.add('opacity-35');
-        }
-      });
+        document.getElementById("feedbackText").textContent = `${target.s} = "${target.r}"`;
+        document.getElementById("feedbackBanner").classList.add("show");
 
-      if (isCorrect) {
-        const delay = state.bossActive ? 360 : 580;
-        setTimeout(() => {
-          pickNextQuestion();
-          renderQuestion(true);
-        }, delay);
-      } else {
-        const card = document.getElementById('flashcard');
-        card.classList.remove('animate-shake');
-        void card.offsetWidth;
-        card.classList.add('animate-shake');
-
-        const drawer = document.getElementById('feedback-drawer');
-        document.getElementById('feedback-title').textContent = `Missed! ${target.char} = "${target.romaji}"`;
-        document.getElementById('feedback-detail').textContent =
-          `You tapped "${selectedOption.romaji}" (${selectedOption.char}). We'll drill ${target.char} again soon.`;
-        drawer.classList.remove('hidden');
+        state.stats[target.id] = st;
+        saveState();
+        updateHeader();
       }
     }
 
-    /**
-     * 8. UI RENDERING
-     */
-    function updateHud() {
-      document.getElementById('daily-streak-count').textContent = state.dailyStreak;
-      document.getElementById('shield-badge').textContent = `🛡️${state.shields}`;
-      document.getElementById('xp-count').textContent = state.xp;
-      document.getElementById('rank-label').textContent = getBeltRank(state.xp);
-
-      const mult = getComboMultiplier();
-      document.getElementById('combo-multiplier').textContent = `${mult.toFixed(1)}x`;
-
-      // Daily 15 Bar
-      const capped = Math.min(state.todayCorrect, DAILY_GOAL_TARGET);
-      const pct = Math.round((capped / DAILY_GOAL_TARGET) * 100);
-      document.getElementById('daily-goal-label').textContent = `Daily 15: ${state.todayCorrect}/${DAILY_GOAL_TARGET}`;
-      document.getElementById('daily-goal-bar').style.width = `${pct}%`;
-      document.getElementById('daily-goal-check').classList.toggle('hidden', !state.dailyGoalClaimed);
-
-      // Daily Bounty Card
-      const bountyObj = KANA_DATA.find(k => k.id === state.bountyCharId) || KANA_DATA[0];
-      document.getElementById('bounty-char').textContent = bountyObj.char;
-      document.getElementById('bounty-status').textContent = state.bountyClaimed
-        ? 'Cleared! +50 XP Earned'
-        : `Hit 3x streak: ${state.bountyStreak}/3`;
-      document.getElementById('bounty-practice-btn').classList.toggle('hidden', state.bountyClaimed);
+    // ==========================================
+    // UI RENDERING
+    // ==========================================
+    function getBeltRank(xp) {
+      if (xp >= 2500) return "Black Belt";
+      if (xp >= 1200) return "Brown Belt";
+      if (xp >= 600) return "Purple Belt";
+      if (xp >= 250) return "Blue Belt";
+      if (xp >= 80) return "Yellow Belt";
+      return "White Belt";
     }
 
-    function updateControlPills() {
-      document.querySelectorAll('.script-btn').forEach(btn => {
-        const active = btn.dataset.script === state.script;
-        btn.className = `script-btn flex-1 py-1.5 rounded-lg transition ${
-          active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'
-        }`;
-      });
+    function updateHeader() {
+      document.getElementById("rankLabel").textContent = getBeltRank(state.xp);
+      document.getElementById("streakVal").textContent = state.streak;
+      document.getElementById("shieldVal").textContent = state.shields;
+      const mult = Math.min(3.0, 1 + Math.floor(session.combo / 3) * 0.5);
+      document.getElementById("comboVal").textContent = `${mult.toFixed(1)}x`;
+      document.getElementById("xpVal").textContent = state.xp;
 
-      document.querySelectorAll('.mode-btn').forEach(btn => {
-        const active = btn.dataset.mode === state.mode;
-        btn.className = `mode-btn flex-1 py-1.5 rounded-lg transition ${
-          active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'
-        }`;
-      });
+      document.getElementById("dailyText").textContent = `${state.dailyCount}/15`;
+      document.getElementById("goalFill").style.width = `${Math.min(100, (state.dailyCount / 15) * 100)}%`;
 
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        const active = btn.dataset.cat === state.category;
-        btn.className = `cat-btn py-1 rounded-lg transition ${
-          active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'
-        }`;
-      });
-
-      const weakBtn = document.getElementById('weak-only-btn');
-      if (weakBtn) {
-        weakBtn.className = `col-span-2 rounded-xl text-[10px] font-extrabold flex flex-col items-center justify-center leading-tight transition border ${
-          state.weakOnly
-            ? 'bg-rose-600/25 border-rose-500 text-rose-300'
-            : 'bg-dojo-card border-dojo-border text-slate-400'
-        }`;
-      }
-
-      // Progressive Unlock Switch
-      const toggle = document.getElementById('progressive-toggle');
-      const knob = document.getElementById('progressive-toggle-knob');
-      if (toggle && knob) {
-        toggle.setAttribute('aria-checked', state.progressiveUnlock);
-        toggle.classList.toggle('bg-indigo-600', state.progressiveUnlock);
-        toggle.classList.toggle('bg-slate-700', !state.progressiveUnlock);
-        knob.classList.toggle('translate-x-5', state.progressiveUnlock);
-        knob.classList.toggle('translate-x-0', !state.progressiveUnlock);
-      }
+      const bChar = KANA_DB.find(c => c.id === state.bountyId) || KANA_DB[0];
+      document.getElementById("bountyText").textContent =
+        state.bountyHits >= 3 ? `Bounty: ${bChar.s} ✅` : `Bounty: ${bChar.s} (${state.bountyHits}/3)`;
     }
 
-    function renderQuestion(autoSpeak = false) {
-      const target = state.currentTarget;
-      const stat = getCharStat(target.id);
-      const tier = getCardTier(stat);
-      const masteryPct = Math.round(stat.mastery * 100);
+    function renderCard() {
+      const c = session.current;
+      const st = getCharStat(c.id);
 
-      const card = document.getElementById('flashcard');
-      card.className = `relative bg-dojo-card rounded-2xl border-2 shadow-lg items-center animate-pop overflow-hidden ${
-        tier === 'gold' ? 'tier-gold' : tier === 'silver' ? 'tier-silver' : tier === 'bronze' ? 'tier-bronze' : 'border-dojo-border'
-      }`;
-
-      const badge = document.getElementById('card-badge');
-      const badgeMap = {
-        gold: ['GOLD', 'bg-amber-400/20 text-amber-300'],
-        silver: ['SILVER', 'bg-slate-300/20 text-slate-200'],
-        bronze: ['BRONZE', 'bg-amber-700/30 text-amber-300'],
-        unseen: ['NEW', 'bg-indigo-500/20 text-indigo-300'],
-      };
-      badge.textContent = badgeMap[tier][0];
-      badge.className = `text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${badgeMap[tier][1]}`;
-
-      document.getElementById('card-script-tag').textContent =
-        `${target.script === 'hiragana' ? 'Hiragana' : 'Katakana'} • ${target.row}`;
-
-      const promptMain = document.getElementById('prompt-main');
-      const promptSub = document.getElementById('prompt-sub');
-      const isComboLen = target.char.length > 1;
-
-      if (state.mode === 'char-to-romaji') {
-        promptMain.textContent = target.char;
-        promptMain.className = `font-jp font-black ${isComboLen ? 'kana-symbol-combo' : 'kana-symbol-basic'} tracking-tight text-white select-none cursor-pointer`;
-        promptSub.textContent = 'Tap character to hear pronunciation';
+      const badge = document.getElementById("cardBadge");
+      if (st.attempts === 0) {
+        badge.textContent = "NEW";
+        badge.style.background = "rgba(99, 102, 241, 0.2)";
+        badge.style.color = "#a5b4fc";
+      } else if (st.mastery >= 0.8) {
+        badge.textContent = "MASTERED";
+        badge.style.background = "rgba(16, 185, 129, 0.2)";
+        badge.style.color = "#6ee7b7";
+      } else if (st.mastery >= 0.4) {
+        badge.textContent = "LEARNING";
+        badge.style.background = "rgba(245, 158, 11, 0.2)";
+        badge.style.color = "#fcd34d";
       } else {
-        promptMain.textContent = `"${target.romaji}"`;
-        promptMain.className = 'font-sans font-black kana-symbol-romaji tracking-tight text-indigo-400 select-none cursor-pointer';
-        promptSub.textContent = `Pick the ${target.script} for "${target.romaji}"`;
+        badge.textContent = "NEEDS WORK";
+        badge.style.background = "rgba(239, 68, 68, 0.2)";
+        badge.style.color = "#fca5a5";
       }
 
-      const statsText = document.getElementById('card-stats-text');
-      if (stat.attempts === 0) {
-        statsText.textContent = 'New character';
-      } else {
-        const acc = Math.round((stat.correct / stat.attempts) * 100);
-        statsText.textContent = `Accuracy: ${acc}% • Streak: ${stat.streak}`;
-      }
+      document.getElementById("cardRow").textContent =
+        `${c.sc === "hiragana" ? "Hiragana" : "Katakana"} • ${c.g}`;
 
-      const bar = document.getElementById('card-mastery-bar');
-      bar.style.width = `${masteryPct}%`;
-      bar.className = `h-full rounded-full transition-all duration-300 ${
-        tier === 'gold' ? 'bg-amber-400' : tier === 'silver' ? 'bg-slate-300' : 'bg-indigo-500'
-      }`;
-      document.getElementById('card-mastery-pct').textContent = `${masteryPct}%`;
+      const symEl = document.getElementById("kanaSymbol");
+      symEl.textContent = c.s;
+      symEl.className = c.s.length > 1 ? "kana-display combo" : "kana-display";
 
-      // Render 4 Compact Choices
-      const grid = document.getElementById('choices-grid');
-      grid.innerHTML = '';
-      state.currentChoices.forEach(option => {
-        const btn = document.createElement('button');
-        btn.dataset.id = option.id;
-        btn.className = `choice-btn btn-tactile rounded-xl border-2 border-dojo-border bg-dojo-card shadow-duo flex items-center justify-center transition ${
-          state.mode === 'romaji-to-char' ? 'font-jp text-2xl sm:text-3xl font-bold' : 'font-sans text-xl font-extrabold'
-        }`;
-        btn.textContent = state.mode === 'char-to-romaji' ? option.romaji : option.char;
-        btn.addEventListener('click', () => handleAnswer(option));
+      const pct = Math.round(st.mastery * 100);
+      document.getElementById("masteryPct").textContent = `${pct}%`;
+      document.getElementById("miniFill").style.width = `${pct}%`;
+      document.getElementById("cardStatText").textContent =
+        st.attempts === 0 ? "New character" : `Accuracy: ${Math.round((st.correct / st.attempts) * 100)}% (${st.correct}/${st.attempts})`;
+
+      const grid = document.getElementById("choicesGrid");
+      grid.innerHTML = "";
+      session.choices.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = opt.r;
+        btn.dataset.id = opt.id;
+        btn.onclick = () => handleChoice(opt, btn);
         grid.appendChild(btn);
       });
-
-      document.getElementById('feedback-drawer').classList.add('hidden');
-      startSpeedTimer();
-
-      if (autoSpeak) speakJapanese(target.char);
     }
 
-    function renderProgressTab() {
-      let gold = 0, silver = 0, bronze = 0, attempts = 0, correct = 0;
+    function renderMastery() {
+      let gold = 0, weak = 0, totalAtt = 0, totalCor = 0;
+      const troubleList = [];
 
-      KANA_DATA.forEach(k => {
-        const s = getCharStat(k.id);
-        const tier = getCardTier(s);
-        if (tier === 'gold') gold++;
-        else if (tier === 'silver') silver++;
-        else if (tier === 'bronze') bronze++;
-        attempts += s.attempts;
-        correct += s.correct;
+      KANA_DB.forEach(c => {
+        const st = getCharStat(c.id);
+        totalAtt += st.attempts;
+        totalCor += st.correct;
+        if (st.mastery >= 0.8) gold++;
+        if (st.attempts > 0 && st.mastery < 0.5) {
+          weak++;
+          troubleList.push({ char: c, acc: st.correct / st.attempts, mastery: st.mastery });
+        }
       });
 
-      document.getElementById('stat-gold-count').textContent = gold;
-      document.getElementById('stat-silver-count').textContent = silver;
-      document.getElementById('stat-bronze-count').textContent = bronze;
-      document.getElementById('stat-accuracy-avg').textContent =
-        attempts > 0 ? `${Math.round((correct / attempts) * 100)}%` : '0%';
+      document.getElementById("mGoldCount").textContent = gold;
+      document.getElementById("mWeakCount").textContent = weak;
+      document.getElementById("mAccVal").textContent = totalAtt > 0 ? `${Math.round((totalCor / totalAtt) * 100)}%` : "0%";
 
-      // Trouble Spots
-      const trouble = KANA_DATA
-        .filter(k => {
-          const s = getCharStat(k.id);
-          return s.attempts > 0 && (s.correct / s.attempts) < 0.75;
-        })
-        .sort((a, b) => {
-          const sa = getCharStat(a.id), sb = getCharStat(b.id);
-          return (sa.correct / sa.attempts) - (sb.correct / sb.attempts);
-        });
-
-      const troubleSec = document.getElementById('trouble-section');
-      const troubleList = document.getElementById('trouble-list');
-      troubleList.innerHTML = '';
-      if (trouble.length === 0) {
-        troubleSec.classList.add('hidden');
-      } else {
-        troubleSec.classList.remove('hidden');
-        trouble.forEach(k => {
-          const s = getCharStat(k.id);
-          const acc = Math.round((s.correct / s.attempts) * 100);
-          const pill = document.createElement('button');
-          pill.className = 'btn-tactile shrink-0 w-16 py-2 rounded-2xl bg-dojo-card border border-rose-500/40 flex flex-col items-center';
-          pill.innerHTML = `
-            <span class="font-jp font-black text-2xl leading-none text-white">${k.char}</span>
-            <span class="text-[11px] font-bold text-slate-400 mt-1">${k.romaji}</span>
-            <span class="text-[10px] font-extrabold text-rose-400">${acc}%</span>
+      // Frequent Mistakes Strip
+      const troubleSec = document.getElementById("troubleSection");
+      const troubleStrip = document.getElementById("troubleStrip");
+      if (troubleList.length > 0) {
+        troubleSec.style.display = "block";
+        troubleList.sort((a, b) => a.mastery - b.mastery);
+        troubleStrip.innerHTML = "";
+        troubleList.slice(0, 15).forEach(item => {
+          const chip = document.createElement("div");
+          chip.className = "trouble-chip";
+          chip.innerHTML = `
+            <div style="font-size:20px;font-weight:800">${item.char.s}</div>
+            <div style="font-size:11px;color:#fca5a5;font-weight:700">${item.char.r} • ${Math.round(item.acc * 100)}%</div>
           `;
-          pill.addEventListener('click', () => speakJapanese(k.char));
-          troubleList.appendChild(pill);
+          chip.onclick = () => speakKana(item.char.s);
+          troubleStrip.appendChild(chip);
         });
+      } else {
+        troubleSec.style.display = "none";
       }
 
-      // Real Words You Can Read
-      const wordsGrid = document.getElementById('words-grid');
-      wordsGrid.innerHTML = '';
-      let unlockedWordsCount = 0;
+      // Heatmap Grid
+      const grid = document.getElementById("kanaGrid");
+      grid.innerHTML = "";
+      KANA_DB.filter(c => c.sc === session.mapScript && c.cat === session.mapCat).forEach(c => {
+        const st = getCharStat(c.id);
+        const tile = document.createElement("div");
+        tile.className = "kana-tile";
+        if (st.mastery >= 0.8) tile.classList.add("tier-gold");
+        else if (st.mastery >= 0.4) tile.classList.add("tier-silver");
+        else if (st.attempts > 0) tile.classList.add("tier-bronze");
 
-      REAL_WORDS.forEach(w => {
-        const isUnlocked = w.req.every(id => getCharStat(id).mastery >= 0.50);
-        if (isUnlocked) unlockedWordsCount++;
-
-        const card = document.createElement('button');
-        card.className = `btn-tactile p-3 rounded-2xl border text-left flex items-center justify-between ${
-          isUnlocked
-            ? 'bg-emerald-500/10 border-emerald-500/40 text-white'
-            : 'bg-slate-900/60 border-slate-800 text-slate-500'
-        }`;
-        card.innerHTML = `
-          <div>
-            <div class="font-jp font-black text-lg leading-tight">${isUnlocked ? w.word : '？？？'}</div>
-            <div class="text-[11px] font-semibold mt-0.5">${isUnlocked ? `${w.romaji} • ${w.meaning}` : 'Master chars to unlock'}</div>
-          </div>
-          <span class="text-sm">${isUnlocked ? '🔊' : '🔒'}</span>
-        `;
-        if (isUnlocked) {
-          card.addEventListener('click', () => speakJapanese(w.word));
-        }
-        wordsGrid.appendChild(card);
-      });
-      document.getElementById('words-unlocked-badge').textContent = `${unlockedWordsCount}/${REAL_WORDS.length}`;
-
-      // Update Unlock Subtitle
-      const hRows = state.unlockedRowsCount.hiragana || 2;
-      const kRows = state.unlockedRowsCount.katakana || 2;
-      document.getElementById('unlock-progress-sub').textContent = state.progressiveUnlock
-        ? `Basic Rows: Hiragana ${hRows}/10 • Katakana ${kRows}/10 (Dakuten & Yōon open)`
-        : 'All Basic, Dakuten & Yōon rows unlocked';
-
-      // Map Script & Category Toggles
-      document.querySelectorAll('.map-script-btn').forEach(btn => {
-        const active = btn.dataset.mapScript === state.mapScript;
-        btn.className = `map-script-btn px-3 py-1.5 rounded-lg transition ${
-          active ? 'bg-indigo-600 text-white' : 'text-slate-400'
-        }`;
-      });
-
-      document.querySelectorAll('.map-cat-btn').forEach(btn => {
-        const active = btn.dataset.mapCat === state.mapCategory;
-        btn.className = `map-cat-btn py-1.5 rounded-lg transition ${
-          active ? 'bg-indigo-600 text-white' : 'text-slate-400'
-        }`;
-      });
-
-      // 4-Tier Evolution Heatmap
-      const grid = document.getElementById('heatmap-grid');
-      grid.innerHTML = '';
-      const list = KANA_DATA.filter(k =>
-        k.script === state.mapScript &&
-        (state.mapCategory === 'all' || k.category === state.mapCategory)
-      );
-      const allowedRows = ROWS.slice(0, state.unlockedRowsCount[state.mapScript] || 2);
-
-      list.forEach(item => {
-        const s = getCharStat(item.id);
-        const tier = getCardTier(s);
-        const isLocked = state.progressiveUnlock && item.category === 'basic' && !allowedRows.includes(item.row);
-
-        const tile = document.createElement('button');
-        let tierClass = 'bg-dojo-card border-dojo-border text-slate-300';
-        if (tier === 'gold') tierClass = 'tier-gold text-amber-200';
-        else if (tier === 'silver') tierClass = 'tier-silver text-white';
-        else if (tier === 'bronze') tierClass = 'tier-bronze text-amber-100';
-
-        if (isLocked && tier === 'unseen') {
-          tierClass = 'bg-slate-900/40 border-slate-800/60 text-slate-600';
-        }
-
-        const accLabel = s.attempts > 0 ? `${Math.round((s.correct / s.attempts) * 100)}%` : (isLocked ? '🔒' : '—');
-        const charSizeClass = item.char.length > 1 ? 'text-lg sm:text-xl' : 'text-2xl';
-
-        tile.className = `btn-tactile py-2.5 px-1 rounded-2xl border flex flex-col items-center justify-center ${tierClass}`;
-        tile.innerHTML = `
-          <span class="font-jp font-bold ${charSizeClass} leading-tight">${item.char}</span>
-          <span class="text-[11px] font-semibold opacity-80">${item.romaji}</span>
-          <span class="text-[9px] font-extrabold opacity-75 mt-0.5">${accLabel}</span>
-        `;
-        tile.addEventListener('click', () => speakJapanese(item.char));
+        tile.innerHTML = `<div class="tile-sym">${c.s}</div><div class="tile-rom">${c.r}</div>`;
+        tile.onclick = () => speakKana(c.s);
         grid.appendChild(tile);
       });
     }
 
-    /**
-     * 9. TOASTS & LIGHTWEIGHT CONFETTI BURST
-     */
-    let toastTimeout = null;
-    function showToast(title, msg, icon = '🎉') {
-      const banner = document.getElementById('toast-banner');
-      document.getElementById('toast-icon').textContent = icon;
-      document.getElementById('toast-title').textContent = title;
-      document.getElementById('toast-msg').textContent = msg;
-      banner.classList.remove('hidden');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => banner.classList.add('hidden'), 3400);
-    }
+    // ==========================================
+    // IPHONE NATIVE FILES SAVE & LOAD
+    // ==========================================
+    async function saveBackupToPhoneFolder() {
+      const payload = JSON.stringify({
+        app: "KanaDojo",
+        version: 3,
+        exportedAt: new Date().toISOString(),
+        data: state
+      }, null, 2);
 
-    function launchConfetti() {
-      const canvas = document.getElementById('confetti-canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const fileName = `kanadojo-backup-${todayKey()}.json`;
+      const blob = new Blob([payload], { type: "application/json" });
+      const file = new File([blob], fileName, { type: "application/json" });
 
-      const colors = ['#fbbf24', '#34d399', '#818cf8', '#f472b6', '#38bdf8'];
-      const particles = Array.from({ length: 65 }, () => ({
-        x: canvas.width * 0.5 + (Math.random() - 0.5) * 120,
-        y: canvas.height * 0.35,
-        vx: (Math.random() - 0.5) * 14,
-        vy: -Math.random() * 12 - 4,
-        size: Math.random() * 7 + 4,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        rot: Math.random() * 360,
-        vrot: (Math.random() - 0.5) * 12,
-      }));
-
-      let frames = 0;
-      function renderConfetti() {
-        frames++;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.45; // gravity
-          p.rot += p.vrot;
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate((p.rot * Math.PI) / 180);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-          ctx.restore();
-        });
-        if (frames < 75) {
-          requestAnimationFrame(renderConfetti);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-      }
-      requestAnimationFrame(renderConfetti);
-    }
-
-    /**
-     * 10. NAVIGATION & EVENT WIRING
-     */
-    function switchTab(tabName) {
-      ['practice', 'progress', 'guide'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
-      });
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.dataset.tab === tabName;
-        btn.className = `nav-tab flex flex-col items-center justify-center py-1 transition ${
-          active ? 'text-indigo-400' : 'text-slate-500'
-        }`;
-      });
-      if (tabName === 'progress') renderProgressTab();
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      updateHud();
-      updateControlPills();
-      pickNextQuestion();
-      renderQuestion(false);
-
-      // Script selector
-      document.querySelectorAll('.script-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.script = btn.dataset.script;
-          if (state.script !== 'mixed') state.mapScript = state.script;
-          saveState();
-          updateControlPills();
-          pickNextQuestion();
-          renderQuestion(true);
-        });
-      });
-
-      // Mode selector
-      document.querySelectorAll('.mode-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.mode = btn.dataset.mode;
-          saveState();
-          updateControlPills();
-          renderQuestion(true);
-        });
-      });
-
-      // Category selector
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.category = btn.dataset.cat;
-          state.mapCategory = state.category;
-          saveState();
-          updateControlPills();
-          pickNextQuestion();
-          renderQuestion(true);
-        });
-      });
-
-      // Weak-Only filter toggle
-      document.getElementById('weak-only-btn').addEventListener('click', () => {
-        state.weakOnly = !state.weakOnly;
-        saveState();
-        updateControlPills();
-        pickNextQuestion();
-        renderQuestion(true);
-      });
-
-      // Bottom tabs
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      // Progressive Unlock toggle
-      document.getElementById('progressive-toggle').addEventListener('click', () => {
-        state.progressiveUnlock = !state.progressiveUnlock;
-        saveState();
-        updateControlPills();
-        renderProgressTab();
-      });
-
-      // Heatmap script switch
-      document.querySelectorAll('.map-script-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.mapScript = btn.dataset.mapScript;
-          saveState();
-          renderProgressTab();
-        });
-      });
-
-      // Heatmap category switch
-      document.querySelectorAll('.map-cat-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.mapCategory = btn.dataset.mapCat;
-          saveState();
-          renderProgressTab();
-        });
-      });
-
-      // Trouble spots -> Boss Drill
-      document.getElementById('drill-trouble-btn').addEventListener('click', () => {
-        switchTab('practice');
-        startBossBattle();
-      });
-
-      // Reset progress flow
-      document.getElementById('reset-trigger-btn').addEventListener('click', () => {
-        document.getElementById('reset-confirm-box').classList.remove('hidden');
-      });
-      document.getElementById('reset-cancel-btn').addEventListener('click', () => {
-        document.getElementById('reset-confirm-box').classList.add('hidden');
-      });
-      document.getElementById('reset-confirm-btn').addEventListener('click', () => {
-        localStorage.removeItem(STORAGE_KEY);
-        location.reload();
-      });
-
-      // Backup Export & Share wiring
-      const shareBtn = document.getElementById('share-backup-btn');
-      if (navigator.share) {
-        shareBtn.classList.remove('hidden');
-      }
-
-      document.getElementById('export-backup-btn').addEventListener('click', async () => {
-        const code = encodeBackupCode();
-        const exportBox = document.getElementById('export-box');
-        const exportText = document.getElementById('export-code-text');
-        exportText.value = code;
-        exportBox.classList.remove('hidden');
-        document.getElementById('import-box').classList.add('hidden');
-
-        await copyTextToClipboard(code);
-        exportText.focus();
-        exportText.select();
-        showSyncFeedback('✓ Backup code copied to clipboard! Paste it on your other device.', false);
-      });
-
-      shareBtn.addEventListener('click', async () => {
-        const code = document.getElementById('export-code-text').value || encodeBackupCode();
+      // On iOS Safari / Home Screen App, navigator.share with a File opens the native iOS Share Sheet
+      // where tapping "Save to Files" lets you pick any exact folder on your iPhone or iCloud Drive.
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({
-            title: 'KanaDojo Progress Backup',
-            text: code,
+            files: [file],
+            title: "KanaDojo Progress Backup"
           });
-        } catch (e) {}
-      });
-
-      // Backup Import / Restore wiring
-      document.getElementById('toggle-import-btn').addEventListener('click', () => {
-        const importBox = document.getElementById('import-box');
-        importBox.classList.toggle('hidden');
-        document.getElementById('export-box').classList.add('hidden');
-        document.getElementById('sync-feedback').classList.add('hidden');
-        if (!importBox.classList.contains('hidden')) {
-          document.getElementById('import-code-input').focus();
+          showToast("✅ Backup shared / saved!");
+          return;
+        } catch (err) {
+          if (err.name === "AbortError") return;
         }
-      });
+      }
 
-      document.getElementById('paste-restore-btn').addEventListener('click', async () => {
-        const input = document.getElementById('import-code-input');
-        if (navigator.clipboard && navigator.clipboard.readText) {
-          try {
-            const clipText = await navigator.clipboard.readText();
-            if (clipText) {
-              input.value = clipText.trim();
-              restoreFromBackupCode(clipText);
-              return;
-            }
-          } catch (e) {
-            // Clipboard read permission denied on Safari — guide user to manual paste
+      // Desktop / Standard Fallback Download
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("💾 Backup file downloaded!");
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const imported = parsed.data || parsed;
+          if (!imported.stats || typeof imported.xp !== "number") {
+            throw new Error("Invalid file");
           }
+          state = { ...state, ...imported };
+          saveState();
+          updateHeader();
+          renderMastery();
+          nextCard();
+          showToast("🎉 Progress restored from file!");
+        } catch (err) {
+          alert("Could not read backup file. Please select a valid kanadojo-backup.json file.");
         }
-        input.focus();
-        showSyncFeedback('Tap inside the box above, choose Paste, then tap Apply Backup Code.', true);
-      });
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
 
-      document.getElementById('apply-import-btn').addEventListener('click', () => {
-        const val = document.getElementById('import-code-input').value;
-        restoreFromBackupCode(val);
-      });
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    // ==========================================
+    // EVENT WIRING
+    // ==========================================
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        document.getElementById(`tab-${tab}`).classList.add("active");
+        if (tab === "mastery") renderMastery();
+      };
     });
+
+    document.querySelectorAll("#scriptSeg .seg-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#scriptSeg .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        session.script = btn.dataset.script;
+        nextCard();
+      };
+    });
+
+    document.querySelectorAll("#catSeg .seg-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#catSeg .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        session.cat = btn.dataset.cat;
+        nextCard();
+      };
+    });
+
+    document.getElementById("weakToggle").onclick = (e) => {
+      session.weakOnly = !session.weakOnly;
+      e.target.classList.toggle("active", session.weakOnly);
+      nextCard();
+    };
+
+    document.getElementById("listenBtn").onclick = () => {
+      if (session.current) speakKana(session.current.s);
+    };
+
+    document.getElementById("cardCenter").onclick = () => {
+      if (session.current) speakKana(session.current.s);
+    };
+
+    document.getElementById("nextBtn").onclick = () => nextCard();
+
+    document.querySelectorAll("#mapScriptSeg .seg-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#mapScriptSeg .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        session.mapScript = btn.dataset.mscript;
+        renderMastery();
+      };
+    });
+
+    document.querySelectorAll("#mapCatSeg .seg-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#mapCatSeg .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        session.mapCat = btn.dataset.mcat;
+        renderMastery();
+      };
+    });
+
+    document.getElementById("saveFileBtn").onclick = saveBackupToPhoneFolder;
+    document.getElementById("loadFileBtn").onclick = () => document.getElementById("fileInput").click();
+    document.getElementById("fileInput").onchange = handleFileUpload;
+
+    document.getElementById("resetBtn").onclick = () => {
+      if (confirm("Reset all XP, streaks, and character stats?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
+    };
+
+    // Init
+    loadState();
+    updateHeader();
+    nextCard();
   </script>
 </body>
 </html>
