@@ -33,17 +33,17 @@
           },
           colors: {
             dojo: {
-              bg: '#0B0F19',
+              bg: '#09090b',
               card: '#131A2B',
               border: '#1E293B',
             }
           },
           boxShadow: {
-            'duo': '0 4px 0 0 rgba(0, 0, 0, 0.35)',
-            'duo-green': '0 4px 0 0 #15803d',
-            'duo-red': '0 4px 0 0 #b91c1c',
-            'duo-indigo': '0 4px 0 0 #3730a3',
-            'duo-amber': '0 4px 0 0 #b45309',
+            'duo': '0 3px 0 0 rgba(0, 0, 0, 0.35)',
+            'duo-green': '0 3px 0 0 #15803d',
+            'duo-red': '0 3px 0 0 #b91c1c',
+            'duo-indigo': '0 3px 0 0 #3730a3',
+            'duo-amber': '0 3px 0 0 #b45309',
           }
         }
       }
@@ -54,46 +54,123 @@
     :root {
       --sat: env(safe-area-inset-top, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
     }
 
-    body {
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
-      overscroll-behavior-y: none;
-      padding-top: var(--sat);
-      padding-bottom: calc(80px + var(--sab));
-      background-color: #0B0F19;
+      background-color: #09090b;
+      color: #f4f4f5;
     }
 
-    .bottom-nav {
-      padding-bottom: calc(10px + var(--sab));
+    /* Full-Screen Safe-Area App Shell */
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding-top: max(6px, var(--sat));
+      padding-bottom: max(6px, var(--sab));
+      padding-left: max(12px, var(--sal));
+      padding-right: max(12px, var(--sar));
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    /* Practice View Flex-Fit (Zero Vertical Scrollbar) */
+    #tab-practice {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(6px, 1.1dvh, 10px);
+      overflow: hidden;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+
+    #tab-practice.hidden,
+    #tab-progress.hidden,
+    #tab-guide.hidden {
+      display: none !important;
+    }
+
+    /* Scrollable Mastery & Guide Tabs */
+    #tab-progress,
+    #tab-guide {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-top: 8px;
+      padding-bottom: 16px;
+    }
+
+    /* Responsive Flashcard & Kana Scaling */
+    #flashcard {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(10px, 1.6dvh, 16px);
+    }
+
+    .kana-symbol-basic {
+      font-size: clamp(3.4rem, 11dvh, 5.8rem);
+      line-height: 1.05;
+    }
+
+    .kana-symbol-combo {
+      font-size: clamp(2.8rem, 9.5dvh, 4.8rem);
+      line-height: 1.05;
+    }
+
+    .kana-symbol-romaji {
+      font-size: clamp(2.5rem, 8dvh, 4.2rem);
+      line-height: 1.05;
+    }
+
+    .choice-btn {
+      height: clamp(48px, 7.5dvh, 62px);
     }
 
     .btn-tactile {
       transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
     }
     .btn-tactile:active:not(:disabled) {
-      transform: translateY(3px);
+      transform: translateY(2px);
       box-shadow: none !important;
     }
 
     @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      0% { opacity: 0; transform: scale(0.95) translateY(4px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     .animate-pop {
-      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-7px); }
-      40% { transform: translateX(7px); }
-      60% { transform: translateX(-5px); }
-      80% { transform: translateX(5px); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
     }
     .animate-shake {
-      animation: shake 0.32s ease-in-out;
+      animation: shake 0.3s ease-in-out;
     }
 
     /* Gold Foil Card Shimmer */
@@ -123,283 +200,222 @@
     }
   </style>
 </head>
-<body class="bg-dojo-bg text-slate-100 min-h-screen font-sans antialiased">
+<body class="bg-dojo-bg text-slate-100 font-sans antialiased">
 
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- TOP GAMIFICATION HUD -->
-  <header class="sticky top-0 z-30 bg-dojo-bg/95 backdrop-blur-md border-b border-slate-800/80 px-4 py-2.5">
-    <div class="max-w-lg mx-auto space-y-2">
-      <!-- Top Row: Brand, Streak + Shield, Combo, XP -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-jp font-black text-base shadow">
-            道
-          </div>
-          <div>
-            <h1 class="font-black text-sm tracking-tight leading-none text-white">KanaDojo</h1>
-            <span id="rank-label" class="text-[10px] font-bold text-indigo-400">White Belt</span>
-          </div>
-        </div>
+  <!-- FULL-SCREEN 100dvh SAFE-AREA APP SHELL -->
+  <div id="app">
 
-        <div class="flex items-center gap-1.5">
-          <!-- Daily Streak + Freeze Shield -->
-          <div title="Daily Streak & Freeze Shields" class="flex items-center gap-1 bg-orange-500/15 border border-orange-500/30 text-orange-400 px-2 py-1 rounded-xl font-extrabold text-xs">
-            <span>🔥</span>
-            <span id="daily-streak-count">0</span>
-            <span id="shield-badge" class="ml-0.5 text-[11px] text-cyan-300 font-bold">🛡️0</span>
-          </div>
-
-          <!-- Speed Combo Multiplier -->
-          <div id="combo-pill" class="flex items-center gap-1 bg-fuchsia-500/15 border border-fuchsia-500/30 text-fuchsia-300 px-2 py-1 rounded-xl font-extrabold text-xs transition-transform">
-            <span>⚡</span>
-            <span id="combo-multiplier">1.0x</span>
-          </div>
-
-          <!-- Total XP -->
-          <div class="flex items-center gap-1 bg-amber-500/15 border border-amber-500/30 text-amber-300 px-2.5 py-1 rounded-xl font-extrabold text-xs">
-            <span>✨</span>
-            <span id="xp-count">0</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Daily 15 Goal Progress Bar -->
-      <div class="flex items-center gap-2.5">
-        <span id="daily-goal-label" class="text-[11px] font-extrabold text-slate-400 shrink-0">Daily 15: 0/15</span>
-        <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
-          <div id="daily-goal-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-        <span id="daily-goal-check" class="text-xs font-bold text-emerald-400 hidden">✓ Done!</span>
-      </div>
-    </div>
-  </header>
-
-  <!-- TOAST NOTIFICATION BANNER -->
-  <div id="toast-banner" class="fixed top-20 inset-x-4 max-w-md mx-auto z-50 hidden">
-    <div class="bg-indigo-600 text-white px-4 py-3 rounded-2xl shadow-xl border border-indigo-400/40 flex items-center justify-between gap-3 animate-pop">
-      <div class="flex items-center gap-2.5">
-        <span id="toast-icon" class="text-xl">🎉</span>
-        <div>
-          <div id="toast-title" class="font-extrabold text-xs uppercase tracking-wide">Milestone Unlocked!</div>
-          <div id="toast-msg" class="text-xs text-indigo-100 font-medium">You hit your Daily 15 goal!</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MAIN CONTENT CONTAINER -->
-  <main class="max-w-lg mx-auto px-4 pt-3 pb-6">
-
-    <!-- ==================== PRACTICE TAB ==================== -->
-    <section id="tab-practice" class="space-y-3">
-
-      <!-- Script & Mode Selectors -->
-      <div class="grid grid-cols-2 gap-2">
-        <div class="bg-dojo-card p-1 rounded-2xl border border-dojo-border flex text-xs font-bold">
-          <button data-script="hiragana" class="script-btn flex-1 py-2 rounded-xl transition">Hiragana</button>
-          <button data-script="katakana" class="script-btn flex-1 py-2 rounded-xl transition">Katakana</button>
-          <button data-script="mixed" class="script-btn flex-1 py-2 rounded-xl transition">Mix</button>
-        </div>
-
-        <div class="bg-dojo-card p-1 rounded-2xl border border-dojo-border flex text-xs font-bold">
-          <button data-mode="char-to-romaji" class="mode-btn flex-1 py-2 rounded-xl transition">あ → a</button>
-          <button data-mode="romaji-to-char" class="mode-btn flex-1 py-2 rounded-xl transition">🔊 → あ</button>
-        </div>
-      </div>
-
-      <!-- Daily Weakness Bounty + Boss Battle Launch Strip -->
-      <div class="grid grid-cols-12 gap-2">
-        <!-- Daily Bounty Card -->
-        <div id="bounty-card" class="col-span-8 bg-dojo-card border border-amber-500/30 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+    <!-- COMPACT TOP GAMIFICATION HUD -->
+    <header class="shrink-0 bg-dojo-card/90 backdrop-blur-md border border-dojo-border rounded-2xl px-3 py-2">
+      <div class="space-y-1.5">
+        <!-- Top Row: Brand, Streak + Shield, Combo, XP -->
+        <div class="flex items-center justify-between gap-1.5">
           <div class="flex items-center gap-2 min-w-0">
-            <span id="bounty-char" class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 font-jp font-black text-xl flex items-center justify-center shrink-0">
+            <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-jp font-black text-sm shadow shrink-0">
+              道
+            </div>
+            <div class="truncate">
+              <div class="flex items-center gap-1.5">
+                <h1 class="font-black text-xs tracking-tight leading-none text-white">KanaDojo</h1>
+                <span id="rank-label" class="text-[9px] font-bold text-indigo-400 truncate">White Belt</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            <!-- Daily Streak + Freeze Shield -->
+            <div title="Daily Streak & Freeze Shields" class="flex items-center gap-0.5 bg-orange-500/15 border border-orange-500/30 text-orange-400 px-1.5 py-0.5 rounded-lg font-extrabold text-[11px]">
+              <span>🔥</span>
+              <span id="daily-streak-count">0</span>
+              <span id="shield-badge" class="ml-0.5 text-[10px] text-cyan-300 font-bold">🛡️0</span>
+            </div>
+
+            <!-- Speed Combo Multiplier -->
+            <div id="combo-pill" class="flex items-center gap-0.5 bg-fuchsia-500/15 border border-fuchsia-500/30 text-fuchsia-300 px-1.5 py-0.5 rounded-lg font-extrabold text-[11px]">
+              <span>⚡</span>
+              <span id="combo-multiplier">1.0x</span>
+            </div>
+
+            <!-- Total XP -->
+            <div class="flex items-center gap-0.5 bg-amber-500/15 border border-amber-500/30 text-amber-300 px-2 py-0.5 rounded-lg font-extrabold text-[11px]">
+              <span>✨</span>
+              <span id="xp-count">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily 15 Goal Progress Bar -->
+        <div class="flex items-center gap-2">
+          <span id="daily-goal-label" class="text-[10px] font-extrabold text-slate-400 shrink-0">Daily 15: 0/15</span>
+          <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="daily-goal-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="daily-goal-check" class="text-[10px] font-bold text-emerald-400 hidden">✓ Done!</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- TOAST NOTIFICATION BANNER -->
+    <div id="toast-banner" class="fixed top-16 inset-x-4 max-w-md mx-auto z-50 hidden">
+      <div class="bg-indigo-600 text-white px-3.5 py-2.5 rounded-2xl shadow-xl border border-indigo-400/40 flex items-center gap-2.5 animate-pop">
+        <span id="toast-icon" class="text-lg">🎉</span>
+        <div>
+          <div id="toast-title" class="font-extrabold text-[11px] uppercase tracking-wide">Milestone Unlocked!</div>
+          <div id="toast-msg" class="text-[11px] text-indigo-100 font-medium">You hit your Daily 15 goal!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PRACTICE TAB (100% FIT IN VIEWPORT) ==================== -->
+    <section id="tab-practice">
+
+      <!-- Compact Control Strip: Script + Mode + Weak Only -->
+      <div class="shrink-0 space-y-1.5">
+        <div class="grid grid-cols-12 gap-1.5">
+          <div class="col-span-6 bg-dojo-card p-0.5 rounded-xl border border-dojo-border flex text-[11px] font-bold">
+            <button data-script="hiragana" class="script-btn flex-1 py-1.5 rounded-lg transition">Hiragana</button>
+            <button data-script="katakana" class="script-btn flex-1 py-1.5 rounded-lg transition">Katakana</button>
+            <button data-script="mixed" class="script-btn flex-1 py-1.5 rounded-lg transition">Mix</button>
+          </div>
+
+          <div class="col-span-4 bg-dojo-card p-0.5 rounded-xl border border-dojo-border flex text-[11px] font-bold">
+            <button data-mode="char-to-romaji" class="mode-btn flex-1 py-1.5 rounded-lg transition">あ→a</button>
+            <button data-mode="romaji-to-char" class="mode-btn flex-1 py-1.5 rounded-lg transition">🔊→あ</button>
+          </div>
+
+          <button id="weak-only-btn" class="col-span-2 bg-dojo-card border border-dojo-border rounded-xl text-[10px] font-extrabold text-slate-400 flex flex-col items-center justify-center leading-tight transition">
+            <span>🎯</span>
+            <span>Weak</span>
+          </button>
+        </div>
+
+        <!-- Category Filter Pills: Basic / Dakuten / Yōon / All -->
+        <div class="bg-dojo-card p-0.5 rounded-xl border border-dojo-border grid grid-cols-4 gap-1 text-[10px] font-extrabold">
+          <button data-cat="basic" class="cat-btn py-1 rounded-lg transition">Basic</button>
+          <button data-cat="dakuten" class="cat-btn py-1 rounded-lg transition">Dakuten ゛</button>
+          <button data-cat="yoon" class="cat-btn py-1 rounded-lg transition">Yōon ゃゅょ</button>
+          <button data-cat="all" class="cat-btn py-1 rounded-lg transition">All</button>
+        </div>
+      </div>
+
+      <!-- Daily Weakness Bounty + Boss Battle Slim Strip -->
+      <div class="shrink-0 grid grid-cols-12 gap-1.5">
+        <div id="bounty-card" class="col-span-8 bg-dojo-card border border-amber-500/30 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="bounty-char" class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 font-jp font-black text-base flex items-center justify-center shrink-0">
               ぬ
             </span>
             <div class="truncate">
-              <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Daily Bounty (+50 XP)</div>
-              <div id="bounty-status" class="text-[11px] text-slate-300 font-semibold truncate">Hit 3x streak: 0/3</div>
+              <div class="text-[9px] font-extrabold uppercase tracking-wider text-amber-400 leading-none">Bounty (+50 XP)</div>
+              <div id="bounty-status" class="text-[10px] text-slate-300 font-semibold truncate mt-0.5">Streak: 0/3</div>
             </div>
           </div>
-          <button id="bounty-practice-btn" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[11px] font-extrabold">
+          <button id="bounty-practice-btn" class="shrink-0 px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[10px] font-extrabold">
             Hunt
           </button>
         </div>
 
-        <!-- Boss Battle Trigger -->
-        <button id="boss-launch-btn" class="col-span-4 btn-tactile bg-gradient-to-br from-rose-600 to-pink-700 border border-rose-400/30 rounded-2xl px-2.5 py-2 flex flex-col items-center justify-center text-center shadow-duo-red">
+        <button id="boss-launch-btn" class="col-span-4 btn-tactile bg-gradient-to-br from-rose-600 to-pink-700 border border-rose-400/30 rounded-xl px-2 py-1 flex items-center justify-center gap-1.5 text-left shadow-duo-red">
           <span class="text-sm leading-none">👹</span>
-          <span class="text-[11px] font-black text-white mt-1 leading-tight">Boss Blitz</span>
-          <span class="text-[9px] font-bold text-rose-200">30s • 2x XP</span>
+          <div>
+            <div class="text-[10px] font-black text-white leading-none">Boss Blitz</div>
+            <div class="text-[8px] font-bold text-rose-200 mt-0.5">30s • 2x XP</div>
+          </div>
         </button>
       </div>
 
       <!-- Boss Battle Active HUD (Hidden unless Boss Mode active) -->
-      <div id="boss-hud" class="hidden bg-rose-950/80 border-2 border-rose-500 rounded-2xl p-3 flex items-center justify-between gap-3 animate-pop">
+      <div id="boss-hud" class="shrink-0 hidden bg-rose-950/90 border border-rose-500 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2 animate-pop">
         <div>
-          <div class="text-xs font-black uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
-            <span>👹 LOOKALIKE BOSS BLITZ</span>
-          </div>
-          <div class="text-[11px] text-rose-200 font-semibold mt-0.5">
-            Score: <span id="boss-score" class="font-black text-white">0</span> • Double XP Active!
+          <div class="text-[10px] font-black uppercase tracking-wider text-rose-300">👹 LOOKALIKE BOSS BLITZ</div>
+          <div class="text-[10px] text-rose-200 font-semibold">
+            Score: <span id="boss-score" class="font-black text-white">0</span> • 2x XP
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <div id="boss-timer" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-black text-base tabular-nums">
+        <div class="flex items-center gap-1.5">
+          <div id="boss-timer" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-black text-xs tabular-nums">
             30s
           </div>
-          <button id="boss-exit-btn" class="px-2.5 py-1.5 rounded-xl bg-slate-900/70 text-slate-300 text-xs font-bold">
+          <button id="boss-exit-btn" class="px-2 py-1 rounded-lg bg-slate-900/80 text-slate-300 text-[10px] font-bold">
             Exit
           </button>
         </div>
       </div>
 
-      <!-- FLASHCARD STAGE -->
-      <div id="flashcard" class="relative bg-dojo-card rounded-3xl border-2 border-dojo-border p-4 shadow-lg flex flex-col items-center justify-between min-h-[245px] animate-pop overflow-hidden">
+      <!-- FLEXIBLE CENTRAL FLASHCARD -->
+      <div id="flashcard" class="relative bg-dojo-card rounded-2xl border-2 border-dojo-border shadow-lg items-center animate-pop overflow-hidden">
 
-        <!-- Speed Combo Countdown Bar at very top of card -->
-        <div class="absolute top-0 inset-x-0 h-1.5 bg-slate-800">
+        <!-- Speed Combo Countdown Bar -->
+        <div class="absolute top-0 inset-x-0 h-1 bg-slate-800">
           <div id="speed-timer-bar" class="h-full bg-gradient-to-r from-fuchsia-500 via-indigo-400 to-cyan-400 transition-none" style="width: 100%"></div>
         </div>
 
         <!-- Card Top Meta: Tier Pill + Script + Audio -->
-        <div class="w-full flex items-center justify-between pt-1">
-          <div class="flex items-center gap-1.5">
-            <span id="card-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300">
+        <div class="w-full flex items-center justify-between pt-0.5">
+          <div class="flex items-center gap-1">
+            <span id="card-badge" class="text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300">
               NEW
             </span>
-            <span id="card-script-tag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">
+            <span id="card-script-tag" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">
               Hiragana • Vowels
             </span>
           </div>
 
-          <button id="audio-btn" aria-label="Play Japanese pronunciation" class="btn-tactile flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-indigo-500/15 text-indigo-300 font-bold text-xs border border-indigo-500/30">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+          <button id="audio-btn" aria-label="Play Japanese pronunciation" class="btn-tactile flex items-center gap-1 px-2.5 py-1 rounded-xl bg-indigo-500/15 text-indigo-300 font-bold text-[11px] border border-indigo-500/30">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
             <span id="audio-label">Listen</span>
           </button>
         </div>
 
-        <!-- Main Character / Audio Prompt -->
-        <div id="prompt-container" class="my-3 text-center flex flex-col items-center justify-center">
-          <div id="prompt-main" class="font-jp font-black text-8xl tracking-tight text-white leading-none select-none cursor-pointer">
+        <!-- Main Character / Audio Prompt (Centered & Fluid) -->
+        <div id="prompt-container" class="flex-1 min-h-0 flex flex-col items-center justify-center text-center my-1">
+          <div id="prompt-main" class="font-jp font-black kana-symbol-basic tracking-tight text-white select-none cursor-pointer">
             あ
           </div>
-          <p id="prompt-sub" class="mt-2.5 text-xs font-medium text-slate-400">
+          <p id="prompt-sub" class="mt-1 text-[11px] font-medium text-slate-400">
             Tap character to hear pronunciation
           </p>
         </div>
 
         <!-- Per-Character Accuracy & Mastery Footer -->
-        <div class="w-full pt-2 border-t border-slate-800/90 flex items-center justify-between text-xs">
+        <div class="w-full pt-1.5 border-t border-slate-800/90 flex items-center justify-between text-[11px]">
           <span id="card-stats-text" class="text-slate-400 font-medium">New character</span>
-          <div class="flex items-center gap-2">
-            <div class="w-20 h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div class="flex items-center gap-1.5">
+            <div class="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
               <div id="card-mastery-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
-            <span id="card-mastery-pct" class="font-bold text-slate-300 w-8 text-right">0%</span>
+            <span id="card-mastery-pct" class="font-bold text-slate-300 w-7 text-right">0%</span>
           </div>
         </div>
-      </div>
 
-      <!-- 4 MULTIPLE CHOICE OPTIONS -->
-      <div id="choices-grid" class="grid grid-cols-2 gap-2.5">
-        <!-- Populated dynamically -->
-      </div>
-
-      <!-- MISTAKE / STUDY FEEDBACK DRAWER -->
-      <div id="feedback-drawer" class="hidden rounded-3xl p-4 border-2 transition-all">
-        <div class="flex items-center justify-between gap-3 mb-2.5">
-          <div>
-            <div id="feedback-title" class="font-extrabold text-sm">Not quite!</div>
-            <div id="feedback-detail" class="text-xs font-medium opacity-90 mt-0.5"></div>
+        <!-- INLINE MISTAKE OVERLAY (Fits inside card so bottom choices never shift or overflow!) -->
+        <div id="feedback-drawer" class="hidden absolute inset-0 z-20 bg-rose-950/95 backdrop-blur-sm p-3.5 flex flex-col justify-between text-rose-100 animate-pop">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div id="feedback-title" class="font-black text-sm text-white">Not quite!</div>
+              <div id="feedback-detail" class="text-xs font-medium text-rose-200 mt-1 leading-snug"></div>
+            </div>
+            <button id="feedback-replay" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-xs shrink-0">
+              🔊 Hear
+            </button>
           </div>
-          <button id="feedback-replay" class="px-3 py-2 rounded-2xl bg-white/15 hover:bg-white/25 font-bold text-xs shrink-0">
-            🔊 Hear
+          <button id="next-btn" class="btn-tactile w-full py-2.5 rounded-xl font-extrabold text-xs tracking-wide uppercase bg-rose-600 text-white shadow-duo-red">
+            Got It — Next Character →
           </button>
         </div>
-        <button id="next-btn" class="btn-tactile w-full py-3 rounded-2xl font-extrabold text-xs tracking-wide uppercase shadow-duo">
-          Got It — Next Character
-        </button>
+      </div>
+
+      <!-- COMPACT 2x2 MULTIPLE CHOICE OPTIONS -->
+      <div id="choices-grid" class="shrink-0 grid grid-cols-2 gap-2">
+        <!-- Populated dynamically -->
       </div>
 
     </section>
 
     <!-- ==================== MASTERY & WORDS TAB ==================== -->
-    <section id="tab-progress" class="hidden space-y-5">
-
-      <!-- 4-Tier Overview Cards -->
-      <div class="grid grid-cols-4 gap-2">
-        <div class="bg-dojo-card p-3 rounded-2xl border border-amber-400/40 text-center">
-          <div id="stat-gold-count" class="text-xl font-black text-amber-400">0</div>
-          <div class="text-[10px] font-bold text-slate-400 mt-0.5">Gold</div>
-        </div>
-        <div class="bg-dojo-card p-3 rounded-2xl border border-slate-400/40 text-center">
-          <div id="stat-silver-count" class="text-xl font-black text-slate-300">0</div>
-          <div class="text-[10px] font-bold text-slate-400 mt-0.5">Silver</div>
-        </div>
-        <div class="bg-dojo-card p-3 rounded-2xl border border-amber-700/50 text-center">
-          <div id="stat-bronze-count" class="text-xl font-black text-amber-600">0</div>
-          <div class="text-[10px] font-bold text-slate-400 mt-0.5">Bronze</div>
-        </div>
-        <div class="bg-dojo-card p-3 rounded-2xl border border-dojo-border text-center">
-          <div id="stat-accuracy-avg" class="text-xl font-black text-indigo-400">0%</div>
-          <div class="text-[10px] font-bold text-slate-400 mt-0.5">Accuracy</div>
-        </div>
-      </div>
-
-      <!-- Frequent Mistakes / Trouble Spots Strip -->
-      <div id="trouble-section" class="bg-rose-500/10 border border-rose-500/25 rounded-3xl p-4">
-        <div class="flex items-center justify-between mb-2.5">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
-            <span>⚠️</span> Frequent Mistakes
-          </h2>
-          <button id="drill-trouble-btn" class="text-[11px] font-extrabold bg-rose-600 text-white px-3 py-1 rounded-full">
-            Boss Drill →
-          </button>
-        </div>
-        <div id="trouble-list" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-      </div>
-
-      <!-- Unlocked Real Japanese Words Milestone Section -->
-      <div class="bg-dojo-card border border-dojo-border rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="font-extrabold text-sm text-white">Real Words You Can Read</h2>
-            <p class="text-[11px] text-slate-400">Master characters to unlock real Japanese vocabulary</p>
-          </div>
-          <span id="words-unlocked-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400">
-            0/10
-          </span>
-        </div>
-        <div id="words-grid" class="grid grid-cols-2 gap-2"></div>
-      </div>
-
-      <!-- Progressive Row Unlock Toggle -->
-      <div class="bg-dojo-card border border-dojo-border rounded-2xl p-3.5 flex items-center justify-between gap-3">
-        <div>
-          <div class="text-xs font-bold text-white">Progressive Row Unlocks</div>
-          <div id="unlock-progress-sub" class="text-[11px] text-slate-400">Unlock new rows at 75% mastery</div>
-        </div>
-        <button id="progressive-toggle" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-indigo-600 transition-colors duration-200">
-          <span id="progressive-toggle-knob" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 translate-x-5"></span>
-        </button>
-      </div>
-
-      <!-- 4-Tier Evolution Heatmap -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-extrabold text-base text-white">Character Evolution Map</h2>
-          <div class="bg-dojo-card p-1 rounded-xl border border-dojo-border flex text-xs font-bold">
-            <button data-map-script="hiragana" class="map-script-btn px-3 py-1.5 rounded-lg transition">Hiragana</button>
-            <button data-map-script="katakana" class="map-script-btn px-3 py-1.5 rounded-lg transition">Katakana</button>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-400">
-          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Gold (85%+ & 4x)</span>
-          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span> Silver (50%+)</span>
-          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span> Bronze</span>
-          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span> Unseen</span>
+    <section id="tab-progress" class="hidden space-y-4">
         </div>
 
         <div id="heatmap-grid" class="grid grid-cols-5 gap-2"></div>
@@ -509,163 +525,319 @@
       </div>
     </section>
 
-  </main>
-
-  <!-- BOTTOM iOS NAVIGATION BAR -->
-  <nav class="bottom-nav fixed bottom-0 inset-x-0 z-40 bg-dojo-card/95 backdrop-blur-md border-t border-dojo-border px-6 pt-2">
-    <div class="max-w-lg mx-auto grid grid-cols-3 gap-2">
+    <!-- COMPACT BOTTOM iOS NAVIGATION DOCK (54px fixed height) -->
+    <nav class="shrink-0 h-[54px] bg-dojo-card/95 backdrop-blur-md border border-dojo-border rounded-2xl px-4 grid grid-cols-3 gap-2 items-center">
       <button data-tab="practice" class="nav-tab flex flex-col items-center justify-center py-1 text-indigo-400">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-        <span class="text-[11px] font-bold mt-0.5">Dojo</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+        <span class="text-[10px] font-bold mt-0.5 leading-none">Dojo</span>
       </button>
 
       <button data-tab="progress" class="nav-tab flex flex-col items-center justify-center py-1 text-slate-500">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-        <span class="text-[11px] font-bold mt-0.5">Mastery</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+        <span class="text-[10px] font-bold mt-0.5 leading-none">Mastery</span>
       </button>
 
       <button data-tab="guide" class="nav-tab flex flex-col items-center justify-center py-1 text-slate-500">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-        <span class="text-[11px] font-bold mt-0.5">iPhone App</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+        <span class="text-[10px] font-bold mt-0.5 leading-none">iPhone App</span>
       </button>
-    </div>
-  </nav>
+    </nav>
+
+  </div>
 
   <!-- APPLICATION SCRIPT -->
   <script>
     /**
-     * 1. COMPLETE KANA DATASET (46 Hiragana + 46 Katakana) WITH ROW ORDER & LOOKALIKES
+     * 1. COMPLETE KANA DATASET (104 Hiragana + 104 Katakana: Basic, Dakuten/Handakuten, Yōon)
      */
     const ROWS = ['Vowels', 'K', 'S', 'T', 'N', 'H', 'M', 'Y', 'R', 'W'];
 
     const KANA_DATA = [
-      // HIRAGANA (46)
-      { id: 'h_a',  char: 'あ', romaji: 'a',   script: 'hiragana', row: 'Vowels', lookalikes: ['お', 'め', 'ぬ', 'の'] },
-      { id: 'h_i',  char: 'い', romaji: 'i',   script: 'hiragana', row: 'Vowels', lookalikes: ['こ', 'り', 'ひ'] },
-      { id: 'h_u',  char: 'う', romaji: 'u',   script: 'hiragana', row: 'Vowels', lookalikes: ['つ', 'ら', 'ふ'] },
-      { id: 'h_e',  char: 'え', romaji: 'e',   script: 'hiragana', row: 'Vowels', lookalikes: ['ん', 'そ', 'ろ'] },
-      { id: 'h_o',  char: 'お', romaji: 'o',   script: 'hiragana', row: 'Vowels', lookalikes: ['あ', 'む', 'す'] },
+      // ================= HIRAGANA BASIC (46) =================
+      { id: 'h_a',  char: 'あ', romaji: 'a',   script: 'hiragana', category: 'basic', row: 'Vowels', lookalikes: ['お', 'め', 'ぬ', 'の'] },
+      { id: 'h_i',  char: 'い', romaji: 'i',   script: 'hiragana', category: 'basic', row: 'Vowels', lookalikes: ['こ', 'り', 'ひ'] },
+      { id: 'h_u',  char: 'う', romaji: 'u',   script: 'hiragana', category: 'basic', row: 'Vowels', lookalikes: ['つ', 'ら', 'ふ'] },
+      { id: 'h_e',  char: 'え', romaji: 'e',   script: 'hiragana', category: 'basic', row: 'Vowels', lookalikes: ['ん', 'そ', 'ろ'] },
+      { id: 'h_o',  char: 'お', romaji: 'o',   script: 'hiragana', category: 'basic', row: 'Vowels', lookalikes: ['あ', 'む', 'す'] },
 
-      { id: 'h_ka', char: 'か', romaji: 'ka',  script: 'hiragana', row: 'K', lookalikes: ['や', 'せ', 'わ'] },
-      { id: 'h_ki', char: 'き', romaji: 'ki',  script: 'hiragana', row: 'K', lookalikes: ['さ', 'ち', 'ら'] },
-      { id: 'h_ku', char: 'く', romaji: 'ku',  script: 'hiragana', row: 'K', lookalikes: ['へ', 'し', 'て'] },
-      { id: 'h_ke', char: 'け', romaji: 'ke',  script: 'hiragana', row: 'K', lookalikes: ['は', 'ほ', 'り'] },
-      { id: 'h_ko', char: 'こ', romaji: 'ko',  script: 'hiragana', row: 'K', lookalikes: ['い', 'に', 'た'] },
+      { id: 'h_ka', char: 'か', romaji: 'ka',  script: 'hiragana', category: 'basic', row: 'K', lookalikes: ['が', 'や', 'せ'] },
+      { id: 'h_ki', char: 'き', romaji: 'ki',  script: 'hiragana', category: 'basic', row: 'K', lookalikes: ['ぎ', 'さ', 'ち'] },
+      { id: 'h_ku', char: 'く', romaji: 'ku',  script: 'hiragana', category: 'basic', row: 'K', lookalikes: ['ぐ', 'へ', 'し'] },
+      { id: 'h_ke', char: 'け', romaji: 'ke',  script: 'hiragana', category: 'basic', row: 'K', lookalikes: ['げ', 'は', 'ほ'] },
+      { id: 'h_ko', char: 'こ', romaji: 'ko',  script: 'hiragana', category: 'basic', row: 'K', lookalikes: ['ご', 'い', 'に'] },
 
-      { id: 'h_sa', char: 'さ', romaji: 'sa',  script: 'hiragana', row: 'S', lookalikes: ['き', 'ち', 'ら'] },
-      { id: 'h_shi',char: 'し', romaji: 'shi', script: 'hiragana', row: 'S', lookalikes: ['つ', 'く', 'も'] },
-      { id: 'h_su', char: 'す', romaji: 'su',  script: 'hiragana', row: 'S', lookalikes: ['む', 'お', 'み'] },
-      { id: 'h_se', char: 'せ', romaji: 'se',  script: 'hiragana', row: 'S', lookalikes: ['か', 'も', 'や'] },
-      { id: 'h_so', char: 'そ', romaji: 'so',  script: 'hiragana', row: 'S', lookalikes: ['ろ', 'る', 'て'] },
+      { id: 'h_sa', char: 'さ', romaji: 'sa',  script: 'hiragana', category: 'basic', row: 'S', lookalikes: ['ざ', 'き', 'ち'] },
+      { id: 'h_shi',char: 'し', romaji: 'shi', script: 'hiragana', category: 'basic', row: 'S', lookalikes: ['じ', 'つ', 'く'] },
+      { id: 'h_su', char: 'す', romaji: 'su',  script: 'hiragana', category: 'basic', row: 'S', lookalikes: ['ず', 'む', 'お'] },
+      { id: 'h_se', char: 'せ', romaji: 'se',  script: 'hiragana', category: 'basic', row: 'S', lookalikes: ['ぜ', 'か', 'も'] },
+      { id: 'h_so', char: 'そ', romaji: 'so',  script: 'hiragana', category: 'basic', row: 'S', lookalikes: ['ぞ', 'ろ', 'る'] },
 
-      { id: 'h_ta', char: 'た', romaji: 'ta',  script: 'hiragana', row: 'T', lookalikes: ['な', 'に', 'こ'] },
-      { id: 'h_chi',char: 'ち', romaji: 'chi', script: 'hiragana', row: 'T', lookalikes: ['ら', 'さ', 'き'] },
-      { id: 'h_tsu',char: 'つ', romaji: 'tsu', script: 'hiragana', row: 'T', lookalikes: ['う', 'し', 'て'] },
-      { id: 'h_te', char: 'て', romaji: 'te',  script: 'hiragana', row: 'T', lookalikes: ['と', 'そ', 'く'] },
-      { id: 'h_to', char: 'と', romaji: 'to',  script: 'hiragana', row: 'T', lookalikes: ['て', 'こ', 'そ'] },
+      { id: 'h_ta', char: 'た', romaji: 'ta',  script: 'hiragana', category: 'basic', row: 'T', lookalikes: ['だ', 'な', 'に'] },
+      { id: 'h_chi',char: 'ち', romaji: 'chi', script: 'hiragana', category: 'basic', row: 'T', lookalikes: ['ぢ', 'ら', 'さ'] },
+      { id: 'h_tsu',char: 'つ', romaji: 'tsu', script: 'hiragana', category: 'basic', row: 'T', lookalikes: ['づ', 'う', 'し'] },
+      { id: 'h_te', char: 'て', romaji: 'te',  script: 'hiragana', category: 'basic', row: 'T', lookalikes: ['で', 'と', 'そ'] },
+      { id: 'h_to', char: 'と', romaji: 'to',  script: 'hiragana', category: 'basic', row: 'T', lookalikes: ['ど', 'て', 'こ'] },
 
-      { id: 'h_na', char: 'な', romaji: 'na',  script: 'hiragana', row: 'N', lookalikes: ['た', 'は', 'ほ'] },
-      { id: 'h_ni', char: 'に', romaji: 'ni',  script: 'hiragana', row: 'N', lookalikes: ['こ', 'た', 'け'] },
-      { id: 'h_nu', char: 'ぬ', romaji: 'nu',  script: 'hiragana', row: 'N', lookalikes: ['め', 'あ', 'の'] },
-      { id: 'h_ne', char: 'ね', romaji: 'ne',  script: 'hiragana', row: 'N', lookalikes: ['れ', 'わ', 'ぬ'] },
-      { id: 'h_no', char: 'の', romaji: 'no',  script: 'hiragana', row: 'N', lookalikes: ['め', 'ぬ', 'あ'] },
+      { id: 'h_na', char: 'な', romaji: 'na',  script: 'hiragana', category: 'basic', row: 'N', lookalikes: ['た', 'は', 'ほ'] },
+      { id: 'h_ni', char: 'に', romaji: 'ni',  script: 'hiragana', category: 'basic', row: 'N', lookalikes: ['こ', 'た', 'け'] },
+      { id: 'h_nu', char: 'ぬ', romaji: 'nu',  script: 'hiragana', category: 'basic', row: 'N', lookalikes: ['め', 'あ', 'の'] },
+      { id: 'h_ne', char: 'ね', romaji: 'ne',  script: 'hiragana', category: 'basic', row: 'N', lookalikes: ['れ', 'わ', 'ぬ'] },
+      { id: 'h_no', char: 'の', romaji: 'no',  script: 'hiragana', category: 'basic', row: 'N', lookalikes: ['め', 'ぬ', 'あ'] },
 
-      { id: 'h_ha', char: 'は', romaji: 'ha',  script: 'hiragana', row: 'H', lookalikes: ['ほ', 'け', 'な'] },
-      { id: 'h_hi', char: 'ひ', romaji: 'hi',  script: 'hiragana', row: 'H', lookalikes: ['い', 'に', 'し'] },
-      { id: 'h_fu', char: 'ふ', romaji: 'fu',  script: 'hiragana', row: 'H', lookalikes: ['う', 'ら', 'る'] },
-      { id: 'h_he', char: 'へ', romaji: 'he',  script: 'hiragana', row: 'H', lookalikes: ['く', 'し', 'て'] },
-      { id: 'h_ho', char: 'ほ', romaji: 'ho',  script: 'hiragana', row: 'H', lookalikes: ['は', 'ま', 'よ'] },
+      { id: 'h_ha', char: 'は', romaji: 'ha',  script: 'hiragana', category: 'basic', row: 'H', lookalikes: ['ば', 'ぱ', 'ほ'] },
+      { id: 'h_hi', char: 'ひ', romaji: 'hi',  script: 'hiragana', category: 'basic', row: 'H', lookalikes: ['び', 'ぴ', 'い'] },
+      { id: 'h_fu', char: 'ふ', romaji: 'fu',  script: 'hiragana', category: 'basic', row: 'H', lookalikes: ['ぶ', 'ぷ', 'う'] },
+      { id: 'h_he', char: 'へ', romaji: 'he',  script: 'hiragana', category: 'basic', row: 'H', lookalikes: ['べ', 'ぺ', 'く'] },
+      { id: 'h_ho', char: 'ほ', romaji: 'ho',  script: 'hiragana', category: 'basic', row: 'H', lookalikes: ['ぼ', 'ぽ', 'は'] },
 
-      { id: 'h_ma', char: 'ま', romaji: 'ma',  script: 'hiragana', row: 'M', lookalikes: ['ほ', 'も', 'よ'] },
-      { id: 'h_mi', char: 'み', romaji: 'mi',  script: 'hiragana', row: 'M', lookalikes: ['む', 'す', 'ぬ'] },
-      { id: 'h_mu', char: 'む', romaji: 'mu',  script: 'hiragana', row: 'M', lookalikes: ['す', 'お', 'み'] },
-      { id: 'h_me', char: 'め', romaji: 'me',  script: 'hiragana', row: 'M', lookalikes: ['ぬ', 'の', 'あ'] },
-      { id: 'h_mo', char: 'も', romaji: 'mo',  script: 'hiragana', row: 'M', lookalikes: ['ま', 'し', 'せ'] },
+      { id: 'h_ma', char: 'ま', romaji: 'ma',  script: 'hiragana', category: 'basic', row: 'M', lookalikes: ['ほ', 'も', 'よ'] },
+      { id: 'h_mi', char: 'み', romaji: 'mi',  script: 'hiragana', category: 'basic', row: 'M', lookalikes: ['む', 'す', 'ぬ'] },
+      { id: 'h_mu', char: 'む', romaji: 'mu',  script: 'hiragana', category: 'basic', row: 'M', lookalikes: ['す', 'お', 'み'] },
+      { id: 'h_me', char: 'め', romaji: 'me',  script: 'hiragana', category: 'basic', row: 'M', lookalikes: ['ぬ', 'の', 'あ'] },
+      { id: 'h_mo', char: 'も', romaji: 'mo',  script: 'hiragana', category: 'basic', row: 'M', lookalikes: ['ま', 'し', 'せ'] },
 
-      { id: 'h_ya', char: 'や', romaji: 'ya',  script: 'hiragana', row: 'Y', lookalikes: ['か', 'ゆ', 'せ'] },
-      { id: 'h_yu', char: 'ゆ', romaji: 'yu',  script: 'hiragana', row: 'Y', lookalikes: ['や', 'の', 'め'] },
-      { id: 'h_yo', char: 'よ', romaji: 'yo',  script: 'hiragana', row: 'Y', lookalikes: ['ま', 'ほ', 'な'] },
+      { id: 'h_ya', char: 'や', romaji: 'ya',  script: 'hiragana', category: 'basic', row: 'Y', lookalikes: ['か', 'ゆ', 'せ'] },
+      { id: 'h_yu', char: 'ゆ', romaji: 'yu',  script: 'hiragana', category: 'basic', row: 'Y', lookalikes: ['や', 'の', 'め'] },
+      { id: 'h_yo', char: 'よ', romaji: 'yo',  script: 'hiragana', category: 'basic', row: 'Y', lookalikes: ['ま', 'ほ', 'な'] },
 
-      { id: 'h_ra', char: 'ら', romaji: 'ra',  script: 'hiragana', row: 'R', lookalikes: ['ち', 'う', 'ふ'] },
-      { id: 'h_ri', char: 'り', romaji: 'ri',  script: 'hiragana', row: 'R', lookalikes: ['い', 'け', 'れ'] },
-      { id: 'h_ru', char: 'る', romaji: 'ru',  script: 'hiragana', row: 'R', lookalikes: ['ろ', 'そ', 'ふ'] },
-      { id: 'h_re', char: 'れ', romaji: 're',  script: 'hiragana', row: 'R', lookalikes: ['ね', 'わ', 'り'] },
-      { id: 'h_ro', char: 'ろ', romaji: 'ro',  script: 'hiragana', row: 'R', lookalikes: ['る', 'そ', 'え'] },
+      { id: 'h_ra', char: 'ら', romaji: 'ra',  script: 'hiragana', category: 'basic', row: 'R', lookalikes: ['ち', 'う', 'ふ'] },
+      { id: 'h_ri', char: 'り', romaji: 'ri',  script: 'hiragana', category: 'basic', row: 'R', lookalikes: ['い', 'け', 'れ'] },
+      { id: 'h_ru', char: 'る', romaji: 'ru',  script: 'hiragana', category: 'basic', row: 'R', lookalikes: ['ろ', 'そ', 'ふ'] },
+      { id: 'h_re', char: 'れ', romaji: 're',  script: 'hiragana', category: 'basic', row: 'R', lookalikes: ['ね', 'わ', 'り'] },
+      { id: 'h_ro', char: 'ろ', romaji: 'ro',  script: 'hiragana', category: 'basic', row: 'R', lookalikes: ['る', 'そ', 'え'] },
 
-      { id: 'h_wa', char: 'わ', romaji: 'wa',  script: 'hiragana', row: 'W', lookalikes: ['ね', 'れ', 'か'] },
-      { id: 'h_wo', char: 'を', romaji: 'wo',  script: 'hiragana', row: 'W', lookalikes: ['ち', 'と', 'さ'] },
-      { id: 'h_n',  char: 'ん', romaji: 'n',   script: 'hiragana', row: 'W', lookalikes: ['え', 'そ', 'し'] },
+      { id: 'h_wa', char: 'わ', romaji: 'wa',  script: 'hiragana', category: 'basic', row: 'W', lookalikes: ['ね', 'れ', 'か'] },
+      { id: 'h_wo', char: 'を', romaji: 'wo',  script: 'hiragana', category: 'basic', row: 'W', lookalikes: ['ち', 'と', 'さ'] },
+      { id: 'h_n',  char: 'ん', romaji: 'n',   script: 'hiragana', category: 'basic', row: 'W', lookalikes: ['え', 'そ', 'し'] },
 
-      // KATAKANA (46)
-      { id: 'k_a',  char: 'ア', romaji: 'a',   script: 'katakana', row: 'Vowels', lookalikes: ['マ', 'ヤ', 'フ'] },
-      { id: 'k_i',  char: 'イ', romaji: 'i',   script: 'katakana', row: 'Vowels', lookalikes: ['ト', 'リ', 'ハ'] },
-      { id: 'k_u',  char: 'ウ', romaji: 'u',   script: 'katakana', row: 'Vowels', lookalikes: ['ワ', 'フ', 'ラ'] },
-      { id: 'k_e',  char: 'エ', romaji: 'e',   script: 'katakana', row: 'Vowels', lookalikes: ['ユ', 'コ', 'ニ'] },
-      { id: 'k_o',  char: 'オ', romaji: 'o',   script: 'katakana', row: 'Vowels', lookalikes: ['ホ', 'ナ', 'チ'] },
+      // ================= HIRAGANA DAKUTEN & HANDAKUTEN (25) =================
+      { id: 'h_ga', char: 'が', romaji: 'ga',  script: 'hiragana', category: 'dakuten', row: 'G (゛)', lookalikes: ['か', 'ざ', 'だ'] },
+      { id: 'h_gi', char: 'ぎ', romaji: 'gi',  script: 'hiragana', category: 'dakuten', row: 'G (゛)', lookalikes: ['き', 'ざ', 'ぢ'] },
+      { id: 'h_gu', char: 'ぐ', romaji: 'gu',  script: 'hiragana', category: 'dakuten', row: 'G (゛)', lookalikes: ['く', 'ず', 'づ'] },
+      { id: 'h_ge', char: 'げ', romaji: 'ge',  script: 'hiragana', category: 'dakuten', row: 'G (゛)', lookalikes: ['け', 'ば', 'ぱ'] },
+      { id: 'h_go', char: 'ご', romaji: 'go',  script: 'hiragana', category: 'dakuten', row: 'G (゛)', lookalikes: ['こ', 'ど', 'ぞ'] },
 
-      { id: 'k_ka', char: 'カ', romaji: 'ka',  script: 'katakana', row: 'K', lookalikes: ['ヤ', 'ク', 'ケ'] },
-      { id: 'k_ki', char: 'キ', romaji: 'ki',  script: 'katakana', row: 'K', lookalikes: ['サ', 'チ', 'テ'] },
-      { id: 'k_ku', char: 'ク', romaji: 'ku',  script: 'katakana', row: 'K', lookalikes: ['ケ', 'タ', 'ワ'] },
-      { id: 'k_ke', char: 'ケ', romaji: 'ke',  script: 'katakana', row: 'K', lookalikes: ['ク', 'タ', 'サ'] },
-      { id: 'k_ko', char: 'コ', romaji: 'ko',  script: 'katakana', row: 'K', lookalikes: ['ユ', 'ヨ', 'ロ'] },
+      { id: 'h_za', char: 'ざ', romaji: 'za',  script: 'hiragana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['さ', 'ぎ', 'が'] },
+      { id: 'h_ji', char: 'じ', romaji: 'ji',  script: 'hiragana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['し', 'ぢ', 'ず'] },
+      { id: 'h_zu', char: 'ず', romaji: 'zu',  script: 'hiragana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['す', 'づ', 'ぐ'] },
+      { id: 'h_ze', char: 'ぜ', romaji: 'ze',  script: 'hiragana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['せ', 'ぞ', 'げ'] },
+      { id: 'h_zo', char: 'ぞ', romaji: 'zo',  script: 'hiragana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['そ', 'ど', 'ご'] },
 
-      { id: 'k_sa', char: 'サ', romaji: 'sa',  script: 'katakana', row: 'S', lookalikes: ['セ', 'キ', 'ケ'] },
-      { id: 'k_shi',char: 'シ', romaji: 'shi', script: 'katakana', row: 'S', lookalikes: ['ツ', 'ン', 'ソ'] },
-      { id: 'k_su', char: 'ス', romaji: 'su',  script: 'katakana', row: 'S', lookalikes: ['ヌ', 'マ', 'フ'] },
-      { id: 'k_se', char: 'セ', romaji: 'se',  script: 'katakana', row: 'S', lookalikes: ['サ', 'ヤ', 'ヒ'] },
-      { id: 'k_so', char: 'ソ', romaji: 'so',  script: 'katakana', row: 'S', lookalikes: ['ン', 'ツ', 'シ'] },
+      { id: 'h_da', char: 'だ', romaji: 'da',  script: 'hiragana', category: 'dakuten', row: 'D (゛)', lookalikes: ['た', 'が', 'ば'] },
+      { id: 'h_dji',char: 'ぢ', romaji: 'ji (dji)', script: 'hiragana', category: 'dakuten', row: 'D (゛)', lookalikes: ['ち', 'じ', 'ぎ'] },
+      { id: 'h_dzu',char: 'づ', romaji: 'zu (dzu)', script: 'hiragana', category: 'dakuten', row: 'D (゛)', lookalikes: ['つ', 'ず', 'ぐ'] },
+      { id: 'h_de', char: 'で', romaji: 'de',  script: 'hiragana', category: 'dakuten', row: 'D (゛)', lookalikes: ['て', 'ど', 'ぞ'] },
+      { id: 'h_do', char: 'ど', romaji: 'do',  script: 'hiragana', category: 'dakuten', row: 'D (゛)', lookalikes: ['と', 'で', 'ご'] },
 
-      { id: 'k_ta', char: 'タ', romaji: 'ta',  script: 'katakana', row: 'T', lookalikes: ['ク', 'ヌ', 'ケ'] },
-      { id: 'k_chi',char: 'チ', romaji: 'chi', script: 'katakana', row: 'T', lookalikes: ['テ', 'ナ', 'キ'] },
-      { id: 'k_tsu',char: 'ツ', romaji: 'tsu', script: 'katakana', row: 'T', lookalikes: ['シ', 'ソ', 'ン'] },
-      { id: 'k_te', char: 'テ', romaji: 'te',  script: 'katakana', row: 'T', lookalikes: ['チ', 'ラ', 'キ'] },
-      { id: 'k_to', char: 'ト', romaji: 'to',  script: 'katakana', row: 'T', lookalikes: ['イ', 'ヒ', 'ノ'] },
+      { id: 'h_ba', char: 'ば', romaji: 'ba',  script: 'hiragana', category: 'dakuten', row: 'B (゛)', lookalikes: ['ぱ', 'は', 'ぼ'] },
+      { id: 'h_bi', char: 'び', romaji: 'bi',  script: 'hiragana', category: 'dakuten', row: 'B (゛)', lookalikes: ['ぴ', 'ひ', 'じ'] },
+      { id: 'h_bu', char: 'ぶ', romaji: 'bu',  script: 'hiragana', category: 'dakuten', row: 'B (゛)', lookalikes: ['ぷ', 'ふ', 'ぐ'] },
+      { id: 'h_be', char: 'べ', romaji: 'be',  script: 'hiragana', category: 'dakuten', row: 'B (゛)', lookalikes: ['ぺ', 'へ', 'ぐ'] },
+      { id: 'h_bo', char: 'ぼ', romaji: 'bo',  script: 'hiragana', category: 'dakuten', row: 'B (゛)', lookalikes: ['ぽ', 'ほ', 'ば'] },
 
-      { id: 'k_na', char: 'ナ', romaji: 'na',  script: 'katakana', row: 'N', lookalikes: ['メ', 'チ', 'オ'] },
-      { id: 'k_ni', char: 'ニ', romaji: 'ni',  script: 'katakana', row: 'N', lookalikes: ['エ', 'コ', 'ミ'] },
-      { id: 'k_nu', char: 'ヌ', romaji: 'nu',  script: 'katakana', row: 'N', lookalikes: ['ス', 'タ', 'メ'] },
-      { id: 'k_ne', char: 'ネ', romaji: 'ne',  script: 'katakana', row: 'N', lookalikes: ['ホ', 'オ', 'ヌ'] },
-      { id: 'k_no', char: 'ノ', romaji: 'no',  script: 'katakana', row: 'N', lookalikes: ['メ', 'ナ', 'ソ'] },
+      { id: 'h_pa', char: 'ぱ', romaji: 'pa',  script: 'hiragana', category: 'dakuten', row: 'P (゜)', lookalikes: ['ば', 'は', 'ぽ'] },
+      { id: 'h_pi', char: 'ぴ', romaji: 'pi',  script: 'hiragana', category: 'dakuten', row: 'P (゜)', lookalikes: ['び', 'ひ', 'ぷ'] },
+      { id: 'h_pu', char: 'ぷ', romaji: 'pu',  script: 'hiragana', category: 'dakuten', row: 'P (゜)', lookalikes: ['ぶ', 'ふ', 'ぴ'] },
+      { id: 'h_pe', char: 'ぺ', romaji: 'pe',  script: 'hiragana', category: 'dakuten', row: 'P (゜)', lookalikes: ['べ', 'へ', 'く'] },
+      { id: 'h_po', char: 'ぽ', romaji: 'po',  script: 'hiragana', category: 'dakuten', row: 'P (゜)', lookalikes: ['ぼ', 'ほ', 'ぱ'] },
 
-      { id: 'k_ha', char: 'ハ', romaji: 'ha',  script: 'katakana', row: 'H', lookalikes: ['イ', 'ル', 'ソ'] },
-      { id: 'k_hi', char: 'ヒ', romaji: 'hi',  script: 'katakana', row: 'H', lookalikes: ['セ', 'ト', 'レ'] },
-      { id: 'k_fu', char: 'フ', romaji: 'fu',  script: 'katakana', row: 'H', lookalikes: ['ワ', 'ウ', 'ラ'] },
-      { id: 'k_he', char: 'ヘ', romaji: 'he',  script: 'katakana', row: 'H', lookalikes: ['ハ', 'ク', 'ノ'] },
-      { id: 'k_ho', char: 'ホ', romaji: 'ho',  script: 'katakana', row: 'H', lookalikes: ['オ', 'ネ', 'テ'] },
+      // ================= HIRAGANA YŌON / COMBOS (33) =================
+      { id: 'h_kya', char: 'きゃ', romaji: 'kya', script: 'hiragana', category: 'yoon', row: 'K-Combo', lookalikes: ['ぎゃ', 'しゃ', 'きゅ'] },
+      { id: 'h_kyu', char: 'きゅ', romaji: 'kyu', script: 'hiragana', category: 'yoon', row: 'K-Combo', lookalikes: ['ぎゅ', 'しゅ', 'きょ'] },
+      { id: 'h_kyo', char: 'きょ', romaji: 'kyo', script: 'hiragana', category: 'yoon', row: 'K-Combo', lookalikes: ['ぎょ', 'しょ', 'きゃ'] },
 
-      { id: 'k_ma', char: 'マ', romaji: 'ma',  script: 'katakana', row: 'M', lookalikes: ['ア', 'ム', 'ス'] },
-      { id: 'k_mi', char: 'ミ', romaji: 'mi',  script: 'katakana', row: 'M', lookalikes: ['ニ', 'エ', 'シ'] },
-      { id: 'k_mu', char: 'ム', romaji: 'mu',  script: 'katakana', row: 'M', lookalikes: ['マ', 'モ', 'ラ'] },
-      { id: 'k_me', char: 'メ', romaji: 'me',  script: 'katakana', row: 'M', lookalikes: ['ノ', 'ナ', 'ヌ'] },
-      { id: 'k_mo', char: 'モ', romaji: 'mo',  script: 'katakana', row: 'M', lookalikes: ['ム', 'キ', 'テ'] },
+      { id: 'h_sha', char: 'しゃ', romaji: 'sha', script: 'hiragana', category: 'yoon', row: 'S-Combo', lookalikes: ['じゃ', 'ちゃ', 'しゅ'] },
+      { id: 'h_shu', char: 'しゅ', romaji: 'shu', script: 'hiragana', category: 'yoon', row: 'S-Combo', lookalikes: ['じゅ', 'ちゅ', 'しょ'] },
+      { id: 'h_sho', char: 'しょ', romaji: 'sho', script: 'hiragana', category: 'yoon', row: 'S-Combo', lookalikes: ['じょ', 'ちょ', 'しゃ'] },
 
-      { id: 'k_ya', char: 'ヤ', romaji: 'ya',  script: 'katakana', row: 'Y', lookalikes: ['カ', 'セ', 'ア'] },
-      { id: 'k_yu', char: 'ユ', romaji: 'yu',  script: 'katakana', row: 'Y', lookalikes: ['コ', 'エ', 'ヨ'] },
-      { id: 'k_yo', char: 'ヨ', romaji: 'yo',  script: 'katakana', row: 'Y', lookalikes: ['コ', 'ユ', 'ロ'] },
+      { id: 'h_cha', char: 'ちゃ', romaji: 'cha', script: 'hiragana', category: 'yoon', row: 'T-Combo', lookalikes: ['しゃ', 'にゃ', 'ちゅ'] },
+      { id: 'h_chu', char: 'ちゅ', romaji: 'chu', script: 'hiragana', category: 'yoon', row: 'T-Combo', lookalikes: ['しゅ', 'にゅ', 'ちょ'] },
+      { id: 'h_cho', char: 'ちょ', romaji: 'cho', script: 'hiragana', category: 'yoon', row: 'T-Combo', lookalikes: ['しょ', 'にょ', 'ちゃ'] },
 
-      { id: 'k_ra', char: 'ラ', romaji: 'ra',  script: 'katakana', row: 'R', lookalikes: ['フ', 'ウ', 'テ'] },
-      { id: 'k_ri', char: 'リ', romaji: 'ri',  script: 'katakana', row: 'R', lookalikes: ['ル', 'イ', 'ソ'] },
-      { id: 'k_ru', char: 'ル', romaji: 'ru',  script: 'katakana', row: 'R', lookalikes: ['リ', 'ハ', 'レ'] },
-      { id: 'k_re', char: 'レ', romaji: 're',  script: 'katakana', row: 'R', lookalikes: ['ル', 'ヒ', 'ン'] },
-      { id: 'k_ro', char: 'ロ', romaji: 'ro',  script: 'katakana', row: 'R', lookalikes: ['コ', 'ヨ', 'ユ'] },
+      { id: 'h_nya', char: 'にゃ', romaji: 'nya', script: 'hiragana', category: 'yoon', row: 'N-Combo', lookalikes: ['みゃ', 'りゃ', 'にゅ'] },
+      { id: 'h_nyu', char: 'にゅ', romaji: 'nyu', script: 'hiragana', category: 'yoon', row: 'N-Combo', lookalikes: ['みゅ', 'りゅ', 'にょ'] },
+      { id: 'h_nyo', char: 'にょ', romaji: 'nyo', script: 'hiragana', category: 'yoon', row: 'N-Combo', lookalikes: ['みょ', 'りょ', 'にゃ'] },
 
-      { id: 'k_wa', char: 'ワ', romaji: 'wa',  script: 'katakana', row: 'W', lookalikes: ['ウ', 'フ', 'ク'] },
-      { id: 'k_wo', char: 'ヲ', romaji: 'wo',  script: 'katakana', row: 'W', lookalikes: ['フ', 'ラ', 'テ'] },
-      { id: 'k_n',  char: 'ン', romaji: 'n',   script: 'katakana', row: 'W', lookalikes: ['ソ', 'シ', 'ツ'] },
+      { id: 'h_hya', char: 'ひゃ', romaji: 'hya', script: 'hiragana', category: 'yoon', row: 'H-Combo', lookalikes: ['びゃ', 'ぴゃ', 'ひゅ'] },
+      { id: 'h_hyu', char: 'ひゅ', romaji: 'hyu', script: 'hiragana', category: 'yoon', row: 'H-Combo', lookalikes: ['びゅ', 'ぴゅ', 'ひょ'] },
+      { id: 'h_hyo', char: 'ひょ', romaji: 'hyo', script: 'hiragana', category: 'yoon', row: 'H-Combo', lookalikes: ['びょ', 'ぴょ', 'ひゃ'] },
+
+      { id: 'h_mya', char: 'みゃ', romaji: 'mya', script: 'hiragana', category: 'yoon', row: 'M-Combo', lookalikes: ['にゃ', 'りゃ', 'みゅ'] },
+      { id: 'h_myu', char: 'みゅ', romaji: 'myu', script: 'hiragana', category: 'yoon', row: 'M-Combo', lookalikes: ['にゅ', 'りゅ', 'みょ'] },
+      { id: 'h_myo', char: 'みょ', romaji: 'myo', script: 'hiragana', category: 'yoon', row: 'M-Combo', lookalikes: ['にょ', 'りょ', 'みゃ'] },
+
+      { id: 'h_rya', char: 'りゃ', romaji: 'rya', script: 'hiragana', category: 'yoon', row: 'R-Combo', lookalikes: ['にゃ', 'みゃ', 'りゅ'] },
+      { id: 'h_ryu', char: 'りゅ', romaji: 'ryu', script: 'hiragana', category: 'yoon', row: 'R-Combo', lookalikes: ['にゅ', 'みゅ', 'りょ'] },
+      { id: 'h_ryo', char: 'りょ', romaji: 'ryo', script: 'hiragana', category: 'yoon', row: 'R-Combo', lookalikes: ['にょ', 'みょ', 'りゃ'] },
+
+      { id: 'h_gya', char: 'ぎゃ', romaji: 'gya', script: 'hiragana', category: 'yoon', row: 'G-Combo', lookalikes: ['きゃ', 'じゃ', 'ぎゅ'] },
+      { id: 'h_gyu', char: 'ぎゅ', romaji: 'gyu', script: 'hiragana', category: 'yoon', row: 'G-Combo', lookalikes: ['きゅ', 'じゅ', 'ぎょ'] },
+      { id: 'h_gyo', char: 'ぎょ', romaji: 'gyo', script: 'hiragana', category: 'yoon', row: 'G-Combo', lookalikes: ['きょ', 'じょ', 'ぎゃ'] },
+
+      { id: 'h_ja',  char: 'じゃ', romaji: 'ja',  script: 'hiragana', category: 'yoon', row: 'J-Combo', lookalikes: ['しゃ', 'ぎゃ', 'じゅ'] },
+      { id: 'h_ju',  char: 'じゅ', romaji: 'ju',  script: 'hiragana', category: 'yoon', row: 'J-Combo', lookalikes: ['しゅ', 'ぎゅ', 'じょ'] },
+      { id: 'h_jo',  char: 'じょ', romaji: 'jo',  script: 'hiragana', category: 'yoon', row: 'J-Combo', lookalikes: ['しょ', 'ぎょ', 'じゃ'] },
+
+      { id: 'h_bya', char: 'びゃ', romaji: 'bya', script: 'hiragana', category: 'yoon', row: 'B-Combo', lookalikes: ['ぴゃ', 'ひゃ', 'びゅ'] },
+      { id: 'h_byu', char: 'びゅ', romaji: 'byu', script: 'hiragana', category: 'yoon', row: 'B-Combo', lookalikes: ['ぴゅ', 'ひゅ', 'びょ'] },
+      { id: 'h_byo', char: 'びょ', romaji: 'byo', script: 'hiragana', category: 'yoon', row: 'B-Combo', lookalikes: ['ぴょ', 'ひょ', 'びゃ'] },
+
+      { id: 'h_pya', char: 'ぴゃ', romaji: 'pya', script: 'hiragana', category: 'yoon', row: 'P-Combo', lookalikes: ['びゃ', 'ひゃ', 'ぴゅ'] },
+      { id: 'h_pyu', char: 'ぴゅ', romaji: 'pyu', script: 'hiragana', category: 'yoon', row: 'P-Combo', lookalikes: ['びゅ', 'ひゅ', 'ぴょ'] },
+      { id: 'h_pyo', char: 'ぴょ', romaji: 'pyo', script: 'hiragana', category: 'yoon', row: 'P-Combo', lookalikes: ['びょ', 'ひょ', 'ぴゃ'] },
+
+      // ================= KATAKANA BASIC (46) =================
+      { id: 'k_a',  char: 'ア', romaji: 'a',   script: 'katakana', category: 'basic', row: 'Vowels', lookalikes: ['マ', 'ヤ', 'フ'] },
+      { id: 'k_i',  char: 'イ', romaji: 'i',   script: 'katakana', category: 'basic', row: 'Vowels', lookalikes: ['ト', 'リ', 'ハ'] },
+      { id: 'k_u',  char: 'ウ', romaji: 'u',   script: 'katakana', category: 'basic', row: 'Vowels', lookalikes: ['ワ', 'フ', 'ラ'] },
+      { id: 'k_e',  char: 'エ', romaji: 'e',   script: 'katakana', category: 'basic', row: 'Vowels', lookalikes: ['ユ', 'コ', 'ニ'] },
+      { id: 'k_o',  char: 'オ', romaji: 'o',   script: 'katakana', category: 'basic', row: 'Vowels', lookalikes: ['ホ', 'ナ', 'チ'] },
+
+      { id: 'k_ka', char: 'カ', romaji: 'ka',  script: 'katakana', category: 'basic', row: 'K', lookalikes: ['ガ', 'ヤ', 'ク'] },
+      { id: 'k_ki', char: 'キ', romaji: 'ki',  script: 'katakana', category: 'basic', row: 'K', lookalikes: ['ギ', 'サ', 'チ'] },
+      { id: 'k_ku', char: 'ク', romaji: 'ku',  script: 'katakana', category: 'basic', row: 'K', lookalikes: ['グ', 'ケ', 'タ'] },
+      { id: 'k_ke', char: 'ケ', romaji: 'ke',  script: 'katakana', category: 'basic', row: 'K', lookalikes: ['ゲ', 'ク', 'タ'] },
+      { id: 'k_ko', char: 'コ', romaji: 'ko',  script: 'katakana', category: 'basic', row: 'K', lookalikes: ['ゴ', 'ユ', 'ヨ'] },
+
+      { id: 'k_sa', char: 'サ', romaji: 'sa',  script: 'katakana', category: 'basic', row: 'S', lookalikes: ['ザ', 'セ', 'キ'] },
+      { id: 'k_shi',char: 'シ', romaji: 'shi', script: 'katakana', category: 'basic', row: 'S', lookalikes: ['ジ', 'ツ', 'ン', 'ソ'] },
+      { id: 'k_su', char: 'ス', romaji: 'su',  script: 'katakana', category: 'basic', row: 'S', lookalikes: ['ズ', 'ヌ', 'マ'] },
+      { id: 'k_se', char: 'セ', romaji: 'se',  script: 'katakana', category: 'basic', row: 'S', lookalikes: ['ゼ', 'サ', 'ヤ'] },
+      { id: 'k_so', char: 'ソ', romaji: 'so',  script: 'katakana', category: 'basic', row: 'S', lookalikes: ['ゾ', 'ン', 'ツ', 'シ'] },
+
+      { id: 'k_ta', char: 'タ', romaji: 'ta',  script: 'katakana', category: 'basic', row: 'T', lookalikes: ['ダ', 'ク', 'ヌ'] },
+      { id: 'k_chi',char: 'チ', romaji: 'chi', script: 'katakana', category: 'basic', row: 'T', lookalikes: ['ヂ', 'テ', 'ナ'] },
+      { id: 'k_tsu',char: 'ツ', romaji: 'tsu', script: 'katakana', category: 'basic', row: 'T', lookalikes: ['ヅ', 'シ', 'ソ', 'ン'] },
+      { id: 'k_te', char: 'テ', romaji: 'te',  script: 'katakana', category: 'basic', row: 'T', lookalikes: ['デ', 'チ', 'ラ'] },
+      { id: 'k_to', char: 'ト', romaji: 'to',  script: 'katakana', category: 'basic', row: 'T', lookalikes: ['ド', 'イ', 'ヒ'] },
+
+      { id: 'k_na', char: 'ナ', romaji: 'na',  script: 'katakana', category: 'basic', row: 'N', lookalikes: ['メ', 'チ', 'オ'] },
+      { id: 'k_ni', char: 'ニ', romaji: 'ni',  script: 'katakana', category: 'basic', row: 'N', lookalikes: ['エ', 'コ', 'ミ'] },
+      { id: 'k_nu', char: 'ヌ', romaji: 'nu',  script: 'katakana', category: 'basic', row: 'N', lookalikes: ['ス', 'タ', 'メ'] },
+      { id: 'k_ne', char: 'ネ', romaji: 'ne',  script: 'katakana', category: 'basic', row: 'N', lookalikes: ['ホ', 'オ', 'ヌ'] },
+      { id: 'k_no', char: 'ノ', romaji: 'no',  script: 'katakana', category: 'basic', row: 'N', lookalikes: ['メ', 'ナ', 'ソ'] },
+
+      { id: 'k_ha', char: 'ハ', romaji: 'ha',  script: 'katakana', category: 'basic', row: 'H', lookalikes: ['バ', 'パ', 'イ'] },
+      { id: 'k_hi', char: 'ヒ', romaji: 'hi',  script: 'katakana', category: 'basic', row: 'H', lookalikes: ['ビ', 'ピ', 'セ'] },
+      { id: 'k_fu', char: 'フ', romaji: 'fu',  script: 'katakana', category: 'basic', row: 'H', lookalikes: ['ブ', 'プ', 'ワ'] },
+      { id: 'k_he', char: 'ヘ', romaji: 'he',  script: 'katakana', category: 'basic', row: 'H', lookalikes: ['ベ', 'ペ', 'ハ'] },
+      { id: 'k_ho', char: 'ホ', romaji: 'ho',  script: 'katakana', category: 'basic', row: 'H', lookalikes: ['ボ', 'ポ', 'オ'] },
+
+      { id: 'k_ma', char: 'マ', romaji: 'ma',  script: 'katakana', category: 'basic', row: 'M', lookalikes: ['ア', 'ム', 'ス'] },
+      { id: 'k_mi', char: 'ミ', romaji: 'mi',  script: 'katakana', category: 'basic', row: 'M', lookalikes: ['ニ', 'エ', 'シ'] },
+      { id: 'k_mu', char: 'ム', romaji: 'mu',  script: 'katakana', category: 'basic', row: 'M', lookalikes: ['マ', 'モ', 'ラ'] },
+      { id: 'k_me', char: 'メ', romaji: 'me',  script: 'katakana', category: 'basic', row: 'M', lookalikes: ['ノ', 'ナ', 'ヌ'] },
+      { id: 'k_mo', char: 'モ', romaji: 'mo',  script: 'katakana', category: 'basic', row: 'M', lookalikes: ['ム', 'キ', 'テ'] },
+
+      { id: 'k_ya', char: 'ヤ', romaji: 'ya',  script: 'katakana', category: 'basic', row: 'Y', lookalikes: ['カ', 'セ', 'ア'] },
+      { id: 'k_yu', char: 'ユ', romaji: 'yu',  script: 'katakana', category: 'basic', row: 'Y', lookalikes: ['コ', 'エ', 'ヨ'] },
+      { id: 'k_yo', char: 'ヨ', romaji: 'yo',  script: 'katakana', category: 'basic', row: 'Y', lookalikes: ['コ', 'ユ', 'ロ'] },
+
+      { id: 'k_ra', char: 'ラ', romaji: 'ra',  script: 'katakana', category: 'basic', row: 'R', lookalikes: ['フ', 'ウ', 'テ'] },
+      { id: 'k_ri', char: 'リ', romaji: 'ri',  script: 'katakana', category: 'basic', row: 'R', lookalikes: ['ル', 'イ', 'ソ'] },
+      { id: 'k_ru', char: 'ル', romaji: 'ru',  script: 'katakana', category: 'basic', row: 'R', lookalikes: ['リ', 'ハ', 'レ'] },
+      { id: 'k_re', char: 'レ', romaji: 're',  script: 'katakana', category: 'basic', row: 'R', lookalikes: ['ル', 'ヒ', 'ン'] },
+      { id: 'k_ro', char: 'ロ', romaji: 'ro',  script: 'katakana', category: 'basic', row: 'R', lookalikes: ['コ', 'ヨ', 'ユ'] },
+
+      { id: 'k_wa', char: 'ワ', romaji: 'wa',  script: 'katakana', category: 'basic', row: 'W', lookalikes: ['ウ', 'フ', 'ク'] },
+      { id: 'k_wo', char: 'ヲ', romaji: 'wo',  script: 'katakana', category: 'basic', row: 'W', lookalikes: ['フ', 'ラ', 'テ'] },
+      { id: 'k_n',  char: 'ン', romaji: 'n',   script: 'katakana', category: 'basic', row: 'W', lookalikes: ['ソ', 'シ', 'ツ'] },
+
+      // ================= KATAKANA DAKUTEN & HANDAKUTEN (25) =================
+      { id: 'k_ga', char: 'ガ', romaji: 'ga',  script: 'katakana', category: 'dakuten', row: 'G (゛)', lookalikes: ['カ', 'ザ', 'ダ'] },
+      { id: 'k_gi', char: 'ギ', romaji: 'gi',  script: 'katakana', category: 'dakuten', row: 'G (゛)', lookalikes: ['キ', 'ザ', 'ヂ'] },
+      { id: 'k_gu', char: 'グ', romaji: 'gu',  script: 'katakana', category: 'dakuten', row: 'G (゛)', lookalikes: ['ク', 'ゲ', 'ダ'] },
+      { id: 'k_ge', char: 'ゲ', romaji: 'ge',  script: 'katakana', category: 'dakuten', row: 'G (゛)', lookalikes: ['ケ', 'グ', 'ダ'] },
+      { id: 'k_go', char: 'ゴ', romaji: 'go',  script: 'katakana', category: 'dakuten', row: 'G (゛)', lookalikes: ['コ', 'ゾ', 'ド'] },
+
+      { id: 'k_za', char: 'ザ', romaji: 'za',  script: 'katakana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['サ', 'ゼ', 'ギ'] },
+      { id: 'k_ji', char: 'ジ', romaji: 'ji',  script: 'katakana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['シ', 'ヅ', 'ゾ', 'ヂ'] },
+      { id: 'k_zu', char: 'ズ', romaji: 'zu',  script: 'katakana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['ス', 'ヅ', 'グ'] },
+      { id: 'k_ze', char: 'ゼ', romaji: 'ze',  script: 'katakana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['セ', 'ザ', 'ビ'] },
+      { id: 'k_zo', char: 'ゾ', romaji: 'zo',  script: 'katakana', category: 'dakuten', row: 'Z (゛)', lookalikes: ['ソ', 'ジ', 'ヅ', 'ダ'] },
+
+      { id: 'k_da', char: 'ダ', romaji: 'da',  script: 'katakana', category: 'dakuten', row: 'D (゛)', lookalikes: ['タ', 'グ', 'ゲ'] },
+      { id: 'k_dji',char: 'ヂ', romaji: 'ji (dji)', script: 'katakana', category: 'dakuten', row: 'D (゛)', lookalikes: ['チ', 'ジ', 'デ'] },
+      { id: 'k_dzu',char: 'ヅ', romaji: 'zu (dzu)', script: 'katakana', category: 'dakuten', row: 'D (゛)', lookalikes: ['ツ', 'ジ', 'ゾ', 'ズ'] },
+      { id: 'k_de', char: 'デ', romaji: 'de',  script: 'katakana', category: 'dakuten', row: 'D (゛)', lookalikes: ['テ', 'ヂ', 'ド'] },
+      { id: 'k_do', char: 'ド', romaji: 'do',  script: 'katakana', category: 'dakuten', row: 'D (゛)', lookalikes: ['ト', 'デ', 'ゴ'] },
+
+      { id: 'k_ba', char: 'バ', romaji: 'ba',  script: 'katakana', category: 'dakuten', row: 'B (゛)', lookalikes: ['パ', 'ハ', 'ボ'] },
+      { id: 'k_bi', char: 'ビ', romaji: 'bi',  script: 'katakana', category: 'dakuten', row: 'B (゛)', lookalikes: ['ピ', 'ヒ', 'ゼ'] },
+      { id: 'k_bu', char: 'ブ', romaji: 'bu',  script: 'katakana', category: 'dakuten', row: 'B (゛)', lookalikes: ['プ', 'フ', 'グ'] },
+      { id: 'k_be', char: 'ベ', romaji: 'be',  script: 'katakana', category: 'dakuten', row: 'B (゛)', lookalikes: ['ペ', 'ヘ', 'バ'] },
+      { id: 'k_bo', char: 'ボ', romaji: 'bo',  script: 'katakana', category: 'dakuten', row: 'B (゛)', lookalikes: ['ポ', 'ホ', 'バ'] },
+
+      { id: 'k_pa', char: 'パ', romaji: 'pa',  script: 'katakana', category: 'dakuten', row: 'P (゜)', lookalikes: ['バ', 'ハ', 'ポ'] },
+      { id: 'k_pi', char: 'ピ', romaji: 'pi',  script: 'katakana', category: 'dakuten', row: 'P (゜)', lookalikes: ['ビ', 'ヒ', 'プ'] },
+      { id: 'k_pu', char: 'プ', romaji: 'pu',  script: 'katakana', category: 'dakuten', row: 'P (゜)', lookalikes: ['ブ', 'フ', 'ピ'] },
+      { id: 'k_pe', char: 'ペ', romaji: 'pe',  script: 'katakana', category: 'dakuten', row: 'P (゜)', lookalikes: ['ベ', 'ヘ', 'パ'] },
+      { id: 'k_po', char: 'ポ', romaji: 'po',  script: 'katakana', category: 'dakuten', row: 'P (゜)', lookalikes: ['ボ', 'ホ', 'パ'] },
+
+      // ================= KATAKANA YŌON / COMBOS (33) =================
+      { id: 'k_kya', char: 'キャ', romaji: 'kya', script: 'katakana', category: 'yoon', row: 'K-Combo', lookalikes: ['ギャ', 'シャ', 'キュ'] },
+      { id: 'k_kyu', char: 'キュ', romaji: 'kyu', script: 'katakana', category: 'yoon', row: 'K-Combo', lookalikes: ['ギュ', 'シュ', 'キョ'] },
+      { id: 'k_kyo', char: 'キョ', romaji: 'kyo', script: 'katakana', category: 'yoon', row: 'K-Combo', lookalikes: ['ギョ', 'ショ', 'キャ'] },
+
+      { id: 'k_sha', char: 'シャ', romaji: 'sha', script: 'katakana', category: 'yoon', row: 'S-Combo', lookalikes: ['ジャ', 'チャ', 'シュ'] },
+      { id: 'k_shu', char: 'シュ', romaji: 'shu', script: 'katakana', category: 'yoon', row: 'S-Combo', lookalikes: ['ジュ', 'チュ', 'ショ'] },
+      { id: 'k_sho', char: 'ショ', romaji: 'sho', script: 'katakana', category: 'yoon', row: 'S-Combo', lookalikes: ['ジョ', 'チョ', 'シャ'] },
+
+      { id: 'k_cha', char: 'チャ', romaji: 'cha', script: 'katakana', category: 'yoon', row: 'T-Combo', lookalikes: ['シャ', 'ニャ', 'チュ'] },
+      { id: 'k_chu', char: 'チュ', romaji: 'chu', script: 'katakana', category: 'yoon', row: 'T-Combo', lookalikes: ['シュ', 'ニュ', 'チョ'] },
+      { id: 'k_cho', char: 'チョ', romaji: 'cho', script: 'katakana', category: 'yoon', row: 'T-Combo', lookalikes: ['ショ', 'ニョ', 'チャ'] },
+
+      { id: 'k_nya', char: 'ニャ', romaji: 'nya', script: 'katakana', category: 'yoon', row: 'N-Combo', lookalikes: ['ミャ', 'リャ', 'ニュ'] },
+      { id: 'k_nyu', char: 'ニュ', romaji: 'nyu', script: 'katakana', category: 'yoon', row: 'N-Combo', lookalikes: ['ミュ', 'リュ', 'ニョ'] },
+      { id: 'k_nyo', char: 'ニョ', romaji: 'nyo', script: 'katakana', category: 'yoon', row: 'N-Combo', lookalikes: ['ミョ', 'リョ', 'ニャ'] },
+
+      { id: 'k_hya', char: 'ヒャ', romaji: 'hya', script: 'katakana', category: 'yoon', row: 'H-Combo', lookalikes: ['ビャ', 'ピャ', 'ヒュ'] },
+      { id: 'k_hyu', char: 'ヒュ', romaji: 'hyu', script: 'katakana', category: 'yoon', row: 'H-Combo', lookalikes: ['ビュ', 'ピュ', 'ヒョ'] },
+      { id: 'k_hyo', char: 'ヒョ', romaji: 'hyo', script: 'katakana', category: 'yoon', row: 'H-Combo', lookalikes: ['ビョ', 'ピョ', 'ヒャ'] },
+
+      { id: 'k_mya', char: 'ミャ', romaji: 'mya', script: 'katakana', category: 'yoon', row: 'M-Combo', lookalikes: ['ニャ', 'リャ', 'ミュ'] },
+      { id: 'k_myu', char: 'ミュ', romaji: 'myu', script: 'katakana', category: 'yoon', row: 'M-Combo', lookalikes: ['ニュ', 'リュ', 'ミョ'] },
+      { id: 'k_myo', char: 'ミョ', romaji: 'myo', script: 'katakana', category: 'yoon', row: 'M-Combo', lookalikes: ['ニョ', 'リョ', 'ミャ'] },
+
+      { id: 'k_rya', char: 'リャ', romaji: 'rya', script: 'katakana', category: 'yoon', row: 'R-Combo', lookalikes: ['ニャ', 'ミャ', 'リュ'] },
+      { id: 'k_ryu', char: 'リュ', romaji: 'ryu', script: 'katakana', category: 'yoon', row: 'R-Combo', lookalikes: ['ニュ', 'ミュ', 'リョ'] },
+      { id: 'k_ryo', char: 'リョ', romaji: 'ryo', script: 'katakana', category: 'yoon', row: 'R-Combo', lookalikes: ['ニョ', 'ミョ', 'リャ'] },
+
+      { id: 'k_gya', char: 'ギャ', romaji: 'gya', script: 'katakana', category: 'yoon', row: 'G-Combo', lookalikes: ['キャ', 'ジャ', 'ギュ'] },
+      { id: 'k_gyu', char: 'ギュ', romaji: 'gyu', script: 'katakana', category: 'yoon', row: 'G-Combo', lookalikes: ['キュ', 'ジュ', 'ギョ'] },
+      { id: 'k_gyo', char: 'ギョ', romaji: 'gyo', script: 'katakana', category: 'yoon', row: 'G-Combo', lookalikes: ['キョ', 'ジョ', 'ギャ'] },
+
+      { id: 'k_ja',  char: 'ジャ', romaji: 'ja',  script: 'katakana', category: 'yoon', row: 'J-Combo', lookalikes: ['シャ', 'ギャ', 'ジュ'] },
+      { id: 'k_ju',  char: 'ジュ', romaji: 'ju',  script: 'katakana', category: 'yoon', row: 'J-Combo', lookalikes: ['シュ', 'ギュ', 'ジョ'] },
+      { id: 'k_jo',  char: 'ジョ', romaji: 'jo',  script: 'katakana', category: 'yoon', row: 'J-Combo', lookalikes: ['ショ', 'ギョ', 'ジャ'] },
+
+      { id: 'k_bya', char: 'ビャ', romaji: 'bya', script: 'katakana', category: 'yoon', row: 'B-Combo', lookalikes: ['ピャ', 'ヒャ', 'ビュ'] },
+      { id: 'k_byu', char: 'ビュ', romaji: 'byu', script: 'katakana', category: 'yoon', row: 'B-Combo', lookalikes: ['ピュ', 'ヒュ', 'ビョ'] },
+      { id: 'k_byo', char: 'ビョ', romaji: 'byo', script: 'katakana', category: 'yoon', row: 'B-Combo', lookalikes: ['ピョ', 'ヒョ', 'ビャ'] },
+
+      { id: 'k_pya', char: 'ピャ', romaji: 'pya', script: 'katakana', category: 'yoon', row: 'P-Combo', lookalikes: ['ビャ', 'ヒャ', 'ピュ'] },
+      { id: 'k_pyu', char: 'ピュ', romaji: 'pyu', script: 'katakana', category: 'yoon', row: 'P-Combo', lookalikes: ['ビュ', 'ヒュ', 'ピョ'] },
+      { id: 'k_pyo', char: 'ピョ', romaji: 'pyo', script: 'katakana', category: 'yoon', row: 'P-Combo', lookalikes: ['ビョ', 'ヒョ', 'ピャ'] },
     ];
 
-    // Real Japanese Vocabulary Milestones Unlocked by Character Mastery
+    // Real Japanese Vocabulary Milestones (Basic + Dakuten + Yōon)
     const REAL_WORDS = [
       { word: 'あい', romaji: 'ai', meaning: 'Love', req: ['h_a', 'h_i'] },
       { word: 'すし', romaji: 'sushi', meaning: 'Sushi', req: ['h_su', 'h_shi'] },
       { word: 'ねこ', romaji: 'neko', meaning: 'Cat', req: ['h_ne', 'h_ko'] },
       { word: 'いぬ', romaji: 'inu', meaning: 'Dog', req: ['h_i', 'h_nu'] },
-      { word: 'さくら', romaji: 'sakura', meaning: 'Cherry Blossom', req: ['h_sa', 'h_ku', 'h_ra'] },
+      { word: 'りんご', romaji: 'ringo', meaning: 'Apple', req: ['h_ri', 'h_n', 'h_go'] },
+      { word: 'じかん', romaji: 'jikan', meaning: 'Time', req: ['h_ji', 'h_ka', 'h_n'] },
+      { word: 'おちゃ', romaji: 'ocha', meaning: 'Green Tea', req: ['h_o', 'h_cha'] },
+      { word: 'しゃしん', romaji: 'shashin', meaning: 'Photo', req: ['h_sha', 'h_shi', 'h_n'] },
+      { word: 'ぎゅうにゅう', romaji: 'gyuunyuu', meaning: 'Milk', req: ['h_gyu', 'h_u', 'h_nyu'] },
       { word: 'ありがとう', romaji: 'arigatou', meaning: 'Thank You', req: ['h_a', 'h_ri', 'h_ka', 'h_to', 'h_u'] },
       { word: 'カメラ', romaji: 'kamera', meaning: 'Camera', req: ['k_ka', 'k_me', 'k_ra'] },
       { word: 'トイレ', romaji: 'toire', meaning: 'Restroom', req: ['k_to', 'k_i', 'k_re'] },
       { word: 'ラーメン', romaji: 'raamen', meaning: 'Ramen', req: ['k_ra', 'k_me', 'k_n'] },
       { word: 'アニメ', romaji: 'anime', meaning: 'Anime', req: ['k_a', 'k_ni', 'k_me'] },
+      { word: 'ジュース', romaji: 'juusu', meaning: 'Juice', req: ['k_ju', 'k_su'] },
+      { word: 'チョコレート', romaji: 'chokoreeto', meaning: 'Chocolate', req: ['k_cho', 'k_ko', 'k_re', 'k_to'] },
     ];
 
     /**
@@ -679,8 +851,8 @@
       stats: {}, // { [id]: { attempts, correct, streak, mastery, bestMs } }
       xp: 0,
       dailyStreak: 0,
-      shields: 1, // Start with 1 courtesy Streak Freeze Shield
-      lastActiveDate: null, // YYYY-MM-DD
+      shields: 1,
+      lastActiveDate: null,
       todayDate: null,
       todayCorrect: 0,
       dailyGoalClaimed: false,
@@ -688,10 +860,13 @@
       bountyStreak: 0,
       bountyClaimed: false,
       script: 'hiragana',
+      category: 'all', // 'basic' | 'dakuten' | 'yoon' | 'all'
       mode: 'char-to-romaji',
+      weakOnly: false,
       progressiveUnlock: true,
-      unlockedRowsCount: { hiragana: 2, katakana: 2 }, // Starts with Vowels + K
+      unlockedRowsCount: { hiragana: 2, katakana: 2 },
       mapScript: 'hiragana',
+      mapCategory: 'all',
       // Ephemeral session state
       speedCombo: 0,
       sessionCorrectCounter: 0,
@@ -745,10 +920,13 @@
           bountyStreak: state.bountyStreak,
           bountyClaimed: state.bountyClaimed,
           script: state.script,
+          category: state.category,
           mode: state.mode,
+          weakOnly: state.weakOnly,
           progressiveUnlock: state.progressiveUnlock,
           unlockedRowsCount: state.unlockedRowsCount,
           mapScript: state.mapScript,
+          mapCategory: state.mapCategory,
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
       } catch (e) {
@@ -763,7 +941,7 @@
 
     function encodeBackupCode() {
       const payload = {
-        v: 1,
+        v: 2,
         stats: state.stats,
         xp: state.xp,
         dailyStreak: state.dailyStreak,
@@ -776,10 +954,12 @@
         bountyStreak: state.bountyStreak,
         bountyClaimed: state.bountyClaimed,
         script: state.script,
+        category: state.category,
         mode: state.mode,
         progressiveUnlock: state.progressiveUnlock,
         unlockedRowsCount: state.unlockedRowsCount,
         mapScript: state.mapScript,
+        mapCategory: state.mapCategory,
       };
       const jsonStr = JSON.stringify(payload);
       const utf8Bytes = new TextEncoder().encode(jsonStr);
@@ -864,6 +1044,7 @@
         state.bountyStreak = Number(parsed.bountyStreak) || 0;
         state.bountyClaimed = Boolean(parsed.bountyClaimed);
         if (parsed.script) state.script = parsed.script;
+        if (parsed.category) state.category = parsed.category;
         if (parsed.mode) state.mode = parsed.mode;
         if (typeof parsed.progressiveUnlock === 'boolean') state.progressiveUnlock = parsed.progressiveUnlock;
         if (parsed.unlockedRowsCount && typeof parsed.unlockedRowsCount === 'object') {
@@ -873,6 +1054,7 @@
           };
         }
         if (parsed.mapScript) state.mapScript = parsed.mapScript;
+        if (parsed.mapCategory) state.mapCategory = parsed.mapCategory;
 
         handleDailyRollover();
         saveState();
@@ -930,7 +1112,7 @@
         });
         state.bountyCharId = practiced[0].id;
       } else {
-        const classics = ['h_nu', 'h_me', 'h_ru', 'k_shi', 'k_tsu', 'k_so', 'k_n'];
+        const classics = ['h_nu', 'h_me', 'h_ru', 'h_ga', 'h_sha', 'k_shi', 'k_tsu', 'k_so', 'k_n', 'k_ja'];
         state.bountyCharId = classics[Math.floor(Math.random() * classics.length)];
       }
     }
@@ -1023,26 +1205,50 @@
     /**
      * 5. ADAPTIVE POOL, PROGRESSIVE ROW UNLOCKS & QUESTION GENERATOR
      */
-    function getUnlockedPoolForScript(scriptName) {
-      const all = KANA_DATA.filter(k => k.script === scriptName);
-      if (!state.progressiveUnlock) return all;
+    function getUnlockedPoolForScript(scriptName, categoryFilter = state.category) {
+      const byScript = KANA_DATA.filter(k => k.script === scriptName);
+      const byCat = categoryFilter === 'all'
+        ? byScript
+        : byScript.filter(k => k.category === categoryFilter);
+
+      if (!state.progressiveUnlock) return byCat;
+
+      // Progressive row gating applies to Basic rows; Dakuten & Yōon are open whenever selected
       const count = state.unlockedRowsCount[scriptName] || 2;
-      const allowedRows = ROWS.slice(0, count);
-      return all.filter(k => allowedRows.includes(k.row));
+      const allowedBasicRows = ROWS.slice(0, count);
+      const filtered = byCat.filter(k => k.category !== 'basic' || allowedBasicRows.includes(k.row));
+      return filtered.length > 0 ? filtered : byCat;
     }
 
     function getActivePool() {
       if (state.bossActive) {
-        // Boss Battle isolates lowest-accuracy / lookalike characters
-        const all = KANA_DATA.filter(k => state.script === 'mixed' ? true : k.script === state.script);
+        // Boss Battle isolates lowest-accuracy / lookalike characters within active script & category
+        const all = KANA_DATA.filter(k =>
+          (state.script === 'mixed' || k.script === state.script) &&
+          (state.category === 'all' || k.category === state.category)
+        );
         const sorted = [...all].sort((a, b) => getAdaptiveWeight(b) - getAdaptiveWeight(a));
         return sorted.slice(0, 8);
       }
 
-      if (state.script === 'mixed') {
-        return [...getUnlockedPoolForScript('hiragana'), ...getUnlockedPoolForScript('katakana')];
+      let pool = state.script === 'mixed'
+        ? [
+            ...getUnlockedPoolForScript('hiragana', state.category),
+            ...getUnlockedPoolForScript('katakana', state.category),
+          ]
+        : getUnlockedPoolForScript(state.script, state.category);
+
+      if (state.weakOnly) {
+        const weak = pool.filter(k => {
+          const s = getCharStat(k.id);
+          return s.attempts > 0 && s.mastery < 0.75;
+        });
+        if (weak.length > 0) return weak;
       }
-      return getUnlockedPoolForScript(state.script);
+
+      return pool;
+    }
+      return getUnlockedPoolForScript(state.script, state.category);
     }
 
     function getAdaptiveWeight(charObj) {
@@ -1060,8 +1266,8 @@
       const currentRowsCount = state.unlockedRowsCount[scriptName] || 2;
       if (currentRowsCount >= ROWS.length) return;
 
-      const unlockedChars = getUnlockedPoolForScript(scriptName);
-      const avgMastery = unlockedChars.reduce((sum, k) => sum + getCharStat(k.id).mastery, 0) / unlockedChars.length;
+      const unlockedBasicChars = getUnlockedPoolForScript(scriptName, 'basic');
+      const avgMastery = unlockedBasicChars.reduce((sum, k) => sum + getCharStat(k.id).mastery, 0) / unlockedBasicChars.length;
 
       if (avgMastery >= 0.75) {
         state.unlockedRowsCount[scriptName] = currentRowsCount + 1;
@@ -1098,12 +1304,13 @@
         }
       }
 
-      // Smart distractors prioritizing visual lookalikes in the same script
+      // Smart distractors prioritizing visual lookalikes & same category (e.g., Yōon vs Yōon)
       const sameScript = KANA_DATA.filter(k => k.script === chosen.script && k.id !== chosen.id && k.romaji !== chosen.romaji);
       const lookalikes = sameScript.filter(k => chosen.lookalikes.includes(k.char)).sort(() => Math.random() - 0.5);
-      const others = sameScript.filter(k => !chosen.lookalikes.includes(k.char)).sort(() => Math.random() - 0.5);
+      const sameCategory = sameScript.filter(k => k.category === chosen.category && !chosen.lookalikes.includes(k.char)).sort(() => Math.random() - 0.5);
+      const others = sameScript.filter(k => k.category !== chosen.category && !chosen.lookalikes.includes(k.char)).sort(() => Math.random() - 0.5);
 
-      const distractors = [...lookalikes, ...others].slice(0, 3);
+      const distractors = [...lookalikes, ...sameCategory, ...others].slice(0, 3);
       state.currentTarget = chosen;
       state.currentChoices = [...distractors, chosen].sort(() => Math.random() - 0.5);
       state.answered = false;
@@ -1267,11 +1474,11 @@
       document.querySelectorAll('.choice-btn').forEach(btn => {
         btn.disabled = true;
         const id = btn.dataset.id;
-        const textStyle = state.mode === 'romaji-to-char' ? 'font-jp text-4xl font-bold' : 'font-sans text-2xl font-extrabold';
+        const textStyle = state.mode === 'romaji-to-char' ? 'font-jp text-2xl sm:text-3xl font-bold' : 'font-sans text-xl font-extrabold';
         if (id === target.id) {
-          btn.className = `choice-btn h-20 rounded-2xl border-2 border-emerald-500 bg-emerald-600 text-white shadow-duo-green flex items-center justify-center ${textStyle}`;
+          btn.className = `choice-btn rounded-xl border-2 border-emerald-500 bg-emerald-600 text-white shadow-duo-green flex items-center justify-center ${textStyle}`;
         } else if (id === selectedOption.id && !isCorrect) {
-          btn.className = `choice-btn h-20 rounded-2xl border-2 border-rose-500 bg-rose-600 text-white shadow-duo-red flex items-center justify-center ${textStyle}`;
+          btn.className = `choice-btn rounded-xl border-2 border-rose-500 bg-rose-600 text-white shadow-duo-red flex items-center justify-center ${textStyle}`;
         } else {
           btn.classList.add('opacity-35');
         }
@@ -1290,13 +1497,9 @@
         card.classList.add('animate-shake');
 
         const drawer = document.getElementById('feedback-drawer');
-        drawer.className = 'rounded-3xl p-4 border-2 border-rose-500/40 bg-rose-950/60 text-rose-100 animate-pop';
         document.getElementById('feedback-title').textContent = `Missed! ${target.char} = "${target.romaji}"`;
         document.getElementById('feedback-detail').textContent =
           `You tapped "${selectedOption.romaji}" (${selectedOption.char}). We'll drill ${target.char} again soon.`;
-
-        const nextBtn = document.getElementById('next-btn');
-        nextBtn.className = 'btn-tactile w-full py-3 rounded-2xl font-extrabold text-xs tracking-wide uppercase bg-rose-600 text-white shadow-duo-red';
         drawer.classList.remove('hidden');
       }
     }
@@ -1332,17 +1535,33 @@
     function updateControlPills() {
       document.querySelectorAll('.script-btn').forEach(btn => {
         const active = btn.dataset.script === state.script;
-        btn.className = `script-btn flex-1 py-2 rounded-xl transition ${
+        btn.className = `script-btn flex-1 py-1.5 rounded-lg transition ${
           active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'
         }`;
       });
 
       document.querySelectorAll('.mode-btn').forEach(btn => {
         const active = btn.dataset.mode === state.mode;
-        btn.className = `mode-btn flex-1 py-2 rounded-xl transition ${
+        btn.className = `mode-btn flex-1 py-1.5 rounded-lg transition ${
           active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'
         }`;
       });
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.dataset.cat === state.category;
+        btn.className = `cat-btn py-1 rounded-lg transition ${
+          active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'
+        }`;
+      });
+
+      const weakBtn = document.getElementById('weak-only-btn');
+      if (weakBtn) {
+        weakBtn.className = `col-span-2 rounded-xl text-[10px] font-extrabold flex flex-col items-center justify-center leading-tight transition border ${
+          state.weakOnly
+            ? 'bg-rose-600/25 border-rose-500 text-rose-300'
+            : 'bg-dojo-card border-dojo-border text-slate-400'
+        }`;
+      }
 
       // Progressive Unlock Switch
       const toggle = document.getElementById('progressive-toggle');
@@ -1363,33 +1582,34 @@
       const masteryPct = Math.round(stat.mastery * 100);
 
       const card = document.getElementById('flashcard');
-      card.className = `relative bg-dojo-card rounded-3xl border-2 p-4 shadow-lg flex flex-col items-center justify-between min-h-[245px] animate-pop overflow-hidden ${
+      card.className = `relative bg-dojo-card rounded-2xl border-2 shadow-lg items-center animate-pop overflow-hidden ${
         tier === 'gold' ? 'tier-gold' : tier === 'silver' ? 'tier-silver' : tier === 'bronze' ? 'tier-bronze' : 'border-dojo-border'
       }`;
 
       const badge = document.getElementById('card-badge');
       const badgeMap = {
-        gold: ['GOLD MASTER', 'bg-amber-400/20 text-amber-300'],
-        silver: ['SILVER TIER', 'bg-slate-300/20 text-slate-200'],
-        bronze: ['BRONZE TIER', 'bg-amber-700/30 text-amber-300'],
+        gold: ['GOLD', 'bg-amber-400/20 text-amber-300'],
+        silver: ['SILVER', 'bg-slate-300/20 text-slate-200'],
+        bronze: ['BRONZE', 'bg-amber-700/30 text-amber-300'],
         unseen: ['NEW', 'bg-indigo-500/20 text-indigo-300'],
       };
       badge.textContent = badgeMap[tier][0];
-      badge.className = `text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full ${badgeMap[tier][1]}`;
+      badge.className = `text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${badgeMap[tier][1]}`;
 
       document.getElementById('card-script-tag').textContent =
         `${target.script === 'hiragana' ? 'Hiragana' : 'Katakana'} • ${target.row}`;
 
       const promptMain = document.getElementById('prompt-main');
       const promptSub = document.getElementById('prompt-sub');
+      const isComboLen = target.char.length > 1;
 
       if (state.mode === 'char-to-romaji') {
         promptMain.textContent = target.char;
-        promptMain.className = 'font-jp font-black text-8xl tracking-tight text-white leading-none select-none cursor-pointer';
+        promptMain.className = `font-jp font-black ${isComboLen ? 'kana-symbol-combo' : 'kana-symbol-basic'} tracking-tight text-white select-none cursor-pointer`;
         promptSub.textContent = 'Tap character to hear pronunciation';
       } else {
         promptMain.textContent = `"${target.romaji}"`;
-        promptMain.className = 'font-sans font-black text-6xl tracking-tight text-indigo-400 leading-none select-none cursor-pointer';
+        promptMain.className = 'font-sans font-black kana-symbol-romaji tracking-tight text-indigo-400 select-none cursor-pointer';
         promptSub.textContent = `Pick the ${target.script} for "${target.romaji}"`;
       }
 
@@ -1408,14 +1628,14 @@
       }`;
       document.getElementById('card-mastery-pct').textContent = `${masteryPct}%`;
 
-      // Render 4 Choices
+      // Render 4 Compact Choices
       const grid = document.getElementById('choices-grid');
       grid.innerHTML = '';
       state.currentChoices.forEach(option => {
         const btn = document.createElement('button');
         btn.dataset.id = option.id;
-        btn.className = `choice-btn btn-tactile h-20 rounded-2xl border-2 border-dojo-border bg-dojo-card shadow-duo flex items-center justify-center transition ${
-          state.mode === 'romaji-to-char' ? 'font-jp text-4xl font-bold' : 'font-sans text-2xl font-extrabold'
+        btn.className = `choice-btn btn-tactile rounded-xl border-2 border-dojo-border bg-dojo-card shadow-duo flex items-center justify-center transition ${
+          state.mode === 'romaji-to-char' ? 'font-jp text-2xl sm:text-3xl font-bold' : 'font-sans text-xl font-extrabold'
         }`;
         btn.textContent = state.mode === 'char-to-romaji' ? option.romaji : option.char;
         btn.addEventListener('click', () => handleAnswer(option));
@@ -1513,10 +1733,10 @@
       const hRows = state.unlockedRowsCount.hiragana || 2;
       const kRows = state.unlockedRowsCount.katakana || 2;
       document.getElementById('unlock-progress-sub').textContent = state.progressiveUnlock
-        ? `Unlocked: Hiragana ${hRows}/10 rows • Katakana ${kRows}/10 rows`
-        : 'All 10 rows unlocked for practice';
+        ? `Basic Rows: Hiragana ${hRows}/10 • Katakana ${kRows}/10 (Dakuten & Yōon open)`
+        : 'All Basic, Dakuten & Yōon rows unlocked';
 
-      // Map Script Toggle
+      // Map Script & Category Toggles
       document.querySelectorAll('.map-script-btn').forEach(btn => {
         const active = btn.dataset.mapScript === state.mapScript;
         btn.className = `map-script-btn px-3 py-1.5 rounded-lg transition ${
@@ -1524,16 +1744,26 @@
         }`;
       });
 
+      document.querySelectorAll('.map-cat-btn').forEach(btn => {
+        const active = btn.dataset.mapCat === state.mapCategory;
+        btn.className = `map-cat-btn py-1.5 rounded-lg transition ${
+          active ? 'bg-indigo-600 text-white' : 'text-slate-400'
+        }`;
+      });
+
       // 4-Tier Evolution Heatmap
       const grid = document.getElementById('heatmap-grid');
       grid.innerHTML = '';
-      const list = KANA_DATA.filter(k => k.script === state.mapScript);
+      const list = KANA_DATA.filter(k =>
+        k.script === state.mapScript &&
+        (state.mapCategory === 'all' || k.category === state.mapCategory)
+      );
       const allowedRows = ROWS.slice(0, state.unlockedRowsCount[state.mapScript] || 2);
 
       list.forEach(item => {
         const s = getCharStat(item.id);
         const tier = getCardTier(s);
-        const isLocked = state.progressiveUnlock && !allowedRows.includes(item.row);
+        const isLocked = state.progressiveUnlock && item.category === 'basic' && !allowedRows.includes(item.row);
 
         const tile = document.createElement('button');
         let tierClass = 'bg-dojo-card border-dojo-border text-slate-300';
@@ -1546,10 +1776,11 @@
         }
 
         const accLabel = s.attempts > 0 ? `${Math.round((s.correct / s.attempts) * 100)}%` : (isLocked ? '🔒' : '—');
+        const charSizeClass = item.char.length > 1 ? 'text-lg sm:text-xl' : 'text-2xl';
 
         tile.className = `btn-tactile py-2.5 px-1 rounded-2xl border flex flex-col items-center justify-center ${tierClass}`;
         tile.innerHTML = `
-          <span class="font-jp font-bold text-2xl leading-tight">${item.char}</span>
+          <span class="font-jp font-bold ${charSizeClass} leading-tight">${item.char}</span>
           <span class="text-[11px] font-semibold opacity-80">${item.romaji}</span>
           <span class="text-[9px] font-extrabold opacity-75 mt-0.5">${accLabel}</span>
         `;
@@ -1660,27 +1891,23 @@
         });
       });
 
-      // Bounty Hunt button
-      document.getElementById('bounty-practice-btn').addEventListener('click', () => {
-        pickNextQuestion(state.bountyCharId);
-        renderQuestion(true);
-      });
-
-      // Boss Blitz Launch & Exit
-      document.getElementById('boss-launch-btn').addEventListener('click', () => {
-        if (!state.bossActive) startBossBattle();
-      });
-      document.getElementById('boss-exit-btn').addEventListener('click', () => endBossBattle(false));
-
-      // Audio replay triggers
-      ['audio-btn', 'prompt-main', 'feedback-replay'].forEach(id => {
-        document.getElementById(id).addEventListener('click', () => {
-          if (state.currentTarget) speakJapanese(state.currentTarget.char);
+      // Category selector
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.cat;
+          state.mapCategory = state.category;
+          saveState();
+          updateControlPills();
+          pickNextQuestion();
+          renderQuestion(true);
         });
       });
 
-      // Next button on wrong answer
-      document.getElementById('next-btn').addEventListener('click', () => {
+      // Weak-Only filter toggle
+      document.getElementById('weak-only-btn').addEventListener('click', () => {
+        state.weakOnly = !state.weakOnly;
+        saveState();
+        updateControlPills();
         pickNextQuestion();
         renderQuestion(true);
       });
@@ -1702,6 +1929,16 @@
       document.querySelectorAll('.map-script-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.mapScript = btn.dataset.mapScript;
+          saveState();
+          renderProgressTab();
+        });
+      });
+
+      // Heatmap category switch
+      document.querySelectorAll('.map-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mapCategory = btn.dataset.mapCat;
+          saveState();
           renderProgressTab();
         });
       });
