@@ -23,6 +23,7 @@
       --red: #ef4444;
       --amber: #f59e0b;
       --gold: #fbbf24;
+      --duo: #58cc02;
     }
 
     *, *::before, *::after {
@@ -55,7 +56,6 @@
       justify-content: center;
     }
 
-    /* Strict 4-Row CSS Grid App Shell — Zero Flex Collapse */
     #app {
       width: 100%;
       max-width: 520px;
@@ -70,7 +70,6 @@
       overflow: hidden;
     }
 
-    /* Row 1: Top Header */
     .top-bar {
       display: flex;
       align-items: center;
@@ -100,9 +99,7 @@
       box-shadow: 0 2px 10px var(--accent-glow);
     }
 
-    .brand-text {
-      min-width: 0;
-    }
+    .brand-text { min-width: 0; }
 
     .brand-title {
       font-weight: 800;
@@ -141,7 +138,6 @@
       white-space: nowrap;
     }
 
-    /* Row 2: Dual Progress Strip */
     .goal-wrap {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -195,7 +191,6 @@
       transition: width 0.3s ease;
     }
 
-    /* Row 3: Tab Panels */
     .tab-panel {
       display: none;
       width: 100%;
@@ -205,7 +200,6 @@
       overflow: hidden;
     }
 
-    /* Practice Tab uses a Strict 4-Row Grid */
     #tab-practice.active {
       display: grid;
       grid-template-rows: auto auto minmax(0, 1fr) 114px;
@@ -217,7 +211,6 @@
       flex-direction: column;
     }
 
-    /* Stage & Filter Controls */
     .controls-row {
       display: flex;
       align-items: stretch;
@@ -291,7 +284,6 @@
       color: #fca5a5;
     }
 
-    /* Central Flashcard (Row 3 of Practice Grid) */
     .card-zone {
       width: 100%;
       height: 100%;
@@ -434,9 +426,7 @@
       color: #fecaca;
     }
 
-    .feedback-banner.show {
-      display: flex;
-    }
+    .feedback-banner.show { display: flex; }
 
     .next-btn {
       flex-shrink: 0;
@@ -472,7 +462,6 @@
       transition: width 0.25s;
     }
 
-    /* Row 4 of Practice Grid: Fixed 114px 2x2 Answer Grid */
     .choices-grid {
       width: 100%;
       height: 114px;
@@ -503,25 +492,10 @@
       transition: transform 0.08s, background 0.15s, border-color 0.15s;
     }
 
-    .choice-btn:active {
-      transform: scale(0.97);
-    }
-
-    .choice-btn.correct {
-      background: var(--green);
-      border-color: var(--green);
-      color: #fff;
-    }
-
-    .choice-btn.wrong {
-      background: var(--red);
-      border-color: var(--red);
-      color: #fff;
-    }
-
-    .choice-btn.dim {
-      opacity: 0.45;
-    }
+    .choice-btn:active { transform: scale(0.97); }
+    .choice-btn.correct { background: var(--green); border-color: var(--green); color: #fff; }
+    .choice-btn.wrong { background: var(--red); border-color: var(--red); color: #fff; }
+    .choice-btn.dim { opacity: 0.45; }
 
     /* Mastery & Roadmap Scrollable Tab */
     .mastery-scroll {
@@ -616,6 +590,59 @@
       font-weight: 600;
     }
 
+    /* Duolingo Form Controls */
+    .duo-card {
+      border-color: rgba(88, 204, 2, 0.45);
+      background: linear-gradient(180deg, rgba(88, 204, 2, 0.08), var(--surface));
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .field-wrap.full {
+      grid-column: 1 / -1;
+    }
+
+    .field-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .duo-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 10px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .duo-input:focus {
+      border-color: var(--duo);
+    }
+
+    .btn-duo {
+      background: var(--duo);
+      color: #0b0f19;
+      width: 100%;
+    }
+
     .roadmap-list {
       display: flex;
       flex-direction: column;
@@ -685,17 +712,8 @@
       gap: 5px;
     }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
     .btn-danger {
       background: rgba(239, 68, 68, 0.15);
       border: 1px solid rgba(239, 68, 68, 0.4);
@@ -736,38 +754,17 @@
       cursor: pointer;
     }
 
-    .kana-tile.tier-bronze {
-      background: rgba(239, 68, 68, 0.16);
-      border-color: rgba(239, 68, 68, 0.55);
-    }
-
-    .kana-tile.tier-silver {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: rgba(245, 158, 11, 0.55);
-    }
-
+    .kana-tile.tier-bronze { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.55); }
+    .kana-tile.tier-silver { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.55); }
     .kana-tile.tier-gold {
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(16, 185, 129, 0.2));
       border-color: var(--gold);
       box-shadow: 0 0 10px rgba(251, 191, 36, 0.2);
     }
 
-    .tile-sym {
-      font-size: 16px;
-      font-weight: 800;
-      line-height: 1.2;
-    }
+    .tile-sym { font-size: 16px; font-weight: 800; line-height: 1.2; }
+    .tile-rom { font-size: 9px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .tile-rom {
-      font-size: 9px;
-      color: var(--muted);
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Row 4 of App Shell: Fixed 48px Bottom Navigation */
     .bottom-nav {
       width: 100%;
       height: 48px;
@@ -797,10 +794,7 @@
       white-space: nowrap;
     }
 
-    .nav-btn.active {
-      background: var(--surface-2);
-      color: #fff;
-    }
+    .nav-btn.active { background: var(--surface-2); color: #fff; }
 
     .toast {
       position: fixed;
@@ -819,16 +813,13 @@
       box-shadow: 0 6px 20px rgba(0,0,0,0.5);
     }
 
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
   <div id="toast" class="toast">Saved!</div>
 
   <div id="app">
-    <!-- Row 1: Top Header -->
     <div class="top-bar">
       <div class="brand">
         <div class="logo-badge">道</div>
@@ -844,7 +835,6 @@
       </div>
     </div>
 
-    <!-- Row 2: Dual Progress Bar -->
     <div class="goal-wrap">
       <div class="goal-box">
         <div class="goal-meta">
@@ -866,9 +856,8 @@
       </div>
     </div>
 
-    <!-- Row 3: Tab 1 (Dojo Practice) -->
+    <!-- TAB 1: DOJO PRACTICE -->
     <div id="tab-practice" class="tab-panel active">
-      <!-- Stage Selector -->
       <div class="controls-row">
         <div class="seg-group" id="stageSeg">
           <button class="seg-btn active" data-stage="kana"><span>Kana</span><span class="st-pct" id="pct-kana">0%</span></button>
@@ -880,13 +869,11 @@
         </div>
       </div>
 
-      <!-- Sub-Filter & Weak Toggle -->
       <div class="controls-row">
         <div class="seg-group" id="subSeg"></div>
         <button id="weakToggle" class="weak-btn">🎯 Weak</button>
       </div>
 
-      <!-- Bounded Flashcard -->
       <div class="card-zone">
         <div class="flashcard">
           <div id="timerBar" class="timer-bar"></div>
@@ -918,13 +905,13 @@
         </div>
       </div>
 
-      <!-- Pinned 2x2 Choices -->
       <div id="choicesGrid" class="choices-grid"></div>
     </div>
 
-    <!-- Row 3: Tab 2 (Mastery & Backup) -->
+    <!-- TAB 2: PROGRESS, DUOLINGO SYNC & BACKUP -->
     <div id="tab-mastery" class="tab-panel">
       <div class="mastery-scroll">
+        <!-- Hero "Where You Are" Card -->
         <div class="section-card">
           <div class="standing-banner">
             <div class="standing-top">
@@ -956,6 +943,52 @@
           <div id="jlptBars" class="roadmap-list"></div>
         </div>
 
+        <!-- MANUAL DUOLINGO PROGRESS SYNC -->
+        <div class="section-card duo-card">
+          <h3 class="section-title">
+            <span style="color:#86efac">🦉 Sync Duolingo Japanese Stats</span>
+          </h3>
+          <p style="font-size:11px;color:var(--muted);margin:0 0 8px 0;line-height:1.4;">
+            Enter your current Duolingo Japanese stats below to instantly unlock your matching Kana & JLPT milestones while waiting for your 30-day archive.
+          </p>
+          <div class="form-grid">
+            <div class="field-wrap full">
+              <label class="field-lbl" for="duoSection">Current Duolingo Japanese Section / Score</label>
+              <select id="duoSection" class="duo-input">
+                <option value="sec1">Section 1 (Rookie • Kana & Basics)</option>
+                <option value="sec2">Section 2 (Explorer • Pre-A1 / Score 10–19)</option>
+                <option value="sec3">Section 3 (Traveler • CEFR A1 / Score 20–29)</option>
+                <option value="sec4">Section 4 (Trailblazer • CEFR A2 / Score 30–59)</option>
+                <option value="sec5">Section 5–6 (Intermediate • CEFR B1 / Score 60–99)</option>
+                <option value="sec7">Section 7–8 (Advanced • CEFR B2 / Score 100+)</option>
+              </select>
+            </div>
+            <div class="field-wrap">
+              <label class="field-lbl" for="duoXp">Japanese XP</label>
+              <input id="duoXp" type="number" inputmode="numeric" class="duo-input" placeholder="e.g. 12500" />
+            </div>
+            <div class="field-wrap">
+              <label class="field-lbl" for="duoStreak">Day Streak 🔥</label>
+              <input id="duoStreak" type="number" inputmode="numeric" class="duo-input" placeholder="e.g. 120" />
+            </div>
+            <div class="field-wrap full">
+              <label class="field-lbl" for="duoKanaDone">Have you finished Duolingo Hiragana & Katakana tabs?</label>
+              <select id="duoKanaDone" class="duo-input">
+                <option value="both">Yes — Both Hiragana & Katakana mastered</option>
+                <option value="hira">Only Hiragana mastered so far</option>
+                <option value="partial">Still learning Kana</option>
+              </select>
+            </div>
+          </div>
+          <button id="applyDuoBtn" class="action-btn btn-duo">✅ Apply Duolingo Progress</button>
+
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);">
+            <button id="importDuoCsvBtn" class="action-btn btn-secondary" style="width:100%">📄 Import Duolingo languages.csv (When 30-Day Zip Arrives)</button>
+            <input type="file" id="duoCsvInput" accept=".csv,text/csv" style="display:none" />
+          </div>
+        </div>
+
+        <!-- iPhone Native Files Save / Load -->
         <div class="section-card">
           <h3 class="section-title">
             <span>📁 Save & Load Backup File (iPhone Files)</span>
@@ -970,6 +1003,7 @@
           <input type="file" id="fileInput" accept=".json,application/json" style="display:none" />
         </div>
 
+        <!-- Custom Flashcard / Deck Importer -->
         <div class="section-card">
           <h3 class="section-title">
             <span>📚 Expand N5–N1 Deck (Custom JSON)</span>
@@ -1004,7 +1038,6 @@
       </div>
     </div>
 
-    <!-- Row 4: Pinned Bottom Navigation -->
     <div class="bottom-nav">
       <button class="nav-btn active" data-tab="practice">⚡ Dojo</button>
       <button class="nav-btn" data-tab="mastery">🗺️ Progress & Backup</button>
@@ -1298,6 +1331,122 @@
       }
       const last = STAGE_META[STAGE_META.length - 1];
       return { meta: last, prog: getStageProgress(last.id), index: STAGE_META.length - 1, allDone: true };
+    }
+
+    // ==========================================
+    // DUOLINGO MANUAL & CSV PLACEMENT ENGINE
+    // ==========================================
+    function creditStageMastery(stageId, targetMastery, typeFilter = null) {
+      CURRICULUM.forEach(item => {
+        if (item.stage !== stageId) return;
+        if (typeFilter && item.type !== typeFilter) return;
+        const st = getCharStat(item.id);
+        if (st.mastery < targetMastery) {
+          st.mastery = targetMastery;
+          st.attempts = Math.max(st.attempts, 3);
+          st.correct = Math.max(st.correct, 3);
+          st.streak = Math.max(st.streak, 3);
+          state.stats[item.id] = st;
+        }
+      });
+    }
+
+    function applyDuolingoSync(section, xpInput, streakInput, kanaMode) {
+      if (xpInput > 0) state.xp = Math.max(state.xp, xpInput);
+      if (streakInput > 0) {
+        state.streak = Math.max(state.streak, streakInput);
+        state.lastActiveDate = todayKey();
+        if (state.streak >= 7) state.shields = Math.max(state.shields, 2);
+      }
+
+      if (kanaMode === "both") {
+        creditStageMastery("kana", 1.0);
+      } else if (kanaMode === "hira") {
+        creditStageMastery("kana", 1.0, "hiragana");
+        creditStageMastery("kana", 0.35, "katakana");
+      } else {
+        creditStageMastery("kana", 0.45);
+      }
+
+      if (section === "sec1") {
+        creditStageMastery("N5", 0.15);
+      } else if (section === "sec2") {
+        creditStageMastery("kana", 1.0);
+        creditStageMastery("N5", 0.45);
+      } else if (section === "sec3") {
+        creditStageMastery("kana", 1.0);
+        creditStageMastery("N5", 0.88);
+        creditStageMastery("N4", 0.20);
+      } else if (section === "sec4") {
+        creditStageMastery("kana", 1.0);
+        creditStageMastery("N5", 0.95);
+        creditStageMastery("N4", 0.88);
+        creditStageMastery("N3", 0.20);
+      } else if (section === "sec5") {
+        creditStageMastery("kana", 1.0);
+        creditStageMastery("N5", 0.95);
+        creditStageMastery("N4", 0.92);
+        creditStageMastery("N3", 0.88);
+        creditStageMastery("N2", 0.25);
+      } else if (section === "sec7") {
+        creditStageMastery("kana", 1.0);
+        creditStageMastery("N5", 0.95);
+        creditStageMastery("N4", 0.95);
+        creditStageMastery("N3", 0.92);
+        creditStageMastery("N2", 0.88);
+        creditStageMastery("N1", 0.25);
+      }
+
+      saveState();
+      const standing = getCurrentStanding();
+      session.stage = standing.meta.id;
+      document.querySelectorAll("#stageSeg .seg-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.stage === session.stage);
+      });
+      renderSubFilters();
+      updateHeader();
+      renderMastery();
+      nextCard();
+      showToast(`🦉 Synced! Placed at ${standing.meta.short}`);
+    }
+
+    function handleDuolingoCsv(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const lines = e.target.result.split(/\r?\n/).filter(Boolean);
+          const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
+          const langIdx = headers.findIndex(h => h.includes("language") || h.includes("learning"));
+          const xpIdx = headers.findIndex(h => h.includes("points") || h.includes("xp"));
+          const streakIdx = headers.findIndex(h => h.includes("streak"));
+
+          let jaRow = null;
+          for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].split(",").map(c => c.trim().replace(/^"|"$/g, ""));
+            const langVal = (cols[langIdx] || "").toLowerCase();
+            if (langVal === "ja" || langVal.includes("japanese")) {
+              jaRow = cols;
+              break;
+            }
+          }
+          if (!jaRow) throw new Error("No Japanese row found in languages.csv");
+
+          const xp = parseInt(jaRow[xpIdx], 10) || 0;
+          const streak = streakIdx >= 0 ? (parseInt(jaRow[streakIdx], 10) || 0) : 0;
+          const inferredSec = xp >= 60000 ? "sec7" : xp >= 30000 ? "sec5" : xp >= 12000 ? "sec4" : xp >= 4500 ? "sec3" : xp >= 1500 ? "sec2" : "sec1";
+
+          document.getElementById("duoXp").value = xp;
+          if (streak > 0) document.getElementById("duoStreak").value = streak;
+          document.getElementById("duoSection").value = inferredSec;
+          applyDuolingoSync(inferredSec, xp, streak, "both");
+        } catch (err) {
+          alert("Could not parse Japanese stats from CSV. Make sure you selected languages.csv from your Duolingo archive.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
     }
 
     function renderSubFilters() {
@@ -1871,6 +2020,17 @@
         renderMastery();
       };
     });
+
+    document.getElementById("applyDuoBtn").onclick = () => {
+      const sec = document.getElementById("duoSection").value;
+      const xp = parseInt(document.getElementById("duoXp").value, 10) || 0;
+      const streak = parseInt(document.getElementById("duoStreak").value, 10) || 0;
+      const kana = document.getElementById("duoKanaDone").value;
+      applyDuolingoSync(sec, xp, streak, kana);
+    };
+
+    document.getElementById("importDuoCsvBtn").onclick = () => document.getElementById("duoCsvInput").click();
+    document.getElementById("duoCsvInput").onchange = handleDuolingoCsv;
 
     document.getElementById("saveFileBtn").onclick = saveBackupToPhoneFolder;
     document.getElementById("loadFileBtn").onclick = () => document.getElementById("fileInput").click();
