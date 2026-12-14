@@ -43,24 +43,25 @@
       overscroll-behavior: none;
     }
 
-    /* Full-Viewport Locked App Shell with extra top clearance below Dynamic Island */
+    /* Full-Viewport Locked App Shell */
     #app {
+      position: fixed;
+      inset: 0;
       display: flex;
       flex-direction: column;
       width: 100%;
-      height: 100dvh;
       max-width: 520px;
       margin: 0 auto;
-      padding-top: calc(env(safe-area-inset-top) + 14px);
-      padding-bottom: max(10px, env(safe-area-inset-bottom));
-      padding-left: max(12px, env(safe-area-inset-left));
-      padding-right: max(12px, env(safe-area-inset-right));
+      padding-top: calc(env(safe-area-inset-top) + 6px);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 8px);
+      padding-left: calc(env(safe-area-inset-left) + 12px);
+      padding-right: calc(env(safe-area-inset-right) + 12px);
       overflow: hidden;
     }
 
     /* Top Header */
     .top-bar {
-      flex-shrink: 0;
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -121,7 +122,7 @@
 
     /* Daily Goal Bar */
     .goal-wrap {
-      flex-shrink: 0;
+      flex: 0 0 auto;
       margin-bottom: 8px;
     }
 
@@ -151,9 +152,10 @@
     /* Tab Panels */
     .tab-panel {
       display: none;
-      flex: 1;
+      flex: 1 1 auto;
       min-height: 0;
       flex-direction: column;
+      overflow: hidden;
     }
 
     .tab-panel.active {
@@ -162,7 +164,7 @@
 
     /* Compact Filter Controls */
     .controls-row {
-      flex-shrink: 0;
+      flex: 0 0 auto;
       display: flex;
       gap: 6px;
       margin-bottom: 6px;
@@ -215,19 +217,17 @@
 
     /* Central Flashcard */
     .card-zone {
-      flex: 1;
+      flex: 1 1 auto;
       min-height: 0;
       display: flex;
-      align-items: center;
+      align-items: stretch;
       justify-content: center;
-      padding: 4px 0;
+      padding: 4px 0 8px 0;
     }
 
     .flashcard {
       width: 100%;
       height: 100%;
-      max-height: 265px;
-      min-height: 140px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
@@ -251,6 +251,7 @@
     }
 
     .card-top {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -296,7 +297,7 @@
     }
 
     .card-center {
-      flex: 1;
+      flex: 1 1 auto;
       min-height: 0;
       display: flex;
       flex-direction: column;
@@ -305,7 +306,7 @@
     }
 
     .kana-display {
-      font-size: clamp(2.8rem, 9.5dvh, 4.8rem);
+      font-size: clamp(2.8rem, 10dvh, 5rem);
       font-weight: 800;
       line-height: 1.05;
       color: #fff;
@@ -313,10 +314,11 @@
     }
 
     .kana-display.combo {
-      font-size: clamp(2.2rem, 7.5dvh, 3.8rem);
+      font-size: clamp(2.2rem, 8dvh, 4rem);
     }
 
     .feedback-banner {
+      flex: 0 0 auto;
       display: none;
       align-items: center;
       justify-content: space-between;
@@ -324,6 +326,7 @@
       border: 1px solid rgba(239, 68, 68, 0.45);
       border-radius: 10px;
       padding: 6px 10px;
+      margin-bottom: 6px;
       font-size: 12px;
       font-weight: 700;
       color: #fecaca;
@@ -345,6 +348,7 @@
     }
 
     .card-bottom {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -366,17 +370,19 @@
       transition: width 0.25s;
     }
 
-    /* Pinned 2x2 Answer Grid */
+    /* Explicit-Height 2x2 Answer Grid (Prevents iOS WebKit 0px Collapse) */
     .choices-grid {
-      flex-shrink: 0;
+      flex: 0 0 116px;
+      height: 116px;
       display: grid;
       grid-template-columns: 1fr 1fr;
+      grid-template-rows: 54px 54px;
       gap: 8px;
-      margin-top: 6px;
       margin-bottom: 8px;
     }
 
     .choice-btn {
+      width: 100%;
       height: 54px;
       background: var(--surface);
       border: 1.5px solid var(--border);
@@ -385,6 +391,9 @@
       font-size: 20px;
       font-weight: 800;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       transition: transform 0.08s, background 0.15s, border-color 0.15s;
     }
 
@@ -410,7 +419,7 @@
 
     /* Mastery & Backup Scrollable Tab */
     .mastery-scroll {
-      flex: 1;
+      flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
@@ -562,7 +571,8 @@
 
     /* Pinned Bottom Navigation Bar */
     .bottom-nav {
-      flex-shrink: 0;
+      flex: 0 0 48px;
+      height: 48px;
       display: flex;
       gap: 8px;
       background: var(--surface);
@@ -573,7 +583,7 @@
 
     .nav-btn {
       flex: 1;
-      height: 40px;
+      height: 38px;
       border: none;
       background: transparent;
       color: var(--muted);
@@ -594,7 +604,7 @@
 
     .toast {
       position: fixed;
-      top: calc(env(safe-area-inset-top) + 18px);
+      top: calc(env(safe-area-inset-top) + 12px);
       left: 50%;
       transform: translateX(-50%) translateY(-100px);
       background: #1e293b;
@@ -855,4 +865,708 @@
       // HIRAGANA YOON COMBOS (33)
       { id: "h_kya", s: "きゃ", r: "kya", sc: "hiragana", cat: "yoon", g: "KY-Combo", lk: ["ぎゃ","しゃ"] },
       { id: "h_kyu", s: "きゅ", r: "kyu", sc: "hiragana", cat: "yoon", g: "KY-Combo", lk: ["ぎゅ","しゅ"] },
-      { id: "h_kyo", s: "きょ", r
+      { id: "h_kyo", s: "きょ", r: "kyo", sc: "hiragana", cat: "yoon", g: "KY-Combo", lk: ["ぎょ","しょ"] },
+      { id: "h_sha", s: "しゃ", r: "sha", sc: "hiragana", cat: "yoon", g: "SH-Combo", lk: ["じゃ","ちゃ"] },
+      { id: "h_shu", s: "しゅ", r: "shu", sc: "hiragana", cat: "yoon", g: "SH-Combo", lk: ["じゅ","ちゅ"] },
+      { id: "h_sho", s: "しょ", r: "sho", sc: "hiragana", cat: "yoon", g: "SH-Combo", lk: ["じょ","ちょ"] },
+      { id: "h_cha", s: "ちゃ", r: "cha", sc: "hiragana", cat: "yoon", g: "CH-Combo", lk: ["しゃ","じゃ"] },
+      { id: "h_chu", s: "ちゅ", r: "chu", sc: "hiragana", cat: "yoon", g: "CH-Combo", lk: ["しゅ","じゅ"] },
+      { id: "h_cho", s: "ちょ", r: "cho", sc: "hiragana", cat: "yoon", g: "CH-Combo", lk: ["しょ","じょ"] },
+      { id: "h_nya", s: "にゃ", r: "nya", sc: "hiragana", cat: "yoon", g: "NY-Combo", lk: ["みゃ","りゃ"] },
+      { id: "h_nyu", s: "にゅ", r: "nyu", sc: "hiragana", cat: "yoon", g: "NY-Combo", lk: ["みゅ","りゅ"] },
+      { id: "h_nyo", s: "にょ", r: "nyo", sc: "hiragana", cat: "yoon", g: "NY-Combo", lk: ["みょ","りょ"] },
+      { id: "h_hya", s: "ひゃ", r: "hya", sc: "hiragana", cat: "yoon", g: "HY-Combo", lk: ["びゃ","ぴゃ"] },
+      { id: "h_hyu", s: "ひゅ", r: "hyu", sc: "hiragana", cat: "yoon", g: "HY-Combo", lk: ["びゅ","ぴゅ"] },
+      { id: "h_hyo", s: "ひょ", r: "hyo", sc: "hiragana", cat: "yoon", g: "HY-Combo", lk: ["びょ","ぴょ"] },
+      { id: "h_mya", s: "みゃ", r: "mya", sc: "hiragana", cat: "yoon", g: "MY-Combo", lk: ["にゃ","りゃ"] },
+      { id: "h_myu", s: "みゅ", r: "myu", sc: "hiragana", cat: "yoon", g: "MY-Combo", lk: ["にゅ","りゅ"] },
+      { id: "h_myo", s: "みょ", r: "myo", sc: "hiragana", cat: "yoon", g: "MY-Combo", lk: ["にょ","りょ"] },
+      { id: "h_rya", s: "りゃ", r: "rya", sc: "hiragana", cat: "yoon", g: "RY-Combo", lk: ["にゃ","みゃ"] },
+      { id: "h_ryu", s: "りゅ", r: "ryu", sc: "hiragana", cat: "yoon", g: "RY-Combo", lk: ["にゅ","みゅ"] },
+      { id: "h_ryo", s: "りょ", r: "ryo", sc: "hiragana", cat: "yoon", g: "RY-Combo", lk: ["にょ","みょ"] },
+      { id: "h_gya", s: "ぎゃ", r: "gya", sc: "hiragana", cat: "yoon", g: "GY-Combo", lk: ["きゃ","じゃ"] },
+      { id: "h_gyu", s: "ぎゅ", r: "gyu", sc: "hiragana", cat: "yoon", g: "GY-Combo", lk: ["きゅ","じゅ"] },
+      { id: "h_gyo", s: "ぎょ", r: "gyo", sc: "hiragana", cat: "yoon", g: "GY-Combo", lk: ["きょ","じょ"] },
+      { id: "h_ja", s: "じゃ", r: "ja", sc: "hiragana", cat: "yoon", g: "J-Combo", lk: ["しゃ","ちゃ"] },
+      { id: "h_ju", s: "じゅ", r: "ju", sc: "hiragana", cat: "yoon", g: "J-Combo", lk: ["しゅ","ちゅ"] },
+      { id: "h_jo", s: "じょ", r: "jo", sc: "hiragana", cat: "yoon", g: "J-Combo", lk: ["しょ","ちょ"] },
+      { id: "h_bya", s: "びゃ", r: "bya", sc: "hiragana", cat: "yoon", g: "BY-Combo", lk: ["ぴゃ","ひゃ"] },
+      { id: "h_byu", s: "びゅ", r: "byu", sc: "hiragana", cat: "yoon", g: "BY-Combo", lk: ["ぴゅ","ひゅ"] },
+      { id: "h_byo", s: "びょ", r: "byo", sc: "hiragana", cat: "yoon", g: "BY-Combo", lk: ["ぴょ","ひょ"] },
+      { id: "h_pya", s: "ぴゃ", r: "pya", sc: "hiragana", cat: "yoon", g: "PY-Combo", lk: ["びゃ","ひゃ"] },
+      { id: "h_pyu", s: "ぴゅ", r: "pyu", sc: "hiragana", cat: "yoon", g: "PY-Combo", lk: ["びゅ","ひゅ"] },
+      { id: "h_pyo", s: "ぴょ", r: "pyo", sc: "hiragana", cat: "yoon", g: "PY-Combo", lk: ["びょ","ひょ"] },
+
+      // KATAKANA BASIC (46)
+      { id: "k_a", s: "ア", r: "a", sc: "katakana", cat: "basic", g: "Vowels", lk: ["マ","ヤ"] },
+      { id: "k_i", s: "イ", r: "i", sc: "katakana", cat: "basic", g: "Vowels", lk: ["ト","リ"] },
+      { id: "k_u", s: "ウ", r: "u", sc: "katakana", cat: "basic", g: "Vowels", lk: ["ワ","フ"] },
+      { id: "k_e", s: "エ", r: "e", sc: "katakana", cat: "basic", g: "Vowels", lk: ["ユ","コ"] },
+      { id: "k_o", s: "オ", r: "o", sc: "katakana", cat: "basic", g: "Vowels", lk: ["ホ","ナ"] },
+      { id: "k_ka", s: "カ", r: "ka", sc: "katakana", cat: "basic", g: "K-Row", lk: ["ガ","ヤ"] },
+      { id: "k_ki", s: "キ", r: "ki", sc: "katakana", cat: "basic", g: "K-Row", lk: ["ギ","サ"] },
+      { id: "k_ku", s: "ク", r: "ku", sc: "katakana", cat: "basic", g: "K-Row", lk: ["ケ","タ","ワ"] },
+      { id: "k_ke", s: "ケ", r: "ke", sc: "katakana", cat: "basic", g: "K-Row", lk: ["ク","タ"] },
+      { id: "k_ko", s: "コ", r: "ko", sc: "katakana", cat: "basic", g: "K-Row", lk: ["ユ","ヨ"] },
+      { id: "k_sa", s: "サ", r: "sa", sc: "katakana", cat: "basic", g: "S-Row", lk: ["セ","ザ"] },
+      { id: "k_shi", s: "シ", r: "shi", sc: "katakana", cat: "basic", g: "S-Row", lk: ["ツ","ン","ソ"] },
+      { id: "k_su", s: "ス", r: "su", sc: "katakana", cat: "basic", g: "S-Row", lk: ["ヌ","マ"] },
+      { id: "k_se", s: "セ", r: "se", sc: "katakana", cat: "basic", g: "S-Row", lk: ["サ","ゼ"] },
+      { id: "k_so", s: "ソ", r: "so", sc: "katakana", cat: "basic", g: "S-Row", lk: ["ン","シ","ツ"] },
+      { id: "k_ta", s: "タ", r: "ta", sc: "katakana", cat: "basic", g: "T-Row", lk: ["ク","ヌ"] },
+      { id: "k_chi", s: "チ", r: "chi", sc: "katakana", cat: "basic", g: "T-Row", lk: ["テ","ナ"] },
+      { id: "k_tsu", s: "ツ", r: "tsu", sc: "katakana", cat: "basic", g: "T-Row", lk: ["シ","ソ","ン"] },
+      { id: "k_te", s: "テ", r: "te", sc: "katakana", cat: "basic", g: "T-Row", lk: ["チ","デ"] },
+      { id: "k_to", s: "ト", r: "to", sc: "katakana", cat: "basic", g: "T-Row", lk: ["イ","ド"] },
+      { id: "k_na", s: "ナ", r: "na", sc: "katakana", cat: "basic", g: "N-Row", lk: ["メ","チ"] },
+      { id: "k_ni", s: "ニ", r: "ni", sc: "katakana", cat: "basic", g: "N-Row", lk: ["コ","ミ"] },
+      { id: "k_nu", s: "ヌ", r: "nu", sc: "katakana", cat: "basic", g: "N-Row", lk: ["ス","タ"] },
+      { id: "k_ne", s: "ネ", r: "ne", sc: "katakana", cat: "basic", g: "N-Row", lk: ["ホ","オ"] },
+      { id: "k_no", s: "ノ", r: "no", sc: "katakana", cat: "basic", g: "N-Row", lk: ["メ","ソ"] },
+      { id: "k_ha", s: "ハ", r: "ha", sc: "katakana", cat: "basic", g: "H-Row", lk: ["バ","パ"] },
+      { id: "k_hi", s: "ヒ", r: "hi", sc: "katakana", cat: "basic", g: "H-Row", lk: ["ビ","ピ"] },
+      { id: "k_fu", s: "フ", r: "fu", sc: "katakana", cat: "basic", g: "H-Row", lk: ["ワ","ウ"] },
+      { id: "k_he", s: "ヘ", r: "he", sc: "katakana", cat: "basic", g: "H-Row", lk: ["ベ","ペ"] },
+      { id: "k_ho", s: "ホ", r: "ho", sc: "katakana", cat: "basic", g: "H-Row", lk: ["オ","ネ"] },
+      { id: "k_ma", s: "マ", r: "ma", sc: "katakana", cat: "basic", g: "M-Row", lk: ["ア","ム"] },
+      { id: "k_mi", s: "ミ", r: "mi", sc: "katakana", cat: "basic", g: "M-Row", lk: ["ニ","シ"] },
+      { id: "k_mu", s: "ム", r: "mu", sc: "katakana", cat: "basic", g: "M-Row", lk: ["マ","モ"] },
+      { id: "k_me", s: "メ", r: "me", sc: "katakana", cat: "basic", g: "M-Row", lk: ["ノ","ナ"] },
+      { id: "k_mo", s: "モ", r: "mo", sc: "katakana", cat: "basic", g: "M-Row", lk: ["ム","マ"] },
+      { id: "k_ya", s: "ヤ", r: "ya", sc: "katakana", cat: "basic", g: "Y-Row", lk: ["ア","カ"] },
+      { id: "k_yu", s: "ユ", r: "yu", sc: "katakana", cat: "basic", g: "Y-Row", lk: ["コ","エ"] },
+      { id: "k_yo", s: "ヨ", r: "yo", sc: "katakana", cat: "basic", g: "Y-Row", lk: ["コ","ユ"] },
+      { id: "k_ra", s: "ラ", r: "ra", sc: "katakana", cat: "basic", g: "R-Row", lk: ["フ","ウ"] },
+      { id: "k_ri", s: "リ", r: "ri", sc: "katakana", cat: "basic", g: "R-Row", lk: ["イ","ル"] },
+      { id: "k_ru", s: "ル", r: "ru", sc: "katakana", cat: "basic", g: "R-Row", lk: ["レ","リ"] },
+      { id: "k_re", s: "レ", r: "re", sc: "katakana", cat: "basic", g: "R-Row", lk: ["ル","ロ"] },
+      { id: "k_ro", s: "ロ", r: "ro", sc: "katakana", cat: "basic", g: "R-Row", lk: ["コ","ヨ"] },
+      { id: "k_wa", s: "ワ", r: "wa", sc: "katakana", cat: "basic", g: "W-Row", lk: ["ウ","フ"] },
+      { id: "k_wo", s: "ヲ", r: "wo", sc: "katakana", cat: "basic", g: "W-Row", lk: ["ワ","フ"] },
+      { id: "k_n", s: "ン", r: "n", sc: "katakana", cat: "basic", g: "W-Row", lk: ["ソ","シ","ツ"] },
+
+      // KATAKANA DAKUTEN & HANDAKUTEN (25)
+      { id: "k_ga", s: "ガ", r: "ga", sc: "katakana", cat: "dakuten", g: "G-Row", lk: ["カ","ザ"] },
+      { id: "k_gi", s: "ギ", r: "gi", sc: "katakana", cat: "dakuten", g: "G-Row", lk: ["キ","ザ"] },
+      { id: "k_gu", s: "グ", r: "gu", sc: "katakana", cat: "dakuten", g: "G-Row", lk: ["ク","ダ"] },
+      { id: "k_ge", s: "ゲ", r: "ge", sc: "katakana", cat: "dakuten", g: "G-Row", lk: ["ケ","グ"] },
+      { id: "k_go", s: "ゴ", r: "go", sc: "katakana", cat: "dakuten", g: "G-Row", lk: ["コ","ド"] },
+      { id: "k_za", s: "ザ", r: "za", sc: "katakana", cat: "dakuten", g: "Z-Row", lk: ["サ","ガ"] },
+      { id: "k_ji", s: "ジ", r: "ji", sc: "katakana", cat: "dakuten", g: "Z-Row", lk: ["シ","ヅ","ゾ"] },
+      { id: "k_zu", s: "ズ", r: "zu", sc: "katakana", cat: "dakuten", g: "Z-Row", lk: ["ス","ヅ"] },
+      { id: "k_ze", s: "ゼ", r: "ze", sc: "katakana", cat: "dakuten", g: "Z-Row", lk: ["セ","ゾ"] },
+      { id: "k_zo", s: "ゾ", r: "zo", sc: "katakana", cat: "dakuten", g: "Z-Row", lk: ["ソ","ジ","ヅ"] },
+      { id: "k_da", s: "ダ", r: "da", sc: "katakana", cat: "dakuten", g: "D-Row", lk: ["タ","グ"] },
+      { id: "k_di", s: "ヂ", r: "ji (di)", sc: "katakana", cat: "dakuten", g: "D-Row", lk: ["チ","ジ"] },
+      { id: "k_du", s: "ヅ", r: "zu (du)", sc: "katakana", cat: "dakuten", g: "D-Row", lk: ["ツ","ズ","ジ"] },
+      { id: "k_de", s: "デ", r: "de", sc: "katakana", cat: "dakuten", g: "D-Row", lk: ["テ","ド"] },
+      { id: "k_do", s: "ド", r: "do", sc: "katakana", cat: "dakuten", g: "D-Row", lk: ["ト","デ"] },
+      { id: "k_ba", s: "バ", r: "ba", sc: "katakana", cat: "dakuten", g: "B-Row", lk: ["ハ","パ"] },
+      { id: "k_bi", s: "ビ", r: "bi", sc: "katakana", cat: "dakuten", g: "B-Row", lk: ["ヒ","ピ"] },
+      { id: "k_bu", s: "ブ", r: "bu", sc: "katakana", cat: "dakuten", g: "B-Row", lk: ["フ","プ"] },
+      { id: "k_be", s: "ベ", r: "be", sc: "katakana", cat: "dakuten", g: "B-Row", lk: ["ヘ","ペ"] },
+      { id: "k_bo", s: "ボ", r: "bo", sc: "katakana", cat: "dakuten", g: "B-Row", lk: ["ホ","ポ"] },
+      { id: "k_pa", s: "パ", r: "pa", sc: "katakana", cat: "dakuten", g: "P-Row", lk: ["バ","ハ"] },
+      { id: "k_pi", s: "ピ", r: "pi", sc: "katakana", cat: "dakuten", g: "P-Row", lk: ["ビ","ヒ"] },
+      { id: "k_pu", s: "プ", r: "pu", sc: "katakana", cat: "dakuten", g: "P-Row", lk: ["ブ","フ"] },
+      { id: "k_pe", s: "ペ", r: "pe", sc: "katakana", cat: "dakuten", g: "P-Row", lk: ["ベ","ヘ"] },
+      { id: "k_po", s: "ポ", r: "po", sc: "katakana", cat: "dakuten", g: "P-Row", lk: ["ボ","ホ"] },
+
+      // KATAKANA YOON COMBOS (33)
+      { id: "k_kya", s: "キャ", r: "kya", sc: "katakana", cat: "yoon", g: "KY-Combo", lk: ["ギャ","シャ"] },
+      { id: "k_kyu", s: "キュ", r: "kyu", sc: "katakana", cat: "yoon", g: "KY-Combo", lk: ["ギュ","シュ"] },
+      { id: "k_kyo", s: "キョ", r: "kyo", sc: "katakana", cat: "yoon", g: "KY-Combo", lk: ["ギョ","ショ"] },
+      { id: "k_sha", s: "シャ", r: "sha", sc: "katakana", cat: "yoon", g: "SH-Combo", lk: ["ジャ","チャ"] },
+      { id: "k_shu", s: "シュ", r: "shu", sc: "katakana", cat: "yoon", g: "SH-Combo", lk: ["ジュ","チュ"] },
+      { id: "k_sho", s: "ショ", r: "sho", sc: "katakana", cat: "yoon", g: "SH-Combo", lk: ["ジョ","チョ"] },
+      { id: "k_cha", s: "チャ", r: "cha", sc: "katakana", cat: "yoon", g: "CH-Combo", lk: ["シャ","ジャ"] },
+      { id: "k_chu", s: "チュ", r: "chu", sc: "katakana", cat: "yoon", g: "CH-Combo", lk: ["シュ","ジュ"] },
+      { id: "k_cho", s: "チョ", r: "cho", sc: "katakana", cat: "yoon", g: "CH-Combo", lk: ["ショ","ジョ"] },
+      { id: "k_nya", s: "ニャ", r: "nya", sc: "katakana", cat: "yoon", g: "NY-Combo", lk: ["ミャ","リャ"] },
+      { id: "k_nyu", s: "ニュ", r: "nyu", sc: "katakana", cat: "yoon", g: "NY-Combo", lk: ["ミュ","リュ"] },
+      { id: "k_nyo", s: "ニョ", r: "nyo", sc: "katakana", cat: "yoon", g: "NY-Combo", lk: ["ミョ","リョ"] },
+      { id: "k_hya", s: "ヒャ", r: "hya", sc: "katakana", cat: "yoon", g: "HY-Combo", lk: ["ビャ","ピャ"] },
+      { id: "k_hyu", s: "ヒュ", r: "hyu", sc: "katakana", cat: "yoon", g: "HY-Combo", lk: ["ビュ","ピュ"] },
+      { id: "k_hyo", s: "ヒョ", r: "hyo", sc: "katakana", cat: "yoon", g: "HY-Combo", lk: ["ビョ","ピョ"] },
+      { id: "k_mya", s: "ミャ", r: "mya", sc: "katakana", cat: "yoon", g: "MY-Combo", lk: ["ニャ","リャ"] },
+      { id: "k_myu", s: "ミュ", r: "myu", sc: "katakana", cat: "yoon", g: "MY-Combo", lk: ["ニュ","リュ"] },
+      { id: "k_myo", s: "ミョ", r: "myo", sc: "katakana", cat: "yoon", g: "MY-Combo", lk: ["ニョ","リョ"] },
+      { id: "k_rya", s: "リャ", r: "rya", sc: "katakana", cat: "yoon", g: "RY-Combo", lk: ["ニャ","ミャ"] },
+      { id: "k_ryu", s: "リュ", r: "ryu", sc: "katakana", cat: "yoon", g: "RY-Combo", lk: ["ニュ","ミュ"] },
+      { id: "k_ryo", s: "リョ", r: "ryo", sc: "katakana", cat: "yoon", g: "RY-Combo", lk: ["ニョ","ミョ"] },
+      { id: "k_gya", s: "ギャ", r: "gya", sc: "katakana", cat: "yoon", g: "GY-Combo", lk: ["キャ","ジャ"] },
+      { id: "k_gyu", s: "ギュ", r: "gyu", sc: "katakana", cat: "yoon", g: "GY-Combo", lk: ["キュ","ジュ"] },
+      { id: "k_gyo", s: "ギョ", r: "gyo", sc: "katakana", cat: "yoon", g: "GY-Combo", lk: ["キョ","ジョ"] },
+      { id: "k_ja", s: "ジャ", r: "ja", sc: "katakana", cat: "yoon", g: "J-Combo", lk: ["シャ","チャ"] },
+      { id: "k_ju", s: "ジュ", r: "ju", sc: "katakana", cat: "yoon", g: "J-Combo", lk: ["シュ","チュ"] },
+      { id: "k_jo", s: "ジョ", r: "jo", sc: "katakana", cat: "yoon", g: "J-Combo", lk: ["ショ","チョ"] },
+      { id: "k_bya", s: "ビャ", r: "bya", sc: "katakana", cat: "yoon", g: "BY-Combo", lk: ["ピャ","ヒャ"] },
+      { id: "k_byu", s: "ビュ", r: "byu", sc: "katakana", cat: "yoon", g: "BY-Combo", lk: ["ピュ","ヒュ"] },
+      { id: "k_byo", s: "ビョ", r: "byo", sc: "katakana", cat: "yoon", g: "BY-Combo", lk: ["ピョ","ヒョ"] },
+      { id: "k_pya", s: "ピャ", r: "pya", sc: "katakana", cat: "yoon", g: "PY-Combo", lk: ["ビャ","ヒャ"] },
+      { id: "k_pyu", s: "ピュ", r: "pyu", sc: "katakana", cat: "yoon", g: "PY-Combo", lk: ["ビュ","ヒュ"] },
+      { id: "k_pyo", s: "ピョ", r: "pyo", sc: "katakana", cat: "yoon", g: "PY-Combo", lk: ["ビョ","ヒョ"] }
+    ];
+
+    // ==========================================
+    // STATE & PERSISTENCE
+    // ==========================================
+    const STORAGE_KEY = "KanaDojo_Save_v3";
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function yesterdayKey() {
+      const d = new Date(Date.now() - 86400000);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    let state = {
+      stats: {},
+      xp: 0,
+      streak: 0,
+      shields: 1,
+      lastActiveDate: null,
+      dailyDate: todayKey(),
+      dailyCount: 0,
+      bountyId: "h_nu",
+      bountyHits: 0
+    };
+
+    let session = {
+      script: "hiragana",
+      cat: "basic",
+      weakOnly: false,
+      mapScript: "hiragana",
+      mapCat: "basic",
+      combo: 0,
+      current: null,
+      choices: [],
+      answered: false,
+      cardStartTime: 0,
+      timerRAF: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+      rolloverDay();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function rolloverDay() {
+      const today = todayKey();
+      const yesterday = yesterdayKey();
+
+      if (state.dailyDate !== today) {
+        if (state.lastActiveDate && state.lastActiveDate !== today && state.lastActiveDate !== yesterday) {
+          if (state.shields > 0 && state.streak > 0) {
+            state.shields -= 1;
+            showToast("🛡️ Streak Freeze Shield used!");
+          } else {
+            state.streak = 0;
+          }
+        }
+        state.dailyDate = today;
+        state.dailyCount = 0;
+        pickDailyBounty();
+        saveState();
+      }
+    }
+
+    function pickDailyBounty() {
+      const attempted = KANA_DB.filter(c => (state.stats[c.id]?.attempts || 0) > 0);
+      if (attempted.length > 0) {
+        attempted.sort((a, b) => (state.stats[a.id]?.mastery || 0) - (state.stats[b.id]?.mastery || 0));
+        state.bountyId = attempted[0].id;
+      } else {
+        state.bountyId = "h_nu";
+      }
+      state.bountyHits = 0;
+    }
+
+    // ==========================================
+    // ADAPTIVE WEIGHTING ENGINE
+    // ==========================================
+    function getCharStat(id) {
+      return state.stats[id] || { attempts: 0, correct: 0, streak: 0, mastery: 0 };
+    }
+
+    function getWeight(char) {
+      const st = getCharStat(char.id);
+      if (st.attempts === 0) return 3.2;
+      const acc = st.correct / st.attempts;
+      const errPenalty = (1 - acc) * 7.0;
+      const masteryPenalty = (1 - st.mastery) * 4.5;
+      const streakPenalty = st.streak === 0 ? 3.0 : 0;
+      return Math.max(0.25, errPenalty + masteryPenalty + streakPenalty);
+    }
+
+    function getPool() {
+      let pool = KANA_DB.filter(c => {
+        const scriptOk = session.script === "mix" || c.sc === session.script;
+        const catOk = session.cat === "all" || c.cat === session.cat;
+        return scriptOk && catOk;
+      });
+      if (session.weakOnly) {
+        const weak = pool.filter(c => getCharStat(c.id).mastery < 0.75);
+        if (weak.length > 0) pool = weak;
+      }
+      return pool;
+    }
+
+    function nextCard() {
+      session.answered = false;
+      document.getElementById("feedbackBanner").classList.remove("show");
+
+      let pool = getPool();
+      if (pool.length > 1 && session.current) {
+        pool = pool.filter(c => c.id !== session.current.id);
+      }
+
+      const weights = pool.map(getWeight);
+      const total = weights.reduce((a, b) => a + b, 0);
+      let r = Math.random() * total;
+      let chosen = pool[0];
+      for (let i = 0; i < pool.length; i++) {
+        r -= weights[i];
+        if (r <= 0) {
+          chosen = pool[i];
+          break;
+        }
+      }
+      session.current = chosen;
+
+      const samePool = KANA_DB.filter(c => c.sc === chosen.sc && c.cat === chosen.cat && c.id !== chosen.id);
+      const lookalikes = samePool.filter(c => chosen.lk.includes(c.s));
+      const others = samePool.filter(c => !chosen.lk.includes(c.s)).sort(() => Math.random() - 0.5);
+      const distractors = [...lookalikes.sort(() => Math.random() - 0.5), ...others].slice(0, 3);
+      session.choices = [chosen, ...distractors].sort(() => Math.random() - 0.5);
+
+      renderCard();
+      startTimer();
+    }
+
+    // ==========================================
+    // AUDIO & TIMER
+    // ==========================================
+    function speakKana(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ja-JP";
+      u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+    }
+
+    function playTone(freq, duration = 0.1) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function startTimer() {
+      cancelAnimationFrame(session.timerRAF);
+      session.cardStartTime = performance.now();
+      const bar = document.getElementById("timerBar");
+      const maxMs = 3500;
+
+      function tick(now) {
+        if (session.answered) return;
+        const pct = Math.max(0, 1 - (now - session.cardStartTime) / maxMs);
+        bar.style.transform = `scaleX(${pct})`;
+        if (pct > 0) {
+          session.timerRAF = requestAnimationFrame(tick);
+        }
+      }
+      session.timerRAF = requestAnimationFrame(tick);
+    }
+
+    // ==========================================
+    // ANSWER HANDLING
+    // ==========================================
+    function handleChoice(chosenOption, btnEl) {
+      if (session.answered) return;
+      session.answered = true;
+      cancelAnimationFrame(session.timerRAF);
+
+      const target = session.current;
+      const isCorrect = chosenOption.id === target.id;
+      const elapsed = performance.now() - session.cardStartTime;
+      const st = getCharStat(target.id);
+
+      st.attempts += 1;
+
+      if (isCorrect) {
+        st.correct += 1;
+        st.streak += 1;
+        st.mastery = Math.min(1, st.mastery + 0.14 + Math.min(st.streak * 0.03, 0.12));
+
+        session.combo += 1;
+        const mult = elapsed <= 3500 ? Math.min(3.0, 1 + Math.floor(session.combo / 3) * 0.5) : 1.0;
+        let earned = Math.round(10 * mult);
+
+        if (target.id === state.bountyId && state.bountyHits < 3) {
+          state.bountyHits += 1;
+          if (state.bountyHits === 3) {
+            earned += 50;
+            showToast("🎯 Bounty Cleared! +50 Bonus XP");
+          }
+        }
+
+        state.xp += earned;
+        state.dailyCount += 1;
+        if (state.dailyCount === 15) {
+          const today = todayKey();
+          if (state.lastActiveDate !== today) {
+            state.streak += 1;
+            state.lastActiveDate = today;
+            if (state.streak % 7 === 0 && state.shields < 2) {
+              state.shields += 1;
+              showToast("🔥 7-Day Streak! Earned 🛡️ Shield");
+            } else {
+              showToast(`🔥 Daily Goal Hit! ${state.streak}-Day Streak`);
+            }
+          }
+        }
+
+        playTone(440 + Math.min(session.combo * 30, 360), 0.12);
+        btnEl.classList.add("correct");
+        document.querySelectorAll(".choice-btn").forEach(b => {
+          if (b !== btnEl) b.classList.add("dim");
+        });
+
+        state.stats[target.id] = st;
+        saveState();
+        updateHeader();
+
+        setTimeout(() => nextCard(), 550);
+      } else {
+        st.streak = 0;
+        st.mastery = Math.max(0, st.mastery - 0.30);
+        session.combo = 0;
+
+        if (target.id === state.bountyId && state.bountyHits < 3) {
+          state.bountyHits = 0;
+        }
+
+        playTone(180, 0.18);
+        btnEl.classList.add("wrong");
+        document.querySelectorAll(".choice-btn").forEach(b => {
+          if (b.dataset.id === target.id) b.classList.add("correct");
+          else if (b !== btnEl) b.classList.add("dim");
+        });
+
+        document.getElementById("feedbackText").textContent = `${target.s} = "${target.r}"`;
+        document.getElementById("feedbackBanner").classList.add("show");
+
+        state.stats[target.id] = st;
+        saveState();
+        updateHeader();
+      }
+    }
+
+    // ==========================================
+    // UI RENDERING
+    // ==========================================
+    function getBeltRank(xp) {
+      if (xp >= 2500) return "Black Belt";
+      if (xp >= 1200) return "Brown Belt";
+      if (xp >= 600) return "Purple Belt";
+      if (xp >= 250) return "Blue Belt";
+      if (xp >= 80) return "Yellow Belt";
+      return "White Belt";
+    }
+
+    function updateHeader() {
+      document.getElementById("rankLabel").textContent = getBeltRank(state.xp);
+      document.getElementById("streakVal").textContent = state.streak;
+      document.getElementById("shieldVal").textContent = state.shields;
+      const mult = Math.min(3.0, 1 + Math.floor(session.combo / 3) * 0.5);
+      document.getElementById("comboVal").textContent = `${mult.toFixed(1)}x`;
+      document.getElementById("xpVal").textContent = state.xp;
+
+      document.getElementById("dailyText").textContent = `${state.dailyCount}/15`;
+      document.getElementById("goalFill").style.width = `${Math.min(100, (state.dailyCount / 15) * 100)}%`;
+
+      const bChar = KANA_DB.find(c => c.id === state.bountyId) || KANA_DB[0];
+      document.getElementById("bountyText").textContent =
+        state.bountyHits >= 3 ? `Bounty: ${bChar.s} ✅` : `Bounty: ${bChar.s} (${state.bountyHits}/3)`;
+    }
+
+    function renderCard() {
+      const c = session.current;
+      const st = getCharStat(c.id);
+
+      const badge = document.getElementById("cardBadge");
+      if (st.attempts === 0) {
+        badge.textContent = "NEW";
+        badge.style.background = "rgba(99, 102, 241, 0.2)";
+        badge.style.color = "#a5b4fc";
+      } else if (st.mastery >= 0.8) {
+        badge.textContent = "MASTERED";
+        badge.style.background = "rgba(16, 185, 129, 0.2)";
+        badge.style.color = "#6ee7b7";
+      } else if (st.mastery >= 0.4) {
+        badge.textContent = "LEARNING";
+        badge.style.background = "rgba(245, 158, 11, 0.2)";
+        badge.style.color = "#fcd34d";
+      } else {
+        badge.textContent = "NEEDS WORK";
+        badge.style.background = "rgba(239, 68, 68, 0.2)";
+        badge.style.color = "#fca5a5";
+      }
+
+      document.getElementById("cardRow").textContent =
+        `${c.sc === "hiragana" ? "Hiragana" : "Katakana"} • ${c.g}`;
+
+      const symEl = document.getElementById("kanaSymbol");
+      symEl.textContent = c.s;
+      symEl.className = c.s.length > 1 ? "kana-display combo" : "kana-display";
+
+      const pct = Math.round(st.mastery * 100);
+      document.getElementById("masteryPct").textContent = `${pct}%`;
+      document.getElementById("miniFill").style.width = `${pct}%`;
+      document.getElementById("cardStatText").textContent =
+        st.attempts === 0 ? "New character" : `Accuracy: ${Math.round((st.correct / st.attempts) * 100)}% (${st.correct}/${st.attempts})`;
+
+      const grid = document.getElementById("choicesGrid");
+      grid.innerHTML = "";
+      session.choices.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = opt.r;
+        btn.dataset.id = opt.id;
+        btn.onclick = () => handleChoice(opt, btn);
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderMastery() {
+      let gold = 0, weak = 0, totalAtt = 0, totalCor = 0;
+      const troubleList = [];
+
+      KANA_DB.forEach(c => {
+        const st = getCharStat(c.id);
+        totalAtt += st.attempts;
+        totalCor += st.correct;
+        if (st.mastery >= 0.8) gold++;
+        if (st.attempts > 0 && st.mastery < 0.5) {
+          weak++;
+          troubleList.push({ char: c, acc: st.correct / st.attempts, mastery: st.mastery });
+        }
+      });
+
+      document.getElementById("mGoldCount").textContent = gold;
+      document.getElementById("mWeakCount").textContent = weak;
+      document.getElementById("mAccVal").textContent = totalAtt > 0 ? `${Math.round((totalCor / totalAtt) * 100)}%` : "0%";
+
+      const troubleSec = document.getElementById("troubleSection");
+      const troubleStrip = document.getElementById("troubleStrip");
+      if (troubleList.length > 0) {
+        troubleSec.style.display = "block";
+        troubleList.sort((a, b) => a.mastery - b.mastery);
+        troubleStrip.innerHTML = "";
+        troubleList.slice(0, 15).forEach(item => {
+          const chip = document.createElement("div");
+          chip.className = "trouble-chip";
+          chip.innerHTML = `
+            <div style="font-size:20px;font-weight:800">${item.char.s}</div>
+            <div style="font-size:11px;color:#fca5a5;font-weight:700">${item.char.r} • ${Math.round(item.acc * 100)}%</div>
+          `;
+          chip.onclick = () => speakKana(item.char.s);
+          troubleStrip.appendChild(chip);
+        });
+      } else {
+        troubleSec.style.display = "none";
+      }
+
+      const grid = document.getElementById("kanaGrid");
+      grid.innerHTML = "";
+      KANA_DB.filter(c => c.sc === session.mapScript && c.cat === session.mapCat).forEach(c => {
+        const st = getCharStat(c.id);
+        const tile = document.createElement("div");
+        tile.className = "kana-tile";
+        if (st.mastery >= 0.8) tile.classList.add("tier-gold");
+        else if (st.mastery >= 0.4) tile.classList.add("tier-silver");
+        else if (st.attempts > 0) tile.classList.add("tier-bronze");
+
+        tile.innerHTML = `<div class="tile-sym">${c.s}</div><div class="tile-rom">${c.r}</div>`;
+        tile.onclick = () => speakKana(c.s);
+        grid.appendChild(tile);
+      });
+    }
+
+    // ==========================================
+    // IPHONE NATIVE FILES SAVE & LOAD
+    // ==========================================
+    async function saveBackupToPhoneFolder() {
+      const payload = JSON.stringify({
+        app: "KanaDojo",
+        version: 3,
+        exportedAt: new Date().toISOString(),
+        data: state
+      }, null, 2);
+
+      const fileName = `kanadojo-backup-${todayKey()}.json`;
+      const blob = new Blob([payload], { type: "application/json" });
+      const file = new File([blob], fileName, { type: "application/json" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: "KanaDojo Progress Backup"
+          });
+          showToast("✅ Backup shared / saved!");
+          return;
+        } catch (err) {
+          if (err.name === "AbortError") return;
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("💾 Backup file downloaded!");
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const imported = parsed.data || parsed;
+          if (!imported.stats || typeof imported.xp !== "number") {
+            throw new Error("Invalid file");
+          }
+          state = { ...state, ...imported };
+          saveState();
+          updateHeader();
+          renderMastery();
+          nextCard();
+          showToast("🎉 Progress restored from file!");
+        } catch (err) {
+          alert("Could not read backup file. Please select a valid kanadojo-backup.json file.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    // ==========================================
+    // EVENT WIRING
+    // ==========================================
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        document.getElementById(`tab-${tab}`).classList.add("active");
+        if (tab === "mastery") renderMastery();
+      };
+    });
+
+    document.querySelectorAll("#scriptSeg .seg-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#scriptSeg .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        session.script = btn.dataset.script;
+        nextCard();
+      };
+    });
+
+    document.querySelectorAll("#catSeg .seg-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#catSeg .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        session.cat = btn.dataset.cat;
+        nextCard();
+      };
+    });
+
+    document.getElementById("weakToggle").onclick = (e) => {
+      session.weakOnly = !session.weakOnly;
+      e.target.classList.toggle("active", session.weakOnly);
+      nextCard();
+    };
+
+    document.getElementById("listenBtn").onclick = (e) => {
+      e.stopPropagation();
+      if (session.current) speakKana(session.current.s);
+    };
+
+    document.getElementById("nextBtn").onclick = () => nextCard();
+
+    document.querySelectorAll("#mapScriptSeg .seg-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#mapScriptSeg .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        session.mapScript = btn.dataset.mscript;
+        renderMastery();
+      };
+    });
+
+    document.querySelectorAll("#mapCatSeg .seg-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#mapCatSeg .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        session.mapCat = btn.dataset.mcat;
+        renderMastery();
+      };
+    });
+
+    document.getElementById("saveFileBtn").onclick = saveBackupToPhoneFolder;
+    document.getElementById("loadFileBtn").onclick = () => document.getElementById("fileInput").click();
+    document.getElementById("fileInput").onchange = handleFileUpload;
+
+    document.getElementById("resetBtn").onclick = () => {
+      if (confirm("Reset all XP, streaks, and character stats?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
+    };
+
+    // Init
+    loadState();
+    updateHeader();
+    nextCard();
+  </script>
+</body>
+</html>
